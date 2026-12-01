@@ -690,7 +690,7 @@ public class ARCoreSharedCamera {
 				public void run() {
 					if(mToast!=null && firstFrameReceived)
 					{
-						String msg = "Tracking lost! If you are mapping, you will need to relocalize before continuing.";
+						String msg = mActivity.getString(R.string.ui_tracking_lost_if_you_are_mapping_you);
 						if(mToast.getView() == null || !mToast.getView().isShown())
 						{
 							mToast.makeText(mActivity.getApplicationContext(), 

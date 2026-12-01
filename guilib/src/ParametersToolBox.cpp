@@ -33,6 +33,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <rtabmap/core/Optimizer.h>
 
 #include "rtabmap/gui/ParametersToolBox.h"
+#include <QCoreApplication>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
@@ -521,8 +522,9 @@ void ParametersToolBox::addParameter(QVBoxLayout * layout, const QString & key, 
 	QString tmp = key.split('/').last();
 	QLabel * label = new QLabel(tmp, this);
 	label->setObjectName(key+"/label");
-	label->setToolTip(QString("<FONT>%1 [default=%2]</FONT>")
-			.arg(Parameters::getDescription(key.toStdString()).c_str())
+	const QString localizedDescription = QCoreApplication::translate("ParameterDescriptions", key.toUtf8().constData());
+	label->setToolTip(tr("<FONT>%1 [default=%2]</FONT>")
+			.arg(localizedDescription == key ? QString::fromStdString(Parameters::getDescription(key.toStdString())) : localizedDescription)
 			.arg(uValue(Parameters::getDefaultParameters(), key.toStdString(), std::string("?")).c_str()));
 	label->setTextInteractionFlags(Qt::TextSelectableByMouse);
 	hLayout->addWidget(label);

@@ -25,6 +25,12 @@ RTAB-Map library and standalone application.
 
 To use RTAB-Map under ROS, visit [rtabmap_ros](https://github.com/introlab/rtabmap_ros): ROS 2 documentation and demos are on the [`ros2`](https://github.com/introlab/rtabmap_ros/tree/ros2) branch, ROS 1 (Noetic) on the [`master`](https://github.com/introlab/rtabmap_ros/tree/master) branch, and ROS 1 tutorials on its [wiki](https://github.com/introlab/rtabmap_ros/wiki).
 
+## 简体中文界面
+
+- 桌面主程序和 Qt 工具启动后使用简体中文。需要英文界面时，启动前设置环境变量 `RTABMAP_LANGUAGE=en`。
+- Android 跟随系统语言。iOS 可在系统设置的 RTAB-Map 语言选项中选择「简体中文」。
+- 使用 Qt Linguist 编辑 `guilib/translations/rtabmap_zh_CN.ts` 后，运行 `lrelease -removeidentical guilib/translations/rtabmap_zh_CN.ts guilib/translations/runtime_zh_CN.ts -qm guilib/translations/rtabmap_zh_CN.qm`，再重新构建桌面程序。构建会将 `.qm` 编入 GUI 库。
+
 ### Acknowledgements
 This project is supported by [IntRoLab - Intelligent / Interactive / Integrated / Interdisciplinary Robot Lab](https://introlab.3it.usherbrooke.ca/), Sherbrooke, Québec, Canada.
 

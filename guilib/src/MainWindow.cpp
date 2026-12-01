@@ -354,10 +354,10 @@ MainWindow::MainWindow(PreferencesDialog * prefDialog, QWidget * parent, bool sh
 	_ui->toolBar->setWindowTitle(tr("File toolbar"));
 	_ui->menuShow_view->addAction(_ui->toolBar_2->toggleViewAction());
 	_ui->toolBar_2->setWindowTitle(tr("Control toolbar"));
-	QAction * a = _ui->menuShow_view->addAction("Progress dialog");
+	QAction * a = _ui->menuShow_view->addAction(tr("Progress dialog"));
 	a->setCheckable(false);
 	connect(a, SIGNAL(triggered(bool)), _progressDialog, SLOT(show()));
-	QAction * statusBarAction = _ui->menuShow_view->addAction("Status bar");
+	QAction * statusBarAction = _ui->menuShow_view->addAction(tr("Status bar"));
 	statusBarAction->setCheckable(true);
 	statusBarAction->setChecked(statusBarShown);
 	connect(statusBarAction, SIGNAL(toggled(bool)), this->statusBar(), SLOT(setVisible(bool)));
@@ -433,7 +433,7 @@ MainWindow::MainWindow(PreferencesDialog * prefDialog, QWidget * parent, bool sh
 	toolButton->setMenu(_ui->menuSelect_source);
 	toolButton->setPopupMode(QToolButton::InstantPopup);
 	toolButton->setIcon(QIcon(":images/kinect_xbox_360.png"));
-	toolButton->setToolTip("Select sensor driver");
+	toolButton->setToolTip(tr("Select sensor driver"));
 	_ui->toolBar->addWidget(toolButton)->setObjectName("toolbar_source");
 
 #if defined(Q_WS_MAC) || defined(Q_WS_WIN)
@@ -1066,13 +1066,13 @@ void MainWindow::processOdometry(const rtabmap::OdometryEvent & odom, bool dataI
 	if(_ui->imageView_odometry->toolTip().isEmpty())
 	{
 		_ui->imageView_odometry->setToolTip(
-			"Background Color Code:\n"
+			tr("Background Color Code:\n"
 			"  Dark Red = Odometry Lost\n"
 			"  Dark Yellow = Low Inliers\n"
 			"Feature Color code:\n"
 			"  Green = Inliers\n"
 			"  Yellow = Not matched features from previous frame(s)\n"
-			"  Red = Outliers");
+			"  Red = Outliers"));
 	}
 
 	Transform pose = odom.pose();
@@ -2008,7 +2008,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 		loopMapId = _cachedSignatures.value(loopId).mapId();
 	}
 
-	_ui->label_refId->setText(QString("New ID = %1 [%2]").arg(stat.refImageId()).arg(refMapId));
+	_ui->label_refId->setText(tr("New ID = %1 [%2]").arg(stat.refImageId()).arg(refMapId));
 
 	if(stat.extended())
 	{
@@ -2182,7 +2182,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 			if(_ui->label_refId->toolTip().isEmpty())
 			{
 				_ui->label_refId->setToolTip(
-					"Background Color Code:\n"
+					tr("Background Color Code:\n"
 					"  Blue = Weight Update Merged\n"
 					"  Dark Blue = Weight Update\n"
 					"  Dark Yellow = Proximity Detection in Time\n"
@@ -2195,20 +2195,20 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 					"  Red = In Vocabulary\n"
 					"  Blue = In Vocabulary and in Previous Signature\n"
 					"  Pink = In Vocabulary and in Loop Closure Signature\n"
-					"  Gray = Not Quantized to Vocabulary");
+					"  Gray = Not Quantized to Vocabulary"));
 			}
 			// Set color code as tooltip
 			if(_ui->label_matchId->toolTip().isEmpty())
 			{
 				_ui->label_matchId->setToolTip(
-					"Background Color Code:\n"
+					tr("Background Color Code:\n"
 					"  Green = Accepted Loop Closure Detection\n"
 					"  Red = Rejected Loop Closure Detection\n"
 					"  Yellow = Proximity Detection in Space\n"
 					"Feature Color code:\n"
 					"  Red = In Vocabulary\n"
 					"  Pink = In Vocabulary and in Loop Closure Signature\n"
-					"  Gray = Not Quantized to Vocabulary");
+					"  Gray = Not Quantized to Vocabulary"));
 			}
 
 			int rejectedHyp = bool(uValue(stat.data(), Statistics::kLoopRejectedHypothesis(), 0.0f));
@@ -2229,13 +2229,13 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 					{
 						_ui->label_stats_loopClosuresReactivatedDetected->setText(QString::number(_ui->label_stats_loopClosuresReactivatedDetected->text().toInt() + 1));
 					}
-					_ui->label_matchId->setText(QString("Match ID = %1 [%2]").arg(stat.loopClosureId()).arg(loopMapId));
+					_ui->label_matchId->setText(tr("Match ID = %1 [%2]").arg(stat.loopClosureId()).arg(loopMapId));
 					matchId = stat.loopClosureId();
 				}
 				else if(stat.proximityDetectionId())
 				{
 					_ui->imageView_loopClosure->setBackgroundColor(Qt::yellow);
-					_ui->label_matchId->setText(QString("Local match = %1 [%2]").arg(stat.proximityDetectionId()).arg(loopMapId));
+					_ui->label_matchId->setText(tr("Local match = %1 [%2]").arg(stat.proximityDetectionId()).arg(loopMapId));
 					matchId = stat.proximityDetectionId();
 				}
 				else if(landmarkId!=0)
@@ -2245,7 +2245,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 					{
 						// Localization mode: accepted, but waiting for another localization to be applied (RGBD/MaxOdomCacheSize)
 						_ui->imageView_loopClosure->setBackgroundColor(QColor("darkorange"));
-						_ui->label_matchId->setText(QString("Landmark delayed = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
+						_ui->label_matchId->setText(tr("Landmark delayed = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
 						matchId = landmarkNodeRef;
 					}
 					else if(rejectedHyp)
@@ -2255,13 +2255,13 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 						{
 							_ui->imageView_loopClosure->setBackgroundColor(Qt::red);
 							_ui->label_stats_loopClosuresRejected->setText(QString::number(_ui->label_stats_loopClosuresRejected->text().toInt() + 1));
-							_ui->label_matchId->setText(QString("Landmark rejected = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
+							_ui->label_matchId->setText(tr("Landmark rejected = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
 						}
 					}
 					else
 					{
 						_ui->imageView_loopClosure->setBackgroundColor(QColor("orange"));
-						_ui->label_matchId->setText(QString("Landmark match = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
+						_ui->label_matchId->setText(tr("Landmark match = %1 with %2").arg(landmarkId).arg(landmarkNodeRef));
 						matchId = landmarkNodeRef;
 					}
 				}
@@ -2272,7 +2272,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 					{
 						_ui->imageView_loopClosure->setBackgroundColor(Qt::red);
 						_ui->label_stats_loopClosuresRejected->setText(QString::number(_ui->label_stats_loopClosuresRejected->text().toInt() + 1));
-						_ui->label_matchId->setText(QString("Loop hypothesis %1 rejected!").arg(highestHypothesisId));
+						_ui->label_matchId->setText(tr("Loop hypothesis %1 rejected!").arg(highestHypothesisId));
 					}
 				}
 				else
@@ -2280,7 +2280,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 					show = _preferencesDialog->imageHighestHypShown();
 					if(show)
 					{
-						_ui->label_matchId->setText(QString("Highest hypothesis (%1)").arg(highestHypothesisId));
+						_ui->label_matchId->setText(tr("Highest hypothesis (%1)").arg(highestHypothesisId));
 					}
 				}
 
@@ -2795,7 +2795,7 @@ void MainWindow::processStats(const rtabmap::Statistics & stat)
 	else if(!stat.extended() && stat.loopClosureId()>0)
 	{
 		_ui->label_stats_loopClosuresDetected->setText(QString::number(_ui->label_stats_loopClosuresDetected->text().toInt() + 1));
-		_ui->label_matchId->setText(QString("Match ID = %1 [%2]").arg(stat.loopClosureId()).arg(loopMapId));
+		_ui->label_matchId->setText(tr("Match ID = %1 [%2]").arg(stat.loopClosureId()).arg(loopMapId));
 	}
 	else
 	{
@@ -4690,24 +4690,24 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 					{
 						if(QFile::rename(_newDatabasePath, _newDatabasePathOutput))
 						{
-							std::string msg = uFormat("Database saved to \"%s\".", _newDatabasePathOutput.toStdString().c_str());
-							UINFO("%s", msg.c_str());
-							QMessageBox::information(this, tr("Database saved!"), QString(msg.c_str()));
+							const QString msg = tr("Database saved to \"%1\".").arg(_newDatabasePathOutput);
+							UINFO("%s", msg.toStdString().c_str());
+							QMessageBox::information(this, tr("Database saved!"), msg);
 						}
 						else
 						{
-							std::string msg = uFormat("Failed to rename temporary database from \"%s\" to \"%s\".",
-									_newDatabasePath.toStdString().c_str(), _newDatabasePathOutput.toStdString().c_str());
-							UERROR("%s", msg.c_str());
-							QMessageBox::critical(this, tr("Closing failed!"), QString(msg.c_str()));
+							const QString msg = tr("Failed to rename temporary database from \"%1\" to \"%2\".")
+									.arg(_newDatabasePath, _newDatabasePathOutput);
+							UERROR("%s", msg.toStdString().c_str());
+							QMessageBox::critical(this, tr("Closing failed!"), msg);
 						}
 					}
 					else
 					{
-						std::string msg = uFormat("Failed to overwrite the database \"%s\". The temporary database is still correctly saved at \"%s\".",
-								_newDatabasePathOutput.toStdString().c_str(), _newDatabasePath.toStdString().c_str());
-						UERROR("%s", msg.c_str());
-						QMessageBox::critical(this, tr("Closing failed!"), QString(msg.c_str()));
+						const QString msg = tr("Failed to overwrite the database \"%1\". The temporary database is still correctly saved at \"%2\".")
+								.arg(_newDatabasePathOutput, _newDatabasePath);
+						UERROR("%s", msg.toStdString().c_str());
+						QMessageBox::critical(this, tr("Closing failed!"), msg);
 					}
 				}
 				else if(QFile::remove(_newDatabasePath))
@@ -4722,9 +4722,9 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 			}
 			else if(!_openedDatabasePath.isEmpty())
 			{
-				std::string msg = uFormat("Database \"%s\" updated.", _openedDatabasePath.toStdString().c_str());
-				UINFO("%s", msg.c_str());
-				QMessageBox::information(this, tr("Database updated!"), QString(msg.c_str()));
+				const QString msg = tr("Database \"%1\" updated.").arg(_openedDatabasePath);
+				UINFO("%s", msg.toStdString().c_str());
+				QMessageBox::information(this, tr("Database updated!"), msg);
 			}
 		}
 		else if(!_newDatabasePath.isEmpty())
@@ -4753,6 +4753,13 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 	{
 		_progressDialog->incrementStep();
 		QString msg(info);
+		const QString databasePrefix = QString::fromLatin1("Connecting to database ");
+		const QString databaseSuffix = QString::fromLatin1(", path is invalid!");
+		if(info.startsWith(databasePrefix) && info.endsWith(databaseSuffix))
+		{
+			const QString path = info.mid(databasePrefix.size(), info.size()-databasePrefix.size()-databaseSuffix.size());
+			msg = tr("Connecting to database %1, path is invalid!").arg(path);
+		}
 		if((RtabmapEventInit::Status)status == RtabmapEventInit::kError)
 		{
 			_openedDatabasePath.clear();
@@ -4772,13 +4779,13 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 
 void MainWindow::processRtabmapEvent3DMap(const rtabmap::RtabmapEvent3DMap & event)
 {
-	_progressDialog->appendText("Downloading the map... done.");
+	_progressDialog->appendText(tr("Downloading the map... done."));
 	_progressDialog->incrementStep();
 
 	if(event.getCode())
 	{
 		UERROR("Map received with code error %d!", event.getCode());
-		_progressDialog->appendText(uFormat("[ERROR] Map received with code error %d!", event.getCode()).c_str());
+		_progressDialog->appendText(tr("[ERROR] Map received with code error %1!").arg(event.getCode()));
 		_progressDialog->setAutoClose(false);
 	}
 	else
@@ -4790,7 +4797,7 @@ void MainWindow::processRtabmapEvent3DMap(const rtabmap::RtabmapEvent3DMap & eve
 		_progressDialog->appendText(tr(" constraints = %1").arg(event.getConstraints().size()));
 
 		_progressDialog->setMaximumSteps(int(event.getSignatures().size()+event.getPoses().size()+1));
-		_progressDialog->appendText(QString("Inserting data in the cache (%1 signatures downloaded)...").arg(event.getSignatures().size()));
+		_progressDialog->appendText(tr("Inserting data in the cache (%1 signatures downloaded)...").arg(event.getSignatures().size()));
 		QApplication::processEvents();
 
 		int addedSignatures = 0;
@@ -4836,11 +4843,11 @@ void MainWindow::processRtabmapEvent3DMap(const rtabmap::RtabmapEvent3DMap & eve
 		_progressDialog->incrementStep();
 		QApplication::processEvents();
 
-		_progressDialog->appendText("Inserting data in the cache... done.");
+		_progressDialog->appendText(tr("Inserting data in the cache... done."));
 
 		if(event.getPoses().size())
 		{
-			_progressDialog->appendText("Updating the 3D map cloud...");
+			_progressDialog->appendText(tr("Updating the 3D map cloud..."));
 			_progressDialog->incrementStep();
 			_progressDialog->setCancelButtonVisible(true);
 			_progressCanceled = false;
@@ -4856,11 +4863,11 @@ void MainWindow::processRtabmapEvent3DMap(const rtabmap::RtabmapEvent3DMap & eve
 				_ui->graphicsView_graphView->updateNodeColorByValue("Visual Words", _cachedWordsCount, (float)_preferencesDialog->getKpMaxFeatures());
 			}
 
-			_progressDialog->appendText("Updating the 3D map cloud... done.");
+			_progressDialog->appendText(tr("Updating the 3D map cloud... done."));
 		}
 		else
 		{
-			_progressDialog->appendText("No poses received! The map cloud cannot be updated...");
+			_progressDialog->appendText(tr("No poses received! The map cloud cannot be updated..."));
 			UINFO("Map received is empty! Cannot update the map cloud...");
 		}
 
@@ -5637,7 +5644,7 @@ void MainWindow::newDatabase()
 			{
 				_recovering = false;
 				progressDialog->setValue(progressDialog->maximumSteps());
-				QMessageBox::warning(this, "Database recovery", tr("Database recovery failed: \"%1\".").arg(errorMsg.c_str()));
+				QMessageBox::warning(this, tr("Database recovery"), tr("Database recovery failed: \"%1\".").arg(errorMsg.c_str()));
 				return;
 			}
 		}
@@ -6731,7 +6738,7 @@ void MainWindow::postProcessing(
 	_progressDialog->resetProgress();
 	_progressDialog->clear();
 	_progressDialog->show();
-	_progressDialog->appendText("Post-processing beginning!");
+	_progressDialog->appendText(tr("Post-processing beginning!"));
 	_progressDialog->setCancelButtonVisible(true);
 	_progressCanceled = false;
 
@@ -7234,7 +7241,7 @@ void MainWindow::postProcessing(
 	}
 
 	_progressDialog->setValue(_progressDialog->maximumSteps());
-	_progressDialog->appendText("Post-processing finished!");
+	_progressDialog->appendText(tr("Post-processing finished!"));
 	_progressDialog->setCancelButtonVisible(false);
 	_progressCanceled = false;
 
@@ -7845,7 +7852,7 @@ void MainWindow::loadFigures()
 			int count = curvesPerFigureList[i].toInt(&ok);
 			if(!ok)
 			{
-				QMessageBox::warning(this, "Loading failed", "Corrupted figures setup...");
+				QMessageBox::warning(this, tr("Loading failed"), tr("Corrupted figures setup..."));
 				break;
 			}
 			else
@@ -8584,7 +8591,7 @@ void MainWindow::dataRecorder()
 {
 	if(_dataRecorder == 0)
 	{
-		QString path = QFileDialog::getSaveFileName(this, tr("Save to..."), _preferencesDialog->getWorkingDirectory()+"/output.db", "RTAB-Map database (*.db)");
+		QString path = QFileDialog::getSaveFileName(this, tr("Save to..."), _preferencesDialog->getWorkingDirectory()+"/output.db", tr("RTAB-Map database (*.db)"));
 		if(!path.isEmpty())
 		{
 			int r = QMessageBox::question(this, tr("Hard drive or RAM?"), tr("Save in RAM?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);

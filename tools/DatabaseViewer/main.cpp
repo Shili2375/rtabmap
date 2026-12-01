@@ -59,6 +59,7 @@ int main(int argc, char * argv[])
 
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication * app = new QApplication(argc, argv);
+	rtabmap::installGuiTranslations(*app);
 	rtabmap::DatabaseViewer * mainWindow = new rtabmap::DatabaseViewer();
 
 	mainWindow->showNormal();

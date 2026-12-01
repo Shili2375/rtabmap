@@ -161,6 +161,7 @@ int main(int argc, char * argv[])
 
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 	rtabmap::CalibrationDialog dialog(stereo, ".");
 
 	rtabmap::Camera * camera = 0;

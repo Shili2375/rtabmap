@@ -25,6 +25,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <QCoreApplication>
 #include <QWidget>
 #include <QPainter>
 #include <QMouseEvent>
@@ -54,7 +55,7 @@ EditDepthArea::EditDepthArea(QWidget *parent)
     removeCluster_ = menu_->addAction(tr("Remove Cluster"));
     clusterErrorCluster_ = menu_->addAction(tr("Set Cluster Error"));
 	setPenWidth_ = menu_->addAction(tr("Set Pen Width..."));
-	QMenu * colorMap = menu_->addMenu("Depth color map");
+	QMenu * colorMap = menu_->addMenu(QCoreApplication::translate("EditDepthArea", "Depth color map"));
 	colorMapWhiteToBlack_ = colorMap->addAction(tr("White to black"));
 	colorMapWhiteToBlack_->setCheckable(true);
 	colorMapWhiteToBlack_->setChecked(false);

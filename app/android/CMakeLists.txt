@@ -125,6 +125,10 @@ configure_file(
 configure_file(
   "${CMAKE_CURRENT_SOURCE_DIR}/info.txt.in"
   "${CMAKE_CURRENT_SOURCE_DIR}/res/raw/info.txt")
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/info_zh.txt.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/res/raw-zh/info.txt"
+  @ONLY)
   
 
 configure_file(

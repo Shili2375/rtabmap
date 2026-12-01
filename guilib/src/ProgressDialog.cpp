@@ -53,13 +53,13 @@ ProgressDialog::ProgressDialog(QWidget *parent, Qt::WindowFlags flags) :
 	_detailedText->setReadOnly(true);
 	_detailedText->setLineWrapMode(QTextEdit::NoWrap);
 	_closeButton = new QPushButton(this);
-	_closeButton->setText("Close");
+	_closeButton->setText(tr("Close"));
 	_cancelButton = new QPushButton(this);
-	_cancelButton->setText("Cancel");
+	_cancelButton->setText(tr("Cancel"));
 	_cancelButton-> setVisible(false);
 	_closeWhenDoneCheckBox = new QCheckBox(this);
 	_closeWhenDoneCheckBox->setChecked(true);
-	_closeWhenDoneCheckBox->setText("Close when done.");
+	_closeWhenDoneCheckBox->setText(tr("Close when done."));
 	_endMessage = "Finished!";
 	this->clear();
 	connect(_closeButton, SIGNAL(clicked()), this, SLOT(close()));

@@ -26,6 +26,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 // Should be first on windows to avoid "WinSock.h has already been included" error
+#include <cstdlib>
+#include <string>
 #include <pcl/io/hdl_grabber.h>
 #include <pcl/io/vlp_grabber.h>
 
@@ -119,7 +121,10 @@ int main(int argc, char * argv[])
 		exit(1);
 	}
 
-	pcl::visualization::CloudViewer * viewer = new pcl::visualization::CloudViewer("cloud");
+	const char * language = std::getenv("RTABMAP_LANGUAGE");
+	const bool english = language && (std::string(language) == "en" || std::string(language) == "EN");
+	const char * title = english ? "Point Cloud" : reinterpret_cast<const char *>(u8"\u70B9\u4E91");
+	pcl::visualization::CloudViewer * viewer = new pcl::visualization::CloudViewer(title);
 
 	// to catch the ctrl-c
 	signal(SIGABRT, &sighandler);

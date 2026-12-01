@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA5747D991001A3C00000101 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA5747D991001A3C00000102 /* Localizable.strings */; };
+		AA5747D991001A3C00000201 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA5747D991001A3C00000202 /* InfoPlist.strings */; };
 		4E0D83832621F52C00C879AC /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 4E0D83822621F52C00C879AC /* Settings.bundle */; };
 		4E10D89C2DE409870015926D /* librtabmap_core.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4EFD0EB0259D5BE500575D88 /* librtabmap_core.a */; };
 		4E10D89D2DE409870015926D /* librtabmap_utilite.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4EFD0EAF259D5BE500575D88 /* librtabmap_utilite.a */; };
@@ -128,6 +130,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA5747D991001A3C00000303 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/Main.strings"; sourceTree = "<group>"; };
+		AA5747D991001A3C00000103 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		AA5747D991001A3C00000203 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		44D4681D2D538A4100B094BA /* RTABMapApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = RTABMapApp.entitlements; path = RTABMapApp/RTABMapApp.entitlements; sourceTree = "<group>"; };
 		4E0D83822621F52C00C879AC /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
 		4E10D8602DE408EE0015926D /* libboost_stacktrace_noop.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libboost_stacktrace_noop.a; path = RTABMapApp/Libraries/lib/libboost_stacktrace_noop.a; sourceTree = "<group>"; };
@@ -482,6 +487,8 @@
 				4EE016AF259BE441008CCE65 /* ViewController.swift */,
 				4EF47AD7308D4FBB00CAA660 /* LibraryAlertController.swift */,
 				4EE016BF259BE464008CCE65 /* Main.storyboard */,
+				AA5747D991001A3C00000102 /* Localizable.strings */,
+				AA5747D991001A3C00000202 /* InfoPlist.strings */,
 				4EE016C1259BE464008CCE65 /* LaunchScreen.storyboard */,
 				4EE016BC259BE45C008CCE65 /* Info.plist */,
 				4EE016C6259BE46F008CCE65 /* Assets.xcassets */,
@@ -796,6 +803,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 			);
 			mainGroup = 4EE015B9259A2AF0008CCE65;
 			packageReferences = (
@@ -818,6 +826,8 @@
 				4E0D83832621F52C00C879AC /* Settings.bundle in Resources */,
 				4E20B24E266AB94300316EE6 /* Images.xcassets in Resources */,
 				4EE016C3259BE464008CCE65 /* Main.storyboard in Resources */,
+				AA5747D991001A3C00000101 /* Localizable.strings in Resources */,
+				AA5747D991001A3C00000201 /* InfoPlist.strings in Resources */,
 				4E20B250266AB95600316EE6 /* Images.xcassets in Resources */,
 				4EE016C4259BE464008CCE65 /* LaunchScreen.storyboard in Resources */,
 				4EE016C7259BE46F008CCE65 /* Assets.xcassets in Resources */,
@@ -896,10 +906,27 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
+		AA5747D991001A3C00000102 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AA5747D991001A3C00000103 /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		AA5747D991001A3C00000202 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AA5747D991001A3C00000203 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 		4EE016BF259BE464008CCE65 /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
 				4EE016C0259BE464008CCE65 /* Base */,
+				AA5747D991001A3C00000303 /* zh-Hans */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";

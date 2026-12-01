@@ -152,6 +152,7 @@ int main (int argc, char * argv[])
 
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	app = new QApplication(argc, argv);
+	rtabmap::installGuiTranslations(*app);
 
 	PreferencesDialog dialog;
 	//Set working directory to default if not in config file to avoid message box
@@ -222,7 +223,7 @@ int main (int argc, char * argv[])
 		recorder.registerToEventsManager();
 		if(show)
 		{
-			recorder.setWindowTitle("Data recorder");
+			recorder.setWindowTitle(QCoreApplication::translate("DataRecorder", "Data recorder"));
 			recorder.setMinimumWidth(500);
 			recorder.setMinimumHeight(300);
 			recorder.showNormal();

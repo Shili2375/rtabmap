@@ -138,6 +138,7 @@ int main(int argc, char * argv[])
 #ifdef WITH_QT
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 #endif
 
 	bool outputLatex = false;

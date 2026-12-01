@@ -225,6 +225,7 @@ int main(int argc, char * argv[])
 	// We give it the camera so the GUI can pause/resume the camera
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 	MapBuilderWifi mapBuilderWifi(&cameraThread);
 
 	// Create an odometry thread to process camera events, it will send OdometryEvent.

@@ -46,25 +46,25 @@ AboutDialog::AboutDialog(QWidget * parent) :
 	QString cv_version = CV_VERSION;
 #if CV_MAJOR_VERSION < 3
   #ifdef RTABMAP_NONFREE
-	_ui->label_opencv_license->setText("Not Commercial [With nonfree module]");
+	_ui->label_opencv_license->setText(tr("Not Commercial [With nonfree module]"));
   #else
-	_ui->label_opencv_license->setText("BSD [Without nonfree module]");
+	_ui->label_opencv_license->setText(tr("BSD [Without nonfree module]"));
   #endif
 #elif defined(HAVE_OPENCV_XFEATURES2D)
   #ifdef RTABMAP_NONFREE
-	_ui->label_opencv_license->setText("Not Commercial [With xfeatures2d and nonfree modules]");
+	_ui->label_opencv_license->setText(tr("Not Commercial [With xfeatures2d and nonfree modules]"));
   #else
     #if CV_MAJOR_VERSION < 4 || (CV_MAJOR_VERSION==4 && CV_MINOR_VERSION<5)
-	  _ui->label_opencv_license->setText("BSD [With xfeatures2d module]");
+	  _ui->label_opencv_license->setText(tr("BSD [With xfeatures2d module]"));
     #else
-	  _ui->label_opencv_license->setText("Apache 3 [With xfeatures2d module]");
+	  _ui->label_opencv_license->setText(tr("Apache 3 [With xfeatures2d module]"));
     #endif
   #endif
 #else
   #if CV_MAJOR_VERSION < 4 || (CV_MAJOR_VERSION==4 && CV_MINOR_VERSION<5)
-	_ui->label_opencv_license->setText("BSD [Without xfeatures2d and nonfree modules]");
+	_ui->label_opencv_license->setText(tr("BSD [Without xfeatures2d and nonfree modules]"));
   #else
-	_ui->label_opencv_license->setText("Apache 3 [Without xfeatures2d and nonfree modules]");
+	_ui->label_opencv_license->setText(tr("Apache 3 [Without xfeatures2d and nonfree modules]"));
   #endif
 #endif
 	_ui->label_version->setText(version);
@@ -75,122 +75,122 @@ AboutDialog::AboutDialog(QWidget * parent) :
 	_ui->label_rtflann_version->setText(RTABMAP_RTFLANN_VERSION);
 	_ui->label_lz4_version->setText(RTABMAP_LZ4_VERSION);
 	_ui->label_sqlite3_version->setText(RTABMAP_SQLITE3_VERSION);
-	_ui->label_complementary->setText("Yes");
+	_ui->label_complementary->setText(tr("Yes"));
 #ifdef RTABMAP_MADGWICK
-	_ui->label_madgwick->setText("Yes");
+	_ui->label_madgwick->setText(tr("Yes"));
 	_ui->label_madgwick_license->setEnabled(true);
 #else
-	_ui->label_madgwick->setText("No");
+	_ui->label_madgwick->setText(tr("No"));
 	_ui->label_madgwick_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_ORB_OCTREE
-	_ui->label_orboctree->setText("Yes");
+	_ui->label_orboctree->setText(tr("Yes"));
 	_ui->label_orboctree_license->setEnabled(true);
 #else
-	_ui->label_orboctree->setText("No");
+	_ui->label_orboctree->setText(tr("No"));
 	_ui->label_orboctree_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_TORCH
-	_ui->label_sptorch->setText("Yes");
+	_ui->label_sptorch->setText(tr("Yes"));
 	_ui->label_sptorch_license->setEnabled(true);
 #else
-	_ui->label_sptorch->setText("No");
+	_ui->label_sptorch->setText(tr("No"));
 	_ui->label_sptorch_license->setEnabled(false);
 #endif
 #if defined(RTABMAP_TORCH) && defined(RTABMAP_PYTHON)
-	_ui->label_sprpautrat->setText("Yes");
+	_ui->label_sprpautrat->setText(tr("Yes"));
 	_ui->label_sprpautrat_license->setEnabled(true);
 #else
-	_ui->label_sprpautrat->setText("No");
+	_ui->label_sprpautrat->setText(tr("No"));
 	_ui->label_sprpautrat_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_PYTHON
-	_ui->label_pymatcher->setText("Yes");
+	_ui->label_pymatcher->setText(tr("Yes"));
 	_ui->label_pymatcher_license->setEnabled(true);
 #else
-	_ui->label_pymatcher->setText("No");
+	_ui->label_pymatcher->setText(tr("No"));
 	_ui->label_pymatcher_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_ONNXRUNTIME
-	_ui->label_onnxruntime->setText("Yes");
+	_ui->label_onnxruntime->setText(tr("Yes"));
 	_ui->label_onnxruntime_license->setEnabled(true);
 #else
-	_ui->label_onnxruntime->setText("No");
+	_ui->label_onnxruntime->setText(tr("No"));
 	_ui->label_onnxruntime_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_FASTCV
-	_ui->label_fastcv->setText("Yes");
+	_ui->label_fastcv->setText(tr("Yes"));
 	_ui->label_fastcv_license->setEnabled(true);
 #else
-	_ui->label_fastcv->setText("No");
+	_ui->label_fastcv->setText(tr("No"));
 	_ui->label_fastcv_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_APRILTAG
-	_ui->label_apriltag->setText("Yes");
+	_ui->label_apriltag->setText(tr("Yes"));
 	_ui->label_apriltag_license->setEnabled(true);
 #else
-	_ui->label_apriltag->setText("No");
+	_ui->label_apriltag->setText(tr("No"));
 	_ui->label_apriltag_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_PDAL
-	_ui->label_pdal->setText("Yes");
+	_ui->label_pdal->setText(tr("Yes"));
 	_ui->label_pdal_license->setEnabled(true);
 #else
-	_ui->label_pdal->setText("No");
+	_ui->label_pdal->setText(tr("No"));
 	_ui->label_pdal_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_LIBLAS
-	_ui->label_liblas->setText("Yes");
+	_ui->label_liblas->setText(tr("Yes"));
 	_ui->label_liblas_license->setEnabled(true);
 #else
-	_ui->label_liblas->setText("No");
+	_ui->label_liblas->setText(tr("No"));
 	_ui->label_liblas_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_OPENGV
-	_ui->label_opengv->setText("Yes");
+	_ui->label_opengv->setText(tr("Yes"));
 	_ui->label_opengv_license->setEnabled(true);
 #else
-	_ui->label_opengv->setText("No");
+	_ui->label_opengv->setText(tr("No"));
 	_ui->label_opengv_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_CUDASIFT
-	_ui->label_cudasift->setText("Yes");
+	_ui->label_cudasift->setText(tr("Yes"));
 	_ui->label_cudasift_license->setEnabled(true);
 #else
-	_ui->label_cudasift->setText("No");
+	_ui->label_cudasift->setText(tr("No"));
 	_ui->label_cudasift_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_OCTOMAP
-	_ui->label_octomap->setText("Yes");
+	_ui->label_octomap->setText(tr("Yes"));
 	_ui->label_octomap_license->setEnabled(true);
 #else
-	_ui->label_octomap->setText("No");
+	_ui->label_octomap->setText(tr("No"));
 	_ui->label_octomap_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_GRIDMAP
-	_ui->label_gridmap->setText("Yes");
+	_ui->label_gridmap->setText(tr("Yes"));
 	_ui->label_gridmap_license->setEnabled(true);
 #else
-	_ui->label_gridmap->setText("No");
+	_ui->label_gridmap->setText(tr("No"));
 	_ui->label_gridmap_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_CPUTSDF
-	_ui->label_cputsdf->setText("Yes");
+	_ui->label_cputsdf->setText(tr("Yes"));
 	_ui->label_cputsdf_license->setEnabled(true);
 #else
-	_ui->label_cputsdf->setText("No");
+	_ui->label_cputsdf->setText(tr("No"));
 	_ui->label_cputsdf_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_OPENCHISEL
-	_ui->label_openchisel->setText("Yes");
+	_ui->label_openchisel->setText(tr("Yes"));
 #else
-	_ui->label_openchisel->setText("No");
+	_ui->label_openchisel->setText(tr("No"));
 #endif
 #ifdef RTABMAP_ALICE_VISION
-	_ui->label_aliceVision->setText("Yes");
+	_ui->label_aliceVision->setText(tr("Yes"));
 	_ui->label_aliceVision_license->setEnabled(true);
 #else
-	_ui->label_aliceVision->setText("No");
+	_ui->label_aliceVision->setText(tr("No"));
 	_ui->label_aliceVision_license->setEnabled(false);
 #endif
 
@@ -233,116 +233,116 @@ AboutDialog::AboutDialog(QWidget * parent) :
 	_ui->label_ceres_license->setEnabled(Optimizer::isAvailable(Optimizer::kTypeCeres)?true:false);
 
 #ifdef RTABMAP_MRPT
-	_ui->label_mrpt->setText("Yes");
+	_ui->label_mrpt->setText(tr("Yes"));
 	_ui->label_mrpt_license->setEnabled(true);
 #else
-	_ui->label_mrpt->setText("No");
+	_ui->label_mrpt->setText(tr("No"));
 	_ui->label_mrpt_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_POINTMATCHER
-	_ui->label_libpointmatcher->setText("Yes");
+	_ui->label_libpointmatcher->setText(tr("Yes"));
 	_ui->label_libpointmatcher_license->setEnabled(true);
 #else
-	_ui->label_libpointmatcher->setText("No");
+	_ui->label_libpointmatcher->setText(tr("No"));
 	_ui->label_libpointmatcher_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_CCCORELIB
-	_ui->label_cccorelib->setText("Yes");
+	_ui->label_cccorelib->setText(tr("Yes"));
 	_ui->label_cccorelib_license->setEnabled(true);
 #else
-	_ui->label_cccorelib->setText("No");
+	_ui->label_cccorelib->setText(tr("No"));
 	_ui->label_cccorelib_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_OPEN3D
-	_ui->label_open3d->setText("Yes");
+	_ui->label_open3d->setText(tr("Yes"));
 	_ui->label_open3d_license->setEnabled(true);
 #else
-	_ui->label_open3d->setText("No");
+	_ui->label_open3d->setText(tr("No"));
 	_ui->label_open3d_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_FOVIS
-	_ui->label_fovis->setText("Yes");
+	_ui->label_fovis->setText(tr("Yes"));
 	_ui->label_fovis_license->setEnabled(true);
 #else
-	_ui->label_fovis->setText("No");
+	_ui->label_fovis->setText(tr("No"));
 	_ui->label_fovis_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_VISO2
-	_ui->label_viso2->setText("Yes");
+	_ui->label_viso2->setText(tr("Yes"));
 	_ui->label_viso2_license->setEnabled(true);
 #else
-	_ui->label_viso2->setText("No");
+	_ui->label_viso2->setText(tr("No"));
 	_ui->label_viso2_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_DVO
-	_ui->label_dvo->setText("Yes");
+	_ui->label_dvo->setText(tr("Yes"));
 	_ui->label_dvo_license->setEnabled(true);
 #else
-	_ui->label_dvo->setText("No");
+	_ui->label_dvo->setText(tr("No"));
 	_ui->label_dvo_license->setEnabled(false);
 #endif
 #ifdef RTABMAP_ORB_SLAM
 #if RTABMAP_ORB_SLAM == 3
-	_ui->label_orbslam_title->setText("With ORB SLAM3 :");
+	_ui->label_orbslam_title->setText(tr("With ORB SLAM3 :"));
 #elif RTABMAP_ORB_SLAM == 2
-	_ui->label_orbslam_title->setText("With ORB SLAM2 :");
+	_ui->label_orbslam_title->setText(tr("With ORB SLAM2 :"));
 #endif
-	_ui->label_orbslam->setText("Yes");
+	_ui->label_orbslam->setText(tr("Yes"));
 	_ui->label_orbslam_license->setEnabled(true);
 #else
-	_ui->label_orbslam->setText("No");
+	_ui->label_orbslam->setText(tr("No"));
 	_ui->label_orbslam_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_OKVIS
-	_ui->label_okvis->setText("Yes");
+	_ui->label_okvis->setText(tr("Yes"));
 	_ui->label_okvis_license->setEnabled(true);
 #else
-	_ui->label_okvis->setText("No");
+	_ui->label_okvis->setText(tr("No"));
 	_ui->label_okvis_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_LOAM
-	_ui->label_loam->setText("Yes");
+	_ui->label_loam->setText(tr("Yes"));
 	_ui->label_loam_license->setEnabled(true);
 #else
-	_ui->label_loam->setText("No");
+	_ui->label_loam->setText(tr("No"));
 	_ui->label_loam_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_MSCKF_VIO
-	_ui->label_msckf->setText("Yes");
+	_ui->label_msckf->setText(tr("Yes"));
 	_ui->label_msckf_license->setEnabled(true);
 #else
-	_ui->label_msckf->setText("No");
+	_ui->label_msckf->setText(tr("No"));
 	_ui->label_msckf_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_VINS_FUSION
-	_ui->label_vins_fusion->setText("Yes");
+	_ui->label_vins_fusion->setText(tr("Yes"));
 	_ui->label_vins_fusion_license->setEnabled(true);
 #else
-	_ui->label_vins_fusion->setText("No");
+	_ui->label_vins_fusion->setText(tr("No"));
 	_ui->label_vins_fusion_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_OPENVINS
-	_ui->label_openvins->setText("Yes");
+	_ui->label_openvins->setText(tr("Yes"));
 	_ui->label_openvins_license->setEnabled(true);
 #else
-	_ui->label_openvins->setText("No");
+	_ui->label_openvins->setText(tr("No"));
 	_ui->label_openvins_license->setEnabled(false);
 #endif
 
 #ifdef RTABMAP_CUVSLAM
-	_ui->label_cuvslam->setText("Yes");
+	_ui->label_cuvslam->setText(tr("Yes"));
 	_ui->label_cuvslam_license->setEnabled(true);
 #else
-	_ui->label_cuvslam->setText("No");
+	_ui->label_cuvslam->setText(tr("No"));
 	_ui->label_cuvslam_license->setEnabled(false);
 #endif
 

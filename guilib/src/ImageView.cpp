@@ -216,7 +216,7 @@ ImageView::ImageView(QWidget * parent) :
 	_showImageDepthConfidence = _menu->addAction(tr("Show depth confidence"));
 	_showImageDepthConfidence->setCheckable(true);
 	_showImageDepthConfidence->setChecked(false);
-	_featureMenu = _menu->addMenu("Features");
+	_featureMenu = _menu->addMenu(tr("Features"));
 	_showFeatures = _featureMenu->addAction(tr("Show features"));
 	_showFeatures->setCheckable(true);
 	_showFeatures->setChecked(true);
@@ -238,7 +238,7 @@ ImageView::ImageView(QWidget * parent) :
 	_graphicsViewMode = _menu->addAction(tr("Graphics view"));
 	_graphicsViewMode->setCheckable(true);
 	_graphicsViewMode->setChecked(false);
-	_scaleMenu = _menu->addMenu("Scale image");
+	_scaleMenu = _menu->addMenu(tr("Scale image"));
 	_scaleMenu->setEnabled(false);
 	_graphicsViewScaled = _scaleMenu->addAction(tr("Fit in view"));
 	_graphicsViewScaled->setCheckable(true);
@@ -253,7 +253,7 @@ ImageView::ImageView(QWidget * parent) :
 	group->addAction(_graphicsViewScaled);
 	group->addAction(_graphicsViewScaledToHeight);
 	group->addAction(_graphicsViewNoScaling);
-	QMenu * colorMap = _menu->addMenu("Depth color map");
+	QMenu * colorMap = _menu->addMenu(tr("Depth color map"));
 	_colorMapWhiteToBlack = colorMap->addAction(tr("White to black"));
 	_colorMapWhiteToBlack->setCheckable(true);
 	_colorMapWhiteToBlack->setChecked(false);

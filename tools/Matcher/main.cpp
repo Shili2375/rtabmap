@@ -431,6 +431,7 @@ int main(int argc, char * argv[])
 
 		rtabmap::useXWaylandOnGnome(); // must be before QApplication
 		QApplication app(argc, argv);
+		rtabmap::installGuiTranslations(app);
 		QDialog dialog;
 		float reprojError = Parameters::defaultVisPnPReprojError();
 		std::string pyMatcherPath;
@@ -456,7 +457,7 @@ int main(int argc, char * argv[])
 		QString resolution = sizeFrom == sizeTo ?
 				QString("%1x%2").arg(sizeFrom.width).arg(sizeFrom.height) :
 				QString("%1x%2 / %3x%4").arg(sizeFrom.width).arg(sizeFrom.height).arg(sizeTo.width).arg(sizeTo.height);
-		dialog.setWindowTitle(QString("Matches (%1/%2) %16 %3s [%4=%5 (%6) %7=%8 (%9)%10 %11=%12 (%13) %14=%15]")
+		dialog.setWindowTitle(QCoreApplication::translate("Matcher", "Matches (%1/%2) %16 %3s [%4=%5 (%6) %7=%8 (%9)%10 %11=%12 (%13) %14=%15]")
 				.arg(info.inliers)
 				.arg(info.matches)
 				.arg(info.matchingTime)

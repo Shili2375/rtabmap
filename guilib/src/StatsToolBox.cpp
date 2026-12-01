@@ -27,6 +27,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rtabmap/gui/StatsToolBox.h"
 
+#include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QGridLayout>
@@ -37,6 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <QtCore/QDir>
 #include <QtGui/QContextMenuEvent>
 #include <QToolBox>
+#include <QVariant>
 #include <QDialog>
 
 #include "rtabmap/utilite/UPlot.h"
@@ -54,7 +56,7 @@ StatItem::StatItem(const QString & name, bool cacheOn, const std::vector<qreal> 
 	_cacheOn(cacheOn)
 {
 	this->setupUi(grid);
-	_name->setText(name);
+	_name->setText(QCoreApplication::translate("StatisticNames", name.toUtf8().constData()));
 	if(y.size() == 1 || (y.size() > 1 && _cacheOn))
 	{
 		_value->setNum(y[y.size()-1]);
@@ -141,7 +143,7 @@ QString StatItem::value() const
 void StatItem::setupUi(QGridLayout * grid)
 {
 	_menu = new QMenu(this);
-	_menu->addMenu("Add to figure...");
+	_menu->addMenu(QCoreApplication::translate("StatsToolBox", "Add to figure..."));
 	_button = new QToolButton(this);
 	_button->setIcon(QIcon(":/images/Plot16.png"));
 	_button->setPopupMode(QToolButton::InstantPopup);
@@ -193,7 +195,7 @@ void StatItem::updateMenu(const QMenu * menu)
 	_menu->clear();
 	QAction * action;
 	QList<QAction *> actions = menu->actions();
-	QMenu * plotMenu = _menu->addMenu("Add to figure...");
+	QMenu * plotMenu = _menu->addMenu(QCoreApplication::translate("StatsToolBox", "Add to figure..."));
 	for(int i=0; i<actions.size(); ++i)
 	{
 		action = plotMenu->addAction(actions.at(i)->text());
@@ -339,13 +341,13 @@ void StatsToolBox::updateStat(const QString & statFullName, const std::vector<qr
 
 		if(grp.isEmpty())
 		{
-			grp = tr("Global");
+			grp = QString::fromLatin1("Global");
 		}
 
 		int index = -1;
 		for(int i=0; i<_statBox->count(); ++i)
 		{
-			if(_statBox->itemText(i).compare(grp) == 0)
+			if(_statBox->widget(i)->property("statisticGroup").toString() == grp)
 			{
 				index = i;
 				break;
@@ -355,7 +357,8 @@ void StatsToolBox::updateStat(const QString & statFullName, const std::vector<qr
 		if(index<0)
 		{
 			QWidget * newWidget = new QWidget(_statBox);
-			index = _statBox->addItem(newWidget, grp);
+			newWidget->setProperty("statisticGroup", grp);
+			index = _statBox->addItem(newWidget, QCoreApplication::translate("StatisticGroups", grp.toUtf8().constData()));
 			QVBoxLayout * layout = new QVBoxLayout(newWidget);
 			newWidget->setLayout(layout);
 			QGridLayout * grid = new QGridLayout();

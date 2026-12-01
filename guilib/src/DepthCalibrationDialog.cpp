@@ -62,7 +62,7 @@ DepthCalibrationDialog::DepthCalibrationDialog(QWidget *parent) :
 	connect(_ui->buttonBox->button(QDialogButtonBox::RestoreDefaults), SIGNAL(clicked()), this, SLOT(restoreDefaults()));
 	connect(_ui->buttonBox->button(QDialogButtonBox::Save), SIGNAL(clicked()), this, SLOT(saveModel()));
 	connect(_ui->buttonBox->button(QDialogButtonBox::Ok), SIGNAL(clicked()), this, SLOT(accept()));
-	_ui->buttonBox->button(QDialogButtonBox::Ok)->setText("Calibrate");
+	_ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Calibrate"));
 
 	restoreDefaults();
 
@@ -221,8 +221,8 @@ void DepthCalibrationDialog::calibrate(
 		_ui->label_trainingSamples->setNum((int)_model->getTrainingSamples());
 	}
 
-	_ui->label_width->setText("NA");
-	_ui->label_height->setText("NA");
+	_ui->label_width->setText(tr("NA"));
+	_ui->label_height->setText(tr("NA"));
 	_imageSize = cv::Size();
 	CameraModel model;
 	if(cachedSignatures.size())

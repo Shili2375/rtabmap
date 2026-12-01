@@ -200,10 +200,11 @@ int main(int argc, char * argv[])
 
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 	EscapeFilter escapeFilter;
 	app.installEventFilter(&escapeFilter);
 	QLabel view;
-	view.setWindowTitle("Video");
+	view.setWindowTitle(QCoreApplication::translate("Camera", "Video"));
 
 	cv::Mat rgb;
 	rgb = camera->takeImage().imageRaw();

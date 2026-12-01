@@ -232,6 +232,7 @@ int main (int argc, char * argv[])
 
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 
 	rtabmap::Odometry * odom;
 	if(odomStrategy == -1)
@@ -250,7 +251,7 @@ int main (int argc, char * argv[])
 	UEventsManager::addHandler(&odomThread);
 	UEventsManager::addHandler(&odomViewer);
 
-	odomViewer.setWindowTitle("Odometry view");
+	odomViewer.setWindowTitle(QCoreApplication::translate("OdometryViewer", "Odometry view"));
 	odomViewer.resize(1280, 480+QPushButton().minimumHeight());
 
 	rtabmap::Camera * camera = 0;

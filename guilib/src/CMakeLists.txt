@@ -50,6 +50,7 @@ ENDIF()
 
 SET(SRC_FILES 
 	./MainWindow.cpp
+	./QtPlatform.cpp
 	./PreferencesDialog.cpp
 	./KeypointItem.cpp
 	./ImageView.cpp
@@ -222,6 +223,9 @@ SET_TARGET_PROPERTIES(
      AUTOMOC ON
      AUTORCC ON
 )
+
+INSTALL(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../translations/OFL-rtabmap-zh.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/licenses" COMPONENT runtime)
 
 INSTALL(TARGETS rtabmap_gui EXPORT rtabmap_guiTargets
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime

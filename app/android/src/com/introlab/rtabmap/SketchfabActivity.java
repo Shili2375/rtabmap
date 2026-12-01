@@ -145,14 +145,14 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 			// Visualize the result?
 			AlertDialog ad = new AlertDialog.Builder(this)
 			.setCancelable(false)
-			.setTitle("Sharing to Sketchfab...")
-			.setMessage("Network is not available. Make sure you have internet before continuing.")
-			.setPositiveButton("Try Again", new DialogInterface.OnClickListener() {
+			.setTitle(getString(R.string.ui_sharing_to_sketchfab))
+			.setMessage(getString(R.string.ui_network_is_not_available_make_sure_you))
+			.setPositiveButton(getString(R.string.ui_try_again), new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface dialog, int which) {
 					authorizeAndPublish(fileName);
 				}
 			})
-			.setNeutralButton("Abort", new DialogInterface.OnClickListener() {
+			.setNeutralButton(getString(R.string.ui_abort), new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface dialog, int which) {
 				}
 			})
@@ -189,7 +189,7 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 					if(url.contains("error=access_denied")){
 						Log.e(RTABMapActivity.TAG, "ACCESS_DENIED_HERE");
 						authComplete = true;
-						Toast.makeText(getApplicationContext(), "Error Occured", Toast.LENGTH_SHORT).show();
+						Toast.makeText(getApplicationContext(), getString(R.string.ui_error_occured), Toast.LENGTH_SHORT).show();
 						mAuthDialog.dismiss();
 					}
 					else if (url.startsWith(REDIRECT_URI) && url.contains("access_token") && authComplete != true) {
@@ -205,7 +205,7 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 				}
 			});
 			mAuthDialog.show();
-			mAuthDialog.setTitle("Authorize RTAB-Map");
+			mAuthDialog.setTitle(getString(R.string.ui_authorize_rtab_map));
 			web.loadUrl(auth_url);
 		}
 		else
@@ -216,8 +216,8 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 
 	private void zipAndPublish(final String fileName)
 	{		
-		mProgressDialog.setTitle("Upload to Sketchfab");
-		mProgressDialog.setMessage(String.format("Compressing the files..."));
+		mProgressDialog.setTitle(getString(R.string.ui_upload_to_sketchfab));
+		mProgressDialog.setMessage(String.format(getString(R.string.ui_compressing_the_files)));
 		mProgressDialog.setCancelable(false);
 		mProgressDialog.setCanceledOnTouchOutside(false);
 		mProgressDialog.show();
@@ -277,40 +277,39 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 
 									// Continue?
 									AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-									builder.setTitle("File(s) compressed and ready to upload!");
+									builder.setTitle(getString(R.string.ui_file_compressed_and_ready_to_upload));
 									
 									final int fileSizeMB = (int)f.length()/(1024 * 1024);
 									final int fileSizeKB = (int)f.length()/(1024);
 									if(fileSizeMB == 0)
 									{
 										Log.i(RTABMapActivity.TAG, String.format("Zipped files = %d KB", fileSizeKB));
-										builder.setMessage(String.format("Total size to upload = %d KB. Do you want to continue?\n\n", fileSizeKB));
+										builder.setMessage(String.format(getString(R.string.ui_total_size_to_upload_kb_do_you), fileSizeKB));
 									}
 									else
 									{
 										Log.i(RTABMapActivity.TAG, String.format("Zipped files = %d MB", fileSizeMB));
-										builder.setMessage(String.format("Total size to upload = %d MB. %sDo you want to continue?\n\n"
-												+ "Tip: To reduce the model size, you can also look at the Settings->Exporting options.", fileSizeMB,
-												fileSizeMB>=50?"Note that for size over 50 MB, a Sketchfab PRO account is required, otherwise the upload may fail. ":""));
+										builder.setMessage(String.format(getString(R.string.ui_total_size_to_upload_mb_sdo_you), fileSizeMB,
+												fileSizeMB>=50?getString(R.string.ui_note_that_for_size_over_mb_sketchfab):""));
 									}
 
 									
-									builder.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+									builder.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
-											mProgressDialog.setTitle("Upload to Sketchfab");
+											mProgressDialog.setTitle(getString(R.string.ui_upload_to_sketchfab));
 											if(fileSizeMB == 0)
 											{
-												mProgressDialog.setMessage(String.format("Uploading model \"%s\" (%d KB) to Sketchfab...", fileName, fileSizeKB));
+												mProgressDialog.setMessage(String.format(getString(R.string.ui_uploading_model_kb_to_sketchfab), fileName, fileSizeKB));
 											}
 											else
 											{
-												mProgressDialog.setMessage(String.format("Uploading model \"%s\" (%d MB) to Sketchfab...", fileName, fileSizeMB));
+												mProgressDialog.setMessage(String.format(getString(R.string.ui_uploading_model_mb_to_sketchfab), fileName, fileSizeMB));
 											}
 											mProgressDialog.show();
 											new uploadToSketchfabTask().execute(zipOutput, fileName);
 										}
 									});
-									builder.setNegativeButton("No", new DialogInterface.OnClickListener() {
+									builder.setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											// do nothing...
 										}
@@ -328,7 +327,7 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 						runOnUiThread(new Runnable() {
 							public void run() {
 								mProgressDialog.dismiss();
-								Toast.makeText(getActivity(), String.format("Failed writing files!"), Toast.LENGTH_LONG).show();
+								Toast.makeText(getActivity(), String.format(getString(R.string.ui_failed_writing_files)), Toast.LENGTH_LONG).show();
 							}
 						});
 					}
@@ -366,14 +365,13 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 
 				// See on sketchfab?
 				  final SpannableString s = new SpannableString(
-				        "Model \"" + mFileName + "\" is now processing on Sketchfab! You can click "
-				        + "on the link below to see it on Sketchfab.\n\nhttps://sketchfab.com/models/"+mModelUri);
+				        getString(R.string.ui_model) + mFileName + getString(R.string.ui_is_now_processing_on_sketchfab_you_can)+mModelUri);
 				  Linkify.addLinks(s, Linkify.WEB_URLS);
 				final AlertDialog d = new AlertDialog.Builder(getActivity())
-				.setTitle("Upload finished!")
+				.setTitle(getString(R.string.ui_upload_finished))
 				.setCancelable(false)
 				.setMessage(s)
-				.setPositiveButton("Close", new DialogInterface.OnClickListener() {
+				.setPositiveButton(getString(R.string.ui_close), new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Intent resultIntent = new Intent();
 						resultIntent.putExtra(RTABMapActivity.RTABMAP_AUTH_TOKEN_KEY, mAuthToken); 
@@ -387,7 +385,7 @@ public class SketchfabActivity extends Activity implements OnClickListener {
 			}
 			else
 			{
-				Toast.makeText(getApplicationContext(), String.format("Upload failed! Error=\"%s\"", error), Toast.LENGTH_SHORT).show();
+				Toast.makeText(getApplicationContext(), String.format(getString(R.string.ui_upload_failed_error), error), Toast.LENGTH_SHORT).show();
 			}
 		}
 

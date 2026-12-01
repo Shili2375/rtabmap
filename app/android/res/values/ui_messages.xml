@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_model_name">"Model Name*:"</string>
+    <string name="ui_description">"Description:"</string>
+    <string name="ui_tags">"Tags:"</string>
+    <string name="ui_draft_mode">"Draft Mode"</string>
+    <string name="ui_upload">"Upload"</string>
+    <string name="ui_demo">"Demo"</string>
+    <string name="ui_point_cloud">"Point Cloud"</string>
+    <string name="ui_mesh">"Mesh"</string>
+    <string name="ui_texture_mesh">"Texture Mesh"</string>
+    <string name="ui_optimize">"Optimize"</string>
+    <string name="ui_standard_optimization">"Standard Optimization"</string>
+    <string name="ui_advanced">"Advanced..."</string>
+    <string name="ui_global_graph_optimization">"Global Graph Optimization"</string>
+    <string name="ui_detect_more_loop_closures">"Detect More Loop Closures"</string>
+    <string name="ui_adjust_colors_fast">"Adjust Colors (Fast)"</string>
+    <string name="ui_adjust_colors_full">"Adjust Colors (Full)"</string>
+    <string name="ui_mesh_smoothing">"Mesh Smoothing"</string>
+    <string name="ui_bundle_adjustement">"Bundle Adjustement"</string>
+    <string name="ui_noise_filtering">"Noise Filtering"</string>
+    <string name="ui_assemble">"Assemble"</string>
+    <string name="ui_current_density">"Current Density"</string>
+    <string name="ui_max_density">"Max Density"</string>
+    <string name="ui_optimized_mesh">"Optimized Mesh..."</string>
+    <string name="ui_colored_mesh">"Colored Mesh"</string>
+    <string name="ui_textured_mesh">"Textured Mesh"</string>
+    <string name="ui_visibility">"Visibility..."</string>
+    <string name="ui_status">"Status"</string>
+    <string name="ui_debug">"Debug"</string>
+    <string name="ui_map_visible">"Map Visible"</string>
+    <string name="ui_odom_visible">"Odom Visible"</string>
+    <string name="ui_graph_visible">"Graph Visible"</string>
+    <string name="ui_grid_visible">"Grid Visible"</string>
+    <string name="ui_optimized_graph">"Optimized Graph"</string>
+    <string name="ui_modes">"Modes..."</string>
+    <string name="ui_localization_mode">"Localization Mode"</string>
+    <string name="ui_trajectory_mode">"Trajectory Mode"</string>
+    <string name="ui_data_recorder_mode">"Data Recorder Mode"</string>
+    <string name="ui_resume">"Resume"</string>
+    <string name="ui_about">"About"</string>
+    <string name="ui_href_http_introlab_github_io_rtabmap_index">"&lt;b&gt;&lt;a href=http://introlab.github.io/rtabmap/index.html#privacy-policy&gt;Privacy Policy&lt;/a&gt;&lt;/b&gt;"</string>
+    <string name="ui_tracking_lost_if_you_are_mapping_you">"Tracking lost! If you are mapping, you will need to relocalize before continuing."</string>
+    <string name="ui_out_of_memory">"Out of Memory!"</string>
+    <string name="ui_rendering_error">"Rendering Error!"</string>
+    <string name="ui_rendering_error_exception_step" formatted="false">"Rendering error! (exception=%s) step=%d"</string>
+    <string name="ui_failed_to_intialize_tango_camera_rtab_map">"Failed to intialize Tango camera! RTAB-Map may not be built with Tango support."</string>
+    <string name="ui_tango_disconnected">"Tango disconnected!"</string>
+    <string name="ui_cancel">"Cancel"</string>
+    <string name="ui_cancelling">"Cancelling..."</string>
+    <string name="ui_failed_to_get_external_storage_path_state" formatted="false">"Failed to get external storage path (state=%s). Saving disabled."</string>
+    <string name="ui_already_exists_in_rtab_map_library_cannot">" already exists in RTAB-Map's library! Cannot be copied."</string>
+    <string name="ui_motion_tracking_permissions_required">"Motion Tracking Permissions Required!"</string>
+    <string name="ui_press_back_once_more_to_exit">"Press Back once more to exit"</string>
+    <string name="ui_error_parsing_preferences">"Error parsing preferences: "</string>
+    <string name="ui_rtab_map_has_been_interrupted_by_another">"RTAB-Map has been interrupted by another application, Camera should be re-initialized! Set your phone/tablet in Airplane mode if this happens often."</string>
+    <string name="ui_hold_tight_initializing_camera_service">"Hold Tight! Initializing Camera Service..."</string>
+    <string name="ui_mapping_is_paused">"Mapping is paused!"</string>
+    <string name="ui_hold_tight_initializing_camera_service_tip_if">"Hold Tight! Initializing Camera Service...\nTip: If the camera is still drifting just after the mapping has started, do \"Reset\"."</string>
+    <string name="ui_storage_read_write_permissions_are_needed_to">"Storage read/write permissions are needed to run this application"</string>
+    <string name="ui_camera_permission_is_needed_for_scanning_and">"Camera permission is needed for scanning and motion tracking."</string>
+    <string name="ui_internet_permission_is_needed_to_share_scans">"Internet permission is needed to share scans."</string>
+    <string name="ui_current_camera_driver_selected_is_tango_but">"Current camera driver selected is Tango, but Tango is not available or outdated on this phone. Abort scanning..."</string>
+    <string name="ui_current_camera_driver_selected_is_tango_but_2">"Current camera driver selected is Tango, but Tango service binding failed. Abort scanning..."</string>
+    <string name="ui_arcore_not_supported_on_this_phone_cannot">"ARCore not supported on this phone! Cannot start a new scan."</string>
+    <string name="ui_arengine_not_supported_on_this_phone_cannot">"AREngine not supported on this phone! Cannot start a new scan."</string>
+    <string name="ui_current_camera_driver_selected_is_arcore_java">"Current camera driver selected is ARCore Java, but initialization failed. Abort scanning..."</string>
+    <string name="ui_depth_camera_not_found_only_poses_and">"Depth camera not found, only poses and RGB images can be recorded."</string>
+    <string name="ui_failed_to_intialize_camera">"Failed to intialize Camera!"</string>
+    <string name="ui_currently_arcore_ndk_driver_doesn_support_depth">"Currently ARCore NDK driver doesn't support depth, only poses, RGB images and 3d features can be recorded."</string>
+    <string name="ui_supported_camera_driver_not_found_cannot_start">"Supported camera driver not found! Cannot start a new scan."</string>
+    <string name="ui_error_parsing_rendering_preferences">"Error parsing rendering preferences: "</string>
+    <string name="ui_max">"Max"</string>
+    <string name="ui_recording_hz" formatted="false">"Recording (%s Hz)"</string>
+    <string name="ui_localization_hz" formatted="false">"Localization (%s Hz)"</string>
+    <string name="ui_mapping_hz" formatted="false">"Mapping (%s Hz)"</string>
+    <string name="ui_memory_is_full">"Memory is full!"</string>
+    <string name="ui_scanning_has_been_paused_because_free_memory" formatted="false">"Scanning has been paused because free memory is too low (%d MB). You should be able to save the database but some post-processing and exporting options may fail. \n\nNote that for large environments, you can save multiple databases and merge them with RTAB-Map Desktop version."</string>
+    <string name="ui_ok">"Ok"</string>
+    <string name="ui_warning_memory_is_almost_full">"Warning: Memory is almost full!"</string>
+    <string name="ui_free_memory_mb_should_be_at_least" formatted="false">"Free memory (%d MB) should be at least 3 times the memory used (%d MB) so that some post-processing and exporting options have enough memory to work correctly. If you just want to save the database after scanning, you can continue until the next warning.\n\nNote that showing only point clouds reduces memory needed for rendering."</string>
+    <string name="ui_pause">"Pause"</string>
+    <string name="ui_continue">"Continue"</string>
+    <string name="ui_loop_closure_detected_inliers" formatted="false">"Loop closure detected! (%d/%d inliers)"</string>
+    <string name="ui_marker_detected" formatted="false">"Marker %d detected!"</string>
+    <string name="ui_loop_closure_rejected_too_high_graph_optimization" formatted="false">"Loop closure rejected, too high graph optimization error (%.3fm: ratio=%.3f &lt; factor=%sx)."</string>
+    <string name="ui_loop_closure_rejected_graph_optimization_failed_you">"Loop closure rejected, graph optimization failed! You may try a different Graph Optimizer (see Mapping options)."</string>
+    <string name="ui_loop_closure_rejected_not_enough_inliers" formatted="false">"Loop closure rejected, not enough inliers (%d/%d &lt; %s)."</string>
+    <string name="ui_move_slower_blurry_images_are_not_added">"Move slower... blurry images are not added to map (\"Settings-&gt;Mapping...-&gt;Maximum Motion Speed\" is enabled)."</string>
+    <string name="ui_too_old_ms" formatted="false">"[too old, %d ms]"</string>
+    <string name="ui_not_yet_available_fdeg" formatted="false">"[not yet available, %.0fdeg]"</string>
+    <string name="ui_shown">" shown)"</string>
+    <string name="ui_no_limit">"No Limit"</string>
+    <string name="ui_disabled">"Disabled"</string>
+    <string name="ui_pose" formatted="false">"Pose (x,y,z): %.2f %.2f %.2f"</string>
+    <string name="ui_optimized_mesh_detected_in_the_database_it">"Optimized mesh detected in the database, it is shown while the database is loading..."</string>
+    <string name="ui_camera_preview">"Camera Preview"</string>
+    <string name="ui_idle">"Idle"</string>
+    <string name="ui_re_localization_filtered_because_an_acceleration_of" formatted="false">"%s re-localization filtered because an acceleration of %s has been detected, which is over current threshold set in the settings."</string>
+    <string name="ui_tango_service_exception" formatted="false">"Tango service exception: %s"</string>
+    <string name="ui_too_few_features_were_tracked_in_the" formatted="false">"Too few features (%s) were tracked in the fisheye image. This may result in poor odometry!"</string>
+    <string name="ui_too_close_tip_scan_from_at_least">"Too close! Tip: Scan from at least ~1 meter from surfaces."</string>
+    <string name="ui_no_valid_tango_pose_event_received_since" formatted="false">"No valid tango pose event received since %s sec."</string>
+    <string name="ui_unknown_camera_event_detected_type_key_value" formatted="false">"Unknown Camera event detected!? (type=%d, key=%s, value=%s)"</string>
+    <string name="ui_post_processing">"Post-Processing"</string>
+    <string name="ui_please_wait_while_optimizing">"Please wait while optimizing..."</string>
+    <string name="ui_optimization_done_increasing_visual_appeal">"Optimization done! Increasing visual appeal..."</string>
+    <string name="ui_optimization_failed">"Optimization failed!"</string>
+    <string name="ui_optimization_canceled">"Optimization canceled"</string>
+    <string name="ui_re_adding_online_clouds_this_may_take" formatted="false">"Re-adding %d online clouds, this may take some time..."</string>
+    <string name="ui_data_recorder_mode_no_map_is_created">"Data Recorder Mode: no map is created, only raw data is recorded."</string>
+    <string name="ui_localization_mode_2">"Localization mode"</string>
+    <string name="ui_on_resume_new_map_is_created_tip">"On resume, a new map is created. Tip: Try relocalizing in the previous area."</string>
+    <string name="ui_disabled_localization_mode_as_the_map_is">"Disabled localization mode as the map is empty, now mapping..."</string>
+    <string name="ui_stopping_camera">"Stopping camera..."</string>
+    <string name="ui_mapping_stopped_optimize_now">"Mapping Stopped! Optimize Now?"</string>
+    <string name="ui_do_you_want_to_do_standard_graph">"Do you want to do standard graph and mesh optimizations now? This can be also done later using \"Optimize\" and \"Export\" menus."</string>
+    <string name="ui_only_graph">"Only Graph"</string>
+    <string name="ui_yes">"Yes"</string>
+    <string name="ui_no">"No"</string>
+    <string name="ui_please_wait_while_detecting_more_loop_closures">"Please wait while detecting more loop closures..."</string>
+    <string name="ui_detection_done_new_loop_closure_added" formatted="false">"Detection done! %d new loop closure(s) added."</string>
+    <string name="ui_detection_failed">"Detection failed!"</string>
+    <string name="ui_global_graph_optimization_2">"Global graph optimization..."</string>
+    <string name="ui_optimization_done">"Optimization done!"</string>
+    <string name="ui_noise_filtering_2">"Noise filtering..."</string>
+    <string name="ui_adjusting_colors_fast">"Adjusting Colors (Fast)..."</string>
+    <string name="ui_adjusting_colors_full">"Adjusting Colors (Full)..."</string>
+    <string name="ui_mesh_smoothing_2">"Mesh smoothing..."</string>
+    <string name="ui_bundle_adjustement_2">"Bundle adjustement..."</string>
+    <string name="ui_changing_from_to_data_recorder_mode_will">"Changing from/to data recorder mode will close the current session. Do you want to continue?"</string>
+    <string name="ui_data_recorder_mode_activated_tip_you_can">"Data recorder mode activated! Tip: You can increase data update rate in Parameters menu under Mapping options."</string>
+    <string name="ui_data_recorder_mode_deactivated">"Data recorder mode deactivated!"</string>
+    <string name="ui_maximum_polygons">"Maximum polygons"</string>
+    <string name="ui_about_rtab_map">"About RTAB-Map"</string>
+    <string name="ui_pose_2">"Pose (x,y,z): 0 0 0"</string>
+    <string name="ui_recovery">"Recovery"</string>
+    <string name="ui_the_previous_session_mb_was_not_correctly" formatted="false">"The previous session (%d MB) was not correctly saved, do you want to recover it?"</string>
+    <string name="ui_ignore">"Ignore"</string>
+    <string name="ui_recovering">"Recovering"</string>
+    <string name="ui_please_wait_while_recovering_data">"Please wait while recovering data..."</string>
+    <string name="ui_database_saved">"Database saved!"</string>
+    <string name="ui_database_mb_successfully_saved" formatted="false">"Database \"%s\" (%d MB) successfully saved!"</string>
+    <string name="ui_ok_2">"OK"</string>
+    <string name="ui_recovery_failed">"Recovery failed!"</string>
+    <string name="ui_recovery_canceled">"Recovery canceled"</string>
+    <string name="ui_choose_your_file_db">"Choose Your File (*.db)"</string>
+    <string name="ui_opening_database">"Opening database..."</string>
+    <string name="ui_do_you_want_to_adjust_colors_now">"Do you want to adjust colors now?\nThis can be done later under Optimize menu."</string>
+    <string name="ui_rename">"Rename"</string>
+    <string name="ui_rtab_map_database_name_db">"RTAB-Map Database Name (*.db):"</string>
+    <string name="ui_file_already_exists">"File Already Exists"</string>
+    <string name="ui_name_already_used_choose_another_name" formatted="false">"Name %s already used, choose another name."</string>
+    <string name="ui_delete">"Delete"</string>
+    <string name="ui_delete_2" formatted="false">"Delete %s"</string>
+    <string name="ui_are_you_sure">"Are you sure?"</string>
+    <string name="ui_share">"Share"</string>
+    <string name="ui_sharing_database_mb" formatted="false">"Sharing database \"%s\" (%d MB)..."</string>
+    <string name="ui_exporting">"Exporting"</string>
+    <string name="ui_please_wait_while_preparing_data_to_export">"Please wait while preparing data to export..."</string>
+    <string name="ui_cloud_assembled_and_voxelized_at" formatted="false">"Cloud assembled and voxelized at %s m."</string>
+    <string name="ui_data_generated_and_ready_to_be_exported">"Data generated and ready to be exported!"</string>
+    <string name="ui_exporting_map_failed">"Exporting map failed!"</string>
+    <string name="ui_export_canceled">"Export canceled"</string>
+    <string name="ui_do_you_want_to_overwrite_the_existing">"Do you want to overwrite the existing file?"</string>
+    <string name="ui_saving">"Saving"</string>
+    <string name="ui_please_wait_while_updating" formatted="false">"Please wait while updating \"%s\"..."</string>
+    <string name="ui_please_wait_while_saving" formatted="false">"Please wait while saving \"%s\"..."</string>
+    <string name="ui_database_updated" formatted="false">"Database \"%s\" updated."</string>
+    <string name="ui_database_saved_to" formatted="false">"Database saved to \"%s\"."</string>
+    <string name="ui_model_name_2">"Model Name:"</string>
+    <string name="ui_compressing_the_files">"Compressing the files..."</string>
+    <string name="ui_exporting_mesh_failed_error" formatted="false">"Exporting mesh \"%s\" failed! Error=%s"</string>
+    <string name="ui_mesh_saved">"Mesh Saved!"</string>
+    <string name="ui_mesh_mb_successfully_exported_share_it" formatted="false">"Mesh \"%s\" (%d MB) successfully exported! Share it?"</string>
+    <string name="ui_sharing">"Sharing..."</string>
+    <string name="ui_exporting_mesh_failed_no_files_found_in" formatted="false">"Exporting mesh \"%s\" failed! No files found in tmp directory!? Last export may have failed or have been canceled."</string>
+    <string name="ui_loading">"Loading"</string>
+    <string name="ui_opening_database_2" formatted="false">"Opening database \"%s\"..."</string>
+    <string name="ui_error">"Error"</string>
+    <string name="ui_the_map_is_loaded_but_optimization_of">"The map is loaded but optimization of the map's graph has failed, so the map cannot be shown. Change the Graph Optimizer approach used or enable/disable if the graph is optimized from graph end in \"Settings -&gt; Mapping...\" and try opening again."</string>
+    <string name="ui_open_settings">"Open Settings"</string>
+    <string name="ui_close">"Close"</string>
+    <string name="ui_failed_to_open_database_out_of_memory">"Failed to open database: Out of memory! Try again after lowering Point Cloud Density in Settings."</string>
+    <string name="ui_database_loaded">"Database loaded!"</string>
+    <string name="ui_database_loaded_please_wait_while_rendering_point" formatted="false">"Database \"%s\" loaded. Please wait while rendering point clouds and meshes..."</string>
+    <string name="ui_choose_presets">"Choose Presets:"</string>
+    <string name="ui_save_presets">"Save Presets:"</string>
+    <string name="ui_presets_already_exist">"Presets Already Exist"</string>
+    <string name="ui_remove_presets">"Remove Presets:"</string>
+    <string name="ui_location_permission_is_needed_to_use_gps">"Location permission is needed to use GPS functionality"</string>
+    <string name="ui_sharing_to_sketchfab">"Sharing to Sketchfab..."</string>
+    <string name="ui_network_is_not_available_make_sure_you">"Network is not available. Make sure you have internet before continuing."</string>
+    <string name="ui_try_again">"Try Again"</string>
+    <string name="ui_abort">"Abort"</string>
+    <string name="ui_error_occured">"Error Occured"</string>
+    <string name="ui_authorize_rtab_map">"Authorize RTAB-Map"</string>
+    <string name="ui_upload_to_sketchfab">"Upload to Sketchfab"</string>
+    <string name="ui_file_compressed_and_ready_to_upload">"File(s) compressed and ready to upload!"</string>
+    <string name="ui_total_size_to_upload_kb_do_you" formatted="false">"Total size to upload = %d KB. Do you want to continue?\n\n"</string>
+    <string name="ui_total_size_to_upload_mb_sdo_you" formatted="false">"Total size to upload = %d MB. %sDo you want to continue?\n\nTip: To reduce the model size, you can also look at the Settings-&gt;Exporting options."</string>
+    <string name="ui_note_that_for_size_over_mb_sketchfab">"Note that for size over 50 MB, a Sketchfab PRO account is required, otherwise the upload may fail. "</string>
+    <string name="ui_uploading_model_kb_to_sketchfab" formatted="false">"Uploading model \"%s\" (%d KB) to Sketchfab..."</string>
+    <string name="ui_uploading_model_mb_to_sketchfab" formatted="false">"Uploading model \"%s\" (%d MB) to Sketchfab..."</string>
+    <string name="ui_failed_writing_files">"Failed writing files!"</string>
+    <string name="ui_model">"Model \""</string>
+    <string name="ui_is_now_processing_on_sketchfab_you_can">"\" is now processing on Sketchfab! You can click on the link below to see it on Sketchfab.\n\nhttps://sketchfab.com/models/"</string>
+    <string name="ui_upload_finished">"Upload finished!"</string>
+    <string name="ui_upload_failed_error" formatted="false">"Upload failed! Error=\"%s\""</string>
+    <string name="ui_loading_optimized_cloud_mesh">"Loading optimized cloud/mesh..."</string>
+    <string name="ui_loading_optimized_cloud_done">"Loading optimized cloud...done!"</string>
+    <string name="ui_loading_optimized_mesh_done">"Loading optimized mesh...done!"</string>
+    <string name="ui_loading_optimized_texture_mesh_done">"Loading optimized texture mesh...done!"</string>
+    <string name="ui_loading_database">"Loading database..."</string>
+    <string name="ui_loading_data_from_database">"Loading data from database..."</string>
+    <string name="ui_visual_optimization">"Visual optimization..."</string>
+    <string name="ui_updating_scene">"Updating scene..."</string>
+    <string name="ui_created_clouds" formatted="false">"Created clouds %s"</string>
+    <string name="ui_connecting_to_database_path_is_invalid" formatted="false">"Connecting to database %s, path is invalid!"</string>
+</resources>

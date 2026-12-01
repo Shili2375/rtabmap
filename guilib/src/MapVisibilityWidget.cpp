@@ -46,7 +46,7 @@ MapVisibilityWidget::MapVisibilityWidget(QWidget * parent) : QWidget(parent) {
 	scrollAreaWidgetContent->setLayout(layout2);
 	scrollArea->setWidget(scrollAreaWidgetContent);
 
-	QCheckBox * selectAll = new QCheckBox("Select all", this);
+	QCheckBox * selectAll = new QCheckBox(tr("Select all"), this);
 	connect(selectAll, SIGNAL(toggled(bool)), this, SLOT(selectAll(bool)));
 	verticalLayout1->addWidget(selectAll);
 	verticalLayout1->addWidget(scrollArea);

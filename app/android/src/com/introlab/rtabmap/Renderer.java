@@ -148,7 +148,7 @@ public class Renderer implements GLSurfaceView.Renderer {
 							public void run() {
 								if(mToast!=null)
 								{
-									mToast.makeText(mActivity.getApplicationContext(), String.format("Out of Memory!"), Toast.LENGTH_SHORT).show();
+									mToast.makeText(mActivity.getApplicationContext(), String.format(mActivity.getString(R.string.ui_out_of_memory)), Toast.LENGTH_SHORT).show();
 								}
 							}
 						});
@@ -159,7 +159,7 @@ public class Renderer implements GLSurfaceView.Renderer {
 							public void run() {
 								if(mToast!=null)
 								{
-									mToast.makeText(mActivity.getApplicationContext(), String.format("Rendering Error!"), Toast.LENGTH_SHORT).show();
+									mToast.makeText(mActivity.getApplicationContext(), String.format(mActivity.getString(R.string.ui_rendering_error)), Toast.LENGTH_SHORT).show();
 								}
 							}
 						});
@@ -172,7 +172,7 @@ public class Renderer implements GLSurfaceView.Renderer {
 						public void run() {
 							if(mToast!=null)
 							{
-								String msg = String.format("Rendering error! (exception=%s) step=%d", e.getMessage(), stepF);
+								String msg = String.format(mActivity.getString(R.string.ui_rendering_error_exception_step), e.getMessage(), stepF);
 								Log.e("RTABMapActivity", msg);
 								mToast.makeText(mActivity.getApplicationContext(), msg, Toast.LENGTH_LONG).show();
 							}

@@ -62,7 +62,7 @@ public class SettingsActivity extends PreferenceActivity implements OnSharedPref
         			if(files.length > 0)
         			{
         				AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        				builder.setTitle("Choose Presets:");
+                        builder.setTitle(getString(R.string.ui_choose_presets));
         				builder.setItems(files, new DialogInterface.OnClickListener() {
         					public void onClick(DialogInterface dialog, final int which) {
         						//sp1 is the shared pref to copy to
@@ -106,12 +106,12 @@ public class SettingsActivity extends PreferenceActivity implements OnSharedPref
         	@Override
         	public boolean onPreferenceClick(Preference preference) {   
         		AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-    			builder.setTitle("Save Presets:");
+                builder.setTitle(getString(R.string.ui_save_presets));
     			final EditText input = new EditText(getActivity());
     			input.setInputType(InputType.TYPE_CLASS_TEXT); 
     			input.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
     			builder.setView(input);
-    			builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                builder.setPositiveButton(getString(R.string.ui_ok_2), new DialogInterface.OnClickListener() {
     				@Override
     				public void onClick(DialogInterface dialog, int which)
     				{
@@ -123,14 +123,14 @@ public class SettingsActivity extends PreferenceActivity implements OnSharedPref
     						if(newFile.exists())
     						{
     							new AlertDialog.Builder(getActivity())
-    							.setTitle("Presets Already Exist")
-    							.setMessage("Do you want to overwrite the existing file?")
-    							.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                                .setTitle(getString(R.string.ui_presets_already_exist))
+                                .setMessage(getString(R.string.ui_do_you_want_to_overwrite_the_existing))
+                                .setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
     								public void onClick(DialogInterface dialog, int which) {
     									saveConfig(fileName);
     								}
     							})
-    							.setNegativeButton("No", new DialogInterface.OnClickListener() {
+                                .setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
     								public void onClick(DialogInterface dialog, int which) {
     									dialog.dismiss();
     								}
@@ -169,7 +169,7 @@ public class SettingsActivity extends PreferenceActivity implements OnSharedPref
         			if(files.length > 0)
         			{
         				AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        				builder.setTitle("Remove Presets:");
+                        builder.setTitle(getString(R.string.ui_remove_presets));
         				builder.setItems(files, new DialogInterface.OnClickListener() {
         					public void onClick(DialogInterface dialog, final int which) {
         						File file = new File(getApplicationInfo().dataDir + "/shared_prefs/" + files[which] + ".xml");
@@ -379,7 +379,7 @@ public class SettingsActivity extends PreferenceActivity implements OnSharedPref
 				} else {
 					// permission denied, boo! Disable the
 					// functionality that depends on this permission.
-					Toast.makeText(this, "Location permission is needed to use GPS functionality", Toast.LENGTH_LONG).show();
+					Toast.makeText(this, getString(R.string.ui_location_permission_is_needed_to_use_gps), Toast.LENGTH_LONG).show();
 					if (!PermissionHelper.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
 						PermissionHelper.launchPermissionSettings(this); // Permission denied with checking "Do not ask again".
 					}

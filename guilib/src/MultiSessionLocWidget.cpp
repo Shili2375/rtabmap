@@ -53,7 +53,7 @@ MultiSessionLocWidget::MultiSessionLocWidget(
 	imageView_->setObjectName("multisession_imageview");
 	totalLocProgressBar_ = new QProgressBar(this);
 	resetbutton_ = new QPushButton(this);
-	resetbutton_->setText("Reset");
+	resetbutton_->setText(tr("Reset"));
 
 	// setup layout
 	this->setLayout(new QHBoxLayout());

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_model_name">"模型名称*："</string>
+    <string name="ui_description">"说明："</string>
+    <string name="ui_tags">"标签："</string>
+    <string name="ui_draft_mode">"草稿模式"</string>
+    <string name="ui_upload">"上传"</string>
+    <string name="ui_demo">"示例"</string>
+    <string name="ui_point_cloud">"点云"</string>
+    <string name="ui_mesh">"网格"</string>
+    <string name="ui_texture_mesh">"纹理网格"</string>
+    <string name="ui_optimize">"优化"</string>
+    <string name="ui_standard_optimization">"标准优化"</string>
+    <string name="ui_advanced">"高级…"</string>
+    <string name="ui_global_graph_optimization">"全局位姿图优化"</string>
+    <string name="ui_detect_more_loop_closures">"检测更多回环"</string>
+    <string name="ui_adjust_colors_fast">"快速调整颜色"</string>
+    <string name="ui_adjust_colors_full">"完整调整颜色"</string>
+    <string name="ui_mesh_smoothing">"网格平滑"</string>
+    <string name="ui_bundle_adjustement">"光束法平差"</string>
+    <string name="ui_noise_filtering">"噪声过滤"</string>
+    <string name="ui_assemble">"拼接"</string>
+    <string name="ui_current_density">"当前密度"</string>
+    <string name="ui_max_density">"最大密度"</string>
+    <string name="ui_optimized_mesh">"优化网格…"</string>
+    <string name="ui_colored_mesh">"着色网格"</string>
+    <string name="ui_textured_mesh">"纹理网格"</string>
+    <string name="ui_visibility">"可见性…"</string>
+    <string name="ui_status">"状态"</string>
+    <string name="ui_debug">"调试"</string>
+    <string name="ui_map_visible">"显示地图"</string>
+    <string name="ui_odom_visible">"显示里程计"</string>
+    <string name="ui_graph_visible">"显示位姿图"</string>
+    <string name="ui_grid_visible">"显示网格线"</string>
+    <string name="ui_optimized_graph">"优化位姿图"</string>
+    <string name="ui_modes">"模式…"</string>
+    <string name="ui_localization_mode">"定位模式"</string>
+    <string name="ui_trajectory_mode">"轨迹模式"</string>
+    <string name="ui_data_recorder_mode">"数据记录模式"</string>
+    <string name="ui_resume">"继续"</string>
+    <string name="ui_about">"关于"</string>
+    <string name="ui_href_http_introlab_github_io_rtabmap_index">"&lt;b&gt;&lt;a href=http://introlab.github.io/rtabmap/index.html#privacy-policy&gt;隐私政策&lt;/a&gt;&lt;/b&gt;"</string>
+    <string name="ui_tracking_lost_if_you_are_mapping_you">"跟踪丢失! 如果您正在绘制地图, 您需要重新定位 然后再继续 。"</string>
+    <string name="ui_out_of_memory">"内存不足！"</string>
+    <string name="ui_rendering_error">"渲染错误！"</string>
+    <string name="ui_rendering_error_exception_step" formatted="false">"提交错误! (例外=%s 步数 =%d"</string>
+    <string name="ui_failed_to_intialize_tango_camera_rtab_map">"无法将 Tango 相机内化 !RTAB-Map可能无法使用 Tango 支持来构建 。"</string>
+    <string name="ui_tango_disconnected">"探戈断线了!"</string>
+    <string name="ui_cancel">"取消"</string>
+    <string name="ui_cancelling">"正在取消…"</string>
+    <string name="ui_failed_to_get_external_storage_path_state" formatted="false">"获取外部存储路径( state=%s 失败。 保存已禁用 。"</string>
+    <string name="ui_already_exists_in_rtab_map_library_cannot">" 已经在RTAB-Map库中存在! 无法复制 。"</string>
+    <string name="ui_motion_tracking_permissions_required">"请求追踪权限!"</string>
+    <string name="ui_press_back_once_more_to_exit">"再按一次返回键退出"</string>
+    <string name="ui_error_parsing_preferences">"分析偏好时出错 : "</string>
+    <string name="ui_rtab_map_has_been_interrupted_by_another">"RTAB-Map已被另一个应用程序中断, 相机应该重新启用! 如果经常发生这种情况, 请将您的电话/ 表格设置在飞机模式中 。"</string>
+    <string name="ui_hold_tight_initializing_camera_service">"抓紧,正在启动摄像服务…"</string>
+    <string name="ui_mapping_is_paused">"建图已暂停！"</string>
+    <string name="ui_hold_tight_initializing_camera_service_tip_if">"抓紧! 正在初始化相机服务…\n提示: 如果相机在映射开始后还在漂流, 请重设 。"</string>
+    <string name="ui_storage_read_write_permissions_are_needed_to">"此应用需要存储读写权限。"</string>
+    <string name="ui_camera_permission_is_needed_for_scanning_and">"扫描和运动跟踪需要相机权限。"</string>
+    <string name="ui_internet_permission_is_needed_to_share_scans">"分享扫描结果需要联网权限。"</string>
+    <string name="ui_current_camera_driver_selected_is_tango_but">"选中的当前相机驱动程序是 Tango, 但Tango 无法使用或过期 。 中止扫描…"</string>
+    <string name="ui_current_camera_driver_selected_is_tango_but_2">"当前选中的相机驱动程序是 T探戈, 但调高服务连接失败 。 中止扫描…"</string>
+    <string name="ui_arcore_not_supported_on_this_phone_cannot">"此电话不支持ARCore! 无法启动新扫描 。"</string>
+    <string name="ui_arengine_not_supported_on_this_phone_cannot">"此电话不支持AREngine! 无法启动新扫描 。"</string>
+    <string name="ui_current_camera_driver_selected_is_arcore_java">"当前选中的相机驱动程序是ARCoreJava, 但初始化失败 。 中止扫描…"</string>
+    <string name="ui_depth_camera_not_found_only_poses_and">"深度相机未找到, 只能记录显示和 RGB 图像 。"</string>
+    <string name="ui_failed_to_intialize_camera">"摄像头放大失败 !"</string>
+    <string name="ui_currently_arcore_ndk_driver_doesn_support_depth">"目前ARCoreNDK 驱动程序不支持深度, 只有配置、 RGB 图像和 3D 特性可以被记录 。"</string>
+    <string name="ui_supported_camera_driver_not_found_cannot_start">"找不到支持的相机驱动程序! 无法启动新扫描 。"</string>
+    <string name="ui_error_parsing_rendering_preferences">"解析创建首选项时出错 : "</string>
+    <string name="ui_max">"最大"</string>
+    <string name="ui_recording_hz" formatted="false">"记录中（%s Hz）"</string>
+    <string name="ui_localization_hz" formatted="false">"定位中（%s Hz）"</string>
+    <string name="ui_mapping_hz" formatted="false">"建图中（%s Hz）"</string>
+    <string name="ui_memory_is_full">"内存不足！"</string>
+    <string name="ui_scanning_has_been_paused_because_free_memory" formatted="false">"扫描暂停, 因为自由内存太低%dMB) 。 您应该能够保存数据库,但一些后处理和导出选项可能失败。 \n\n请注意,对于大环境,您可以保存多个数据库并将其与RTAB-Map Desktop版本合并。"</string>
+    <string name="ui_ok">"确定"</string>
+    <string name="ui_warning_memory_is_almost_full">"警告，内存即将耗尽！"</string>
+    <string name="ui_free_memory_mb_should_be_at_least" formatted="false">"自由内存%dMB)应至少是所用内存的三倍%dMB),以便一些后处理和导出选项有足够的内存来正确工作。 如果您在扫描后想要保存数据库, 您可以继续到下一次警告 。\n\n请注意,只显示点云会减少生成所需的记忆。"</string>
+    <string name="ui_pause">"暂停"</string>
+    <string name="ui_continue">"继续"</string>
+    <string name="ui_loop_closure_detected_inliers" formatted="false">"检测到回环！（内点 %d/%d）"</string>
+    <string name="ui_marker_detected" formatted="false">"检测到标记 %d！"</string>
+    <string name="ui_loop_closure_rejected_too_high_graph_optimization" formatted="false">"回环被拒绝, 图形优化错误太高%.3fm: 比率 =%.3f&lt; bicle=%sx )。"</string>
+    <string name="ui_loop_closure_rejected_graph_optimization_failed_you">"回环被拒绝, 图形优化失败 ! 您可以尝试不同的图形优化( 参见映射选项) 。"</string>
+    <string name="ui_loop_closure_rejected_not_enough_inliers" formatted="false">"拒绝回环，内点不足（%d/%d &lt; %s）。"</string>
+    <string name="ui_move_slower_blurry_images_are_not_added">"移动较慢... 模糊的图像不会添加到映射中 (“ 设置 - &gt; 映射... - &gt; 最大移动速度 ” 启用 ) 。"</string>
+    <string name="ui_too_old_ms" formatted="false">"[数据过旧，%d ms]"</string>
+    <string name="ui_not_yet_available_fdeg" formatted="false">"[位置尚不可用，方位 %.0f°]"</string>
+    <string name="ui_shown">" 已显示）"</string>
+    <string name="ui_no_limit">"无限制"</string>
+    <string name="ui_disabled">"已禁用"</string>
+    <string name="ui_pose" formatted="false">"位姿（x、y、z）：%.2f %.2f %.2f"</string>
+    <string name="ui_optimized_mesh_detected_in_the_database_it">"数据库包含已优化的网格。加载数据库期间将显示该网格…"</string>
+    <string name="ui_camera_preview">"相机预览"</string>
+    <string name="ui_idle">"空闲"</string>
+    <string name="ui_re_localization_filtered_because_an_acceleration_of" formatted="false">"%s重新定位过滤,因为检测到%s加速度,超过了设置中设定的当前阈值。"</string>
+    <string name="ui_tango_service_exception" formatted="false">"探戈服务例外:%s"</string>
+    <string name="ui_too_few_features_were_tracked_in_the" formatted="false">"在鱼眼图像中跟踪到的特征太少%s 。 这可能导致微量偏差 !"</string>
+    <string name="ui_too_close_tip_scan_from_at_least">"太近了! 提示: 从表面至少扫描 ~ 1 公尺 。"</string>
+    <string name="ui_no_valid_tango_pose_event_received_since" formatted="false">"%s秒后没有收到有效的探戈显示事件 。"</string>
+    <string name="ui_unknown_camera_event_detected_type_key_value" formatted="false">"检测到未知的相机事件 ! (类型=%d, 密钥=%s, 值=%s"</string>
+    <string name="ui_post_processing">"后处理"</string>
+    <string name="ui_please_wait_while_optimizing">"正在优化，请稍候…"</string>
+    <string name="ui_optimization_done_increasing_visual_appeal">"优化完成!"</string>
+    <string name="ui_optimization_failed">"优化失败！"</string>
+    <string name="ui_optimization_canceled">"已取消优化"</string>
+    <string name="ui_re_adding_online_clouds_this_may_take" formatted="false">"正在重新添加%d在线云, 这可能需要一些时间…"</string>
+    <string name="ui_data_recorder_mode_no_map_is_created">"数据记录器模式: 没有创建地图, 只有原始数据被记录 。"</string>
+    <string name="ui_localization_mode_2">"定位模式"</string>
+    <string name="ui_on_resume_new_map_is_created_tip">"恢复时创建新地图。 提示: 尝试在上一个区域重新定位 。"</string>
+    <string name="ui_disabled_localization_mode_as_the_map_is">"地图为空时已禁用定位模式, 现在映射…"</string>
+    <string name="ui_stopping_camera">"正在关闭相机…"</string>
+    <string name="ui_mapping_stopped_optimize_now">"建图已停止，是否立即优化？"</string>
+    <string name="ui_do_you_want_to_do_standard_graph">"要立即对位姿图和网格执行标准优化吗？也可以稍后通过「优化」和「导出」菜单进行。"</string>
+    <string name="ui_only_graph">"仅图"</string>
+    <string name="ui_yes">"是"</string>
+    <string name="ui_no">"否"</string>
+    <string name="ui_please_wait_while_detecting_more_loop_closures">"请稍候, 检测更多回环…"</string>
+    <string name="ui_detection_done_new_loop_closure_added" formatted="false">"检测完成! 添加%d新回环 。"</string>
+    <string name="ui_detection_failed">"检测失败 !"</string>
+    <string name="ui_global_graph_optimization_2">"全局图形优化…"</string>
+    <string name="ui_optimization_done">"优化完成!"</string>
+    <string name="ui_noise_filtering_2">"噪声过滤中…"</string>
+    <string name="ui_adjusting_colors_fast">"正在调整颜色( 快速)…"</string>
+    <string name="ui_adjusting_colors_full">"正在调整颜色( 全色)…"</string>
+    <string name="ui_mesh_smoothing_2">"正在平滑网格…"</string>
+    <string name="ui_bundle_adjustement_2">"正在执行光束法平差…"</string>
+    <string name="ui_changing_from_to_data_recorder_mode_will">"从/ 到数据记录模式将关闭当前会话 。 您想要继续吗 ?"</string>
+    <string name="ui_data_recorder_mode_activated_tip_you_can">"启动数据记录模式! 提示: 您可以在 映射 选项下的参数菜单中提高数据更新速度 。"</string>
+    <string name="ui_data_recorder_mode_deactivated">"数据记录器模式已关闭 !"</string>
+    <string name="ui_maximum_polygons">"最大多边形"</string>
+    <string name="ui_about_rtab_map">"关于 RTAB-Map"</string>
+    <string name="ui_pose_2">"位姿（x、y、z）：0 0 0"</string>
+    <string name="ui_recovery">"恢复"</string>
+    <string name="ui_the_previous_session_mb_was_not_correctly" formatted="false">"上一个会话%dMB) 没有被正确保存, 您想要恢复它吗 ?"</string>
+    <string name="ui_ignore">"忽略"</string>
+    <string name="ui_recovering">"正在恢复"</string>
+    <string name="ui_please_wait_while_recovering_data">"正在恢复数据，请稍候…"</string>
+    <string name="ui_database_saved">"数据库已保存！"</string>
+    <string name="ui_database_mb_successfully_saved" formatted="false">"已保存数据库“%s”（%d MB）！"</string>
+    <string name="ui_ok_2">"确定"</string>
+    <string name="ui_recovery_failed">"恢复失败！"</string>
+    <string name="ui_recovery_canceled">"已取消恢复"</string>
+    <string name="ui_choose_your_file_db">"选择您的文件*.db"</string>
+    <string name="ui_opening_database">"正在打开数据库…"</string>
+    <string name="ui_do_you_want_to_adjust_colors_now">"你现在要调整颜色吗?\n以后可以在优化菜单下完成。"</string>
+    <string name="ui_rename">"重命名"</string>
+    <string name="ui_rtab_map_database_name_db">"RTAB-Map数据库名称 *.db :"</string>
+    <string name="ui_file_already_exists">"文件已存在"</string>
+    <string name="ui_name_already_used_choose_another_name" formatted="false">"已经使用的%s名称, 请选择其它名称 。"</string>
+    <string name="ui_delete">"删除"</string>
+    <string name="ui_delete_2" formatted="false">"删除%s"</string>
+    <string name="ui_are_you_sure">"确定要继续吗？"</string>
+    <string name="ui_share">"分享"</string>
+    <string name="ui_sharing_database_mb" formatted="false">"共享数据库 \"%s\" %dMB)…"</string>
+    <string name="ui_exporting">"正在导出"</string>
+    <string name="ui_please_wait_while_preparing_data_to_export">"请稍候, 正在准备要导出的数据…"</string>
+    <string name="ui_cloud_assembled_and_voxelized_at" formatted="false">"在%sm组装和氧化云。"</string>
+    <string name="ui_data_generated_and_ready_to_be_exported">"数据已生成，可以导出。"</string>
+    <string name="ui_exporting_map_failed">"地图导出失败！"</string>
+    <string name="ui_export_canceled">"已取消导出"</string>
+    <string name="ui_do_you_want_to_overwrite_the_existing">"要覆盖现有文件吗？"</string>
+    <string name="ui_saving">"保存"</string>
+    <string name="ui_please_wait_while_updating" formatted="false">"请等待更新 \"%s\" 时…"</string>
+    <string name="ui_please_wait_while_saving" formatted="false">"请稍候, 保存 \"%s\" …"</string>
+    <string name="ui_database_updated" formatted="false">"已更新数据库“%s”。"</string>
+    <string name="ui_database_saved_to" formatted="false">"数据库已保存至“%s”。"</string>
+    <string name="ui_model_name_2">"型号 :"</string>
+    <string name="ui_compressing_the_files">"压缩文件…"</string>
+    <string name="ui_exporting_mesh_failed_error" formatted="false">"导出网格 \"%s\" 失败! 错误=%s"</string>
+    <string name="ui_mesh_saved">"网网保存!"</string>
+    <string name="ui_mesh_mb_successfully_exported_share_it" formatted="false">"网格“%s”（%d MB）已导出。要分享吗？"</string>
+    <string name="ui_sharing">"分享…"</string>
+    <string name="ui_exporting_mesh_failed_no_files_found_in" formatted="false">"导出网格 \"%s\" 失败! 在 tmp 目录中找不到文件 ! 上次导出可能已经失败或被取消 。"</string>
+    <string name="ui_loading">"正在加载"</string>
+    <string name="ui_opening_database_2" formatted="false">"正在打开数据库“%s”…"</string>
+    <string name="ui_error">"错误"</string>
+    <string name="ui_the_map_is_loaded_but_optimization_of">"映射已装入, 但映射图的优化失败, 因此无法显示地图 。 如果图形从“ 设置 - &gt; 映射... ” 的图形结尾优化, 更改所使用的图形优化方法或启用/ 禁用 。"</string>
+    <string name="ui_open_settings">"打开设置"</string>
+    <string name="ui_close">"关闭"</string>
+    <string name="ui_failed_to_open_database_out_of_memory">"打开数据库失败: 内存不足! 在设置中降低点云密度后再次尝试 。"</string>
+    <string name="ui_database_loaded">"数据库已加载！"</string>
+    <string name="ui_database_loaded_please_wait_while_rendering_point" formatted="false">"数据库“%s”已加载。正在渲染点云和网格，请稍候…"</string>
+    <string name="ui_choose_presets">"选择预设 :"</string>
+    <string name="ui_save_presets">"保存预设 :"</string>
+    <string name="ui_presets_already_exist">"预设已存在"</string>
+    <string name="ui_remove_presets">"删除预设 :"</string>
+    <string name="ui_location_permission_is_needed_to_use_gps">"使用 GPS 功能需要定位权限。"</string>
+    <string name="ui_sharing_to_sketchfab">"共享到Sketchfab…"</string>
+    <string name="ui_network_is_not_available_make_sure_you">"网络不可用。 请在继续之前确定您有互联网 。"</string>
+    <string name="ui_try_again">"再试一次"</string>
+    <string name="ui_abort">"中止"</string>
+    <string name="ui_error_occured">"运行错误"</string>
+    <string name="ui_authorize_rtab_map">"授权RTAB-Map"</string>
+    <string name="ui_upload_to_sketchfab">"上传到Sketchfab"</string>
+    <string name="ui_file_compressed_and_ready_to_upload">"文件压缩并准备上传 !"</string>
+    <string name="ui_total_size_to_upload_kb_do_you" formatted="false">"要上传的总大小 =%dKB 。 你想继续吗?\n\n"</string>
+    <string name="ui_total_size_to_upload_mb_sdo_you" formatted="false">"要上传的总大小 =%dMB.%s您想要继续吗 ?\n\n提示: 要缩小模型大小, 您也可以查看设置 - &gt; Exporation 选项 。"</string>
+    <string name="ui_note_that_for_size_over_mb_sketchfab">"请注意,对于50 MB 以上的大小,需要一个SketchfabPRO 账户,否则上传可能失败。 "</string>
+    <string name="ui_uploading_model_kb_to_sketchfab" formatted="false">"上传模式 \"%s\" %dKB) 至Sketchfab."</string>
+    <string name="ui_uploading_model_mb_to_sketchfab" formatted="false">"上传模型 \"%s\" %dMB)至Sketchfab."</string>
+    <string name="ui_failed_writing_files">"写入文件失败 !"</string>
+    <string name="ui_model">"型号 \""</string>
+    <string name="ui_is_now_processing_on_sketchfab_you_can">"\"现在正在处理Sketchfab! 您可以点击下面的链接在Sketchfab上看到它 。\n\nhttps://sketchfab.com/models/"</string>
+    <string name="ui_upload_finished">"上传完成 !"</string>
+    <string name="ui_upload_failed_error" formatted="false">"上传失败! 错误=\"%s\""</string>
+    <string name="ui_loading_optimized_cloud_mesh">"正在加载优化后的点云或网格…"</string>
+    <string name="ui_loading_optimized_cloud_done">"优化点云加载完成！"</string>
+    <string name="ui_loading_optimized_mesh_done">"优化网格加载完成！"</string>
+    <string name="ui_loading_optimized_texture_mesh_done">"优化纹理网格加载完成！"</string>
+    <string name="ui_loading_database">"正在加载数据库…"</string>
+    <string name="ui_loading_data_from_database">"正在读取数据库数据…"</string>
+    <string name="ui_visual_optimization">"正在执行视觉优化…"</string>
+    <string name="ui_updating_scene">"正在更新场景…"</string>
+    <string name="ui_created_clouds" formatted="false">"已创建点云 %s"</string>
+    <string name="ui_connecting_to_database_path_is_invalid" formatted="false">"无法连接到数据库 %s，路径无效！"</string>
+</resources>

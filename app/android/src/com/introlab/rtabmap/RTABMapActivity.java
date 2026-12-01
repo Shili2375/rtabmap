@@ -44,6 +44,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
@@ -83,6 +84,7 @@ import android.view.View.OnCreateContextMenuListener;
 import android.view.View.OnTouchListener;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.TextView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemSelectedListener;
 import android.widget.ArrayAdapter;
@@ -202,6 +204,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	private Button mButtonSaveOnDevice;
 	private Button mButtonShareOnSketchfab;
 	private Button mButtonLibrary;
+	private TextView mStatusOverlay;
+	private boolean mUseUnicodeStatusOverlay;
 	private Button mButtonNewScan;
 	private SeekBar mSeekBarOrthoCut;
 	private SeekBar mSeekBarGrid;
@@ -279,7 +283,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							if(!cameraStartSucess)
 							{
 								mToast.makeText(getApplicationContext(), 
-										String.format("Failed to intialize Tango camera! RTAB-Map may not be built with Tango support."), mToast.LENGTH_LONG).show();
+										String.format(getString(R.string.ui_failed_to_intialize_tango_camera_rtab_map)), mToast.LENGTH_LONG).show();
 								if(mCameraServiceConnectionUsed)
 								{
 									if(!DISABLE_LOG) Log.i(TAG, String.format("unbindService"));
@@ -306,7 +310,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			// Handle this if you need to gracefully shutdown/retry
 			// in the event that Tango itself crashes/gets upgraded while running.
 			mToast.makeText(getApplicationContext(), 
-					String.format("Tango disconnected!"), mToast.LENGTH_LONG).show();
+					String.format(getString(R.string.ui_tango_disconnected)), mToast.LENGTH_LONG).show();
 		}
 	};
 
@@ -330,6 +334,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 		// Setting content view of this activity.
 		setContentView(R.layout.activity_rtabmap);
+		mStatusOverlay = (TextView)findViewById(R.id.status_overlay);
+		mUseUnicodeStatusOverlay = "zh".equals(getResources().getConfiguration().locale.getLanguage());
 
 		// Make sure to initialize all default values
 		SettingsActivity settings;
@@ -488,13 +494,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		mExportProgressDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
 		mExportProgressDialog.setProgressNumberFormat(null);
 		mExportProgressDialog.setProgressPercentFormat(null);
-		mExportProgressDialog.setButton(DialogInterface.BUTTON_NEGATIVE, "Cancel", new DialogInterface.OnClickListener() {
+		mExportProgressDialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.ui_cancel), new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which) {
 				RTABMapLib.cancelProcessing(nativeApplication);
 
 				mProgressDialog.setTitle("");
-				mProgressDialog.setMessage(String.format("Cancelling..."));
+				mProgressDialog.setMessage(String.format(getString(R.string.ui_cancelling)));
 				mProgressDialog.show();
 			}
 		});
@@ -536,7 +542,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		{
 			// show warning that data cannot be saved!
 			mToast.makeText(getApplicationContext(), 
-					String.format("Failed to get external storage path (state=%s). Saving disabled.", 
+                    String.format(getString(R.string.ui_failed_to_get_external_storage_path_state),
 							Environment.getExternalStorageState()), mToast.LENGTH_LONG).show();
 		}
 
@@ -631,7 +637,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			               File file = new File(mWorkingDirectory+fileName);
 			               if(file.exists())
 			               {
-			            	   mToast.makeText(this, fileName + " already exists in RTAB-Map's library! Cannot be copied.", mToast.LENGTH_LONG).show();
+                               mToast.makeText(this, fileName + getString(R.string.ui_already_exists_in_rtab_map_library_cannot), mToast.LENGTH_LONG).show();
 			               }
 			               else
 			               {
@@ -987,7 +993,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		if (requestCode == Tango.TANGO_INTENT_ACTIVITYCODE) {
 			// Make sure the request was successful
 			if (resultCode == RESULT_CANCELED) {
-				mToast.makeText(this, "Motion Tracking Permissions Required!", mToast.LENGTH_SHORT).show();
+				mToast.makeText(this, getString(R.string.ui_motion_tracking_permissions_required), mToast.LENGTH_SHORT).show();
 			}
 		}
 		else if (requestCode == SKETCHFAB_ACTIVITY_CODE) {
@@ -1031,7 +1037,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			}
 			else
 			{
-				mToast.makeText(this, "Press Back once more to exit", mToast.LENGTH_LONG).show();
+				mToast.makeText(this, getString(R.string.ui_press_back_once_more_to_exit), mToast.LENGTH_LONG).show();
 			}
 		}
 		else if(mState == State.STATE_VISUALIZING)
@@ -1183,6 +1189,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			float bgColor = Float.parseFloat(sharedPref.getString(getString(R.string.pref_key_background_color), getString(R.string.pref_default_background_color)));
 			RTABMapLib.setBackgroundColor(nativeApplication, bgColor);
 			mRenderer.setTextColor(bgColor>=0.6f?0.0f:1.0f);
+			mStatusOverlay.setTextColor(bgColor>=0.6f?Color.BLACK:Color.WHITE);
 		
 			 Log.i(TAG, "set rendering parameters...");
 			RTABMapLib.setClusterRatio(nativeApplication, Float.parseFloat(sharedPref.getString(getString(R.string.pref_key_cluster_ratio), getString(R.string.pref_default_cluster_ratio))));
@@ -1215,7 +1222,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		catch(Exception e)
 		{
 			Log.e(TAG, "Error parsing preferences: " + e.getMessage());
-			mToast.makeText(this, String.format("Error parsing preferences: "+e.getMessage()), mToast.LENGTH_LONG).show();
+			mToast.makeText(this, String.format(getString(R.string.ui_error_parsing_preferences)+e.getMessage()), mToast.LENGTH_LONG).show();
 		}
 	}
 	
@@ -1235,17 +1242,17 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			{
 				if(System.currentTimeMillis()/1000 - mOnPauseStamp < 1)
 				{
-					message = String.format("RTAB-Map has been interrupted by another application, Camera should be re-initialized! Set your phone/tablet in Airplane mode if this happens often.");
+					message = String.format(getString(R.string.ui_rtab_map_has_been_interrupted_by_another));
 				}
 				else
 				{
-					message = String.format("Hold Tight! Initializing Camera Service...");
+					message = String.format(getString(R.string.ui_hold_tight_initializing_camera_service));
 				}
-				mToast.makeText(this, "Mapping is paused!", mToast.LENGTH_LONG).show();
+				mToast.makeText(this, getString(R.string.ui_mapping_is_paused), mToast.LENGTH_LONG).show();
 			}
 			else
 			{
-				message = String.format("Hold Tight! Initializing Camera Service...\nTip: If the camera is still drifting just after the mapping has started, do \"Reset\".");
+				message = String.format(getString(R.string.ui_hold_tight_initializing_camera_service_tip_if));
 			}
 			startCamera(message);
 		}
@@ -1268,7 +1275,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				} else {
 					// permission denied, boo! Disable the
 					// functionality that depends on this permission.
-					Toast.makeText(this, "Storage read/write permissions are needed to run this application", Toast.LENGTH_LONG).show();
+					Toast.makeText(this, getString(R.string.ui_storage_read_write_permissions_are_needed_to), Toast.LENGTH_LONG).show();
 					if (!PermissionHelper.shouldShowRequestPermissionRationale(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
 						PermissionHelper.launchPermissionSettings(this); // Permission denied with checking "Do not ask again".
 					}
@@ -1279,10 +1286,9 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			case PermissionHelper.CAMERA_CODE: {
 				if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
 					// permission was granted, yay!
-					startCamera(String.format("Hold Tight! Initializing Camera Service...\n"
-							+ "Tip: If the camera is still drifting just after the mapping has started, do \"Reset\"."));
+					startCamera(String.format(getString(R.string.ui_hold_tight_initializing_camera_service_tip_if)));
 				} else {
-					Toast.makeText(this, "Camera permission is needed for scanning and motion tracking.", Toast.LENGTH_LONG).show();
+					Toast.makeText(this, getString(R.string.ui_camera_permission_is_needed_for_scanning_and), Toast.LENGTH_LONG).show();
 					if (!PermissionHelper.shouldShowRequestPermissionRationale(this, Manifest.permission.CAMERA)) {
 						PermissionHelper.launchPermissionSettings(this); // Permission denied with checking "Do not ask again".
 					}
@@ -1293,7 +1299,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
 					// permission was granted, yay!
 				} else {
-					Toast.makeText(this, "Internet permission is needed to share scans.", Toast.LENGTH_LONG).show();
+					Toast.makeText(this, getString(R.string.ui_internet_permission_is_needed_to_share_scans), Toast.LENGTH_LONG).show();
 					if (!PermissionHelper.shouldShowRequestPermissionRationale(this, Manifest.permission.CAMERA)) {
 						PermissionHelper.launchPermissionSettings(this); // Permission denied with checking "Do not ask again".
 					}
@@ -1322,7 +1328,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		{
 			// Check if the Tango Core is out dated.
 			if (!CheckTangoCoreVersion(MIN_TANGO_CORE_VERSION)) {
-				mToast.makeText(this, "Current camera driver selected is Tango, but Tango is not available or outdated on this phone. Abort scanning...", mToast.LENGTH_LONG).show();
+				mToast.makeText(this, getString(R.string.ui_current_camera_driver_selected_is_tango_but), mToast.LENGTH_LONG).show();
 				return;
 			}   
 
@@ -1347,7 +1353,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				}
 				else
 				{
-					mToast.makeText(this, "Current camera driver selected is Tango, but Tango service binding failed. Abort scanning...", mToast.LENGTH_LONG).show();
+					mToast.makeText(this, getString(R.string.ui_current_camera_driver_selected_is_tango_but_2), mToast.LENGTH_LONG).show();
 				}
 			}
 		}
@@ -1355,12 +1361,12 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		{
 			if((mCameraDriver == 1 || mCameraDriver == 3) && !mIsARCoreAvailable)
 			{
-				mToast.makeText(this, "ARCore not supported on this phone! Cannot start a new scan.", mToast.LENGTH_LONG).show();
+				mToast.makeText(this, getString(R.string.ui_arcore_not_supported_on_this_phone_cannot), mToast.LENGTH_LONG).show();
 				return;
 			}
 			if(mCameraDriver == 2 && !mIsAREngineAvailable)
 			{
-				mToast.makeText(this, "AREngine not supported on this phone! Cannot start a new scan.", mToast.LENGTH_LONG).show();
+				mToast.makeText(this, getString(R.string.ui_arengine_not_supported_on_this_phone_cannot), mToast.LENGTH_LONG).show();
 				return;
 			}
 
@@ -1393,7 +1399,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 									mProgressDialog.show();
 									if(!mArCoreCamera.openCamera())
 									{
-										mToast.makeText(getActivity(), "Current camera driver selected is ARCore Java, but initialization failed. Abort scanning...", mToast.LENGTH_LONG).show();
+										mToast.makeText(getActivity(), getString(R.string.ui_current_camera_driver_selected_is_arcore_java), mToast.LENGTH_LONG).show();
 										mArCoreCamera = null;
 										localSuccess = false;
 									}
@@ -1404,7 +1410,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 										{
 											mItemRenderingPointCloud.setChecked(true);
 											RTABMapLib.setMeshRendering(nativeApplication, false, false);
-											mToast.makeText(getApplicationContext(), "Depth camera not found, only poses and RGB images can be recorded.", mToast.LENGTH_LONG).show();
+											mToast.makeText(getApplicationContext(), getString(R.string.ui_depth_camera_not_found_only_poses_and), mToast.LENGTH_LONG).show();
 										}
 									}
 								}
@@ -1414,13 +1420,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							if(!localSuccess)
 							{
 								mToast.makeText(getApplicationContext(), 
-										String.format("Failed to intialize Camera!"), mToast.LENGTH_LONG).show();
+										String.format(getString(R.string.ui_failed_to_intialize_camera)), mToast.LENGTH_LONG).show();
 							}
 							else
 							{
 								if((mState==State.STATE_IDLE || mState==State.STATE_WELCOME) && mCameraDriver == 1 && !depthFromMotion)
 								{
-									mToast.makeText(getApplicationContext(), "Currently ARCore NDK driver doesn't support depth, only poses, RGB images and 3d features can be recorded.", mToast.LENGTH_LONG).show();
+									mToast.makeText(getApplicationContext(), getString(R.string.ui_currently_arcore_ndk_driver_doesn_support_depth), mToast.LENGTH_LONG).show();
 								}
 								updateState(mState==State.STATE_VISUALIZING?State.STATE_VISUALIZING_CAMERA:State.STATE_CAMERA);	
 								if(mState==State.STATE_VISUALIZING_CAMERA && mItemLocalizationMode.isChecked())
@@ -1436,7 +1442,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		}
 		else
 		{
-			mToast.makeText(this, "Supported camera driver not found! Cannot start a new scan.", mToast.LENGTH_LONG).show();
+			mToast.makeText(this, getString(R.string.ui_supported_camera_driver_not_found_cannot_start), mToast.LENGTH_LONG).show();
 		}
 	}
 
@@ -1634,7 +1640,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		catch(Exception e)
 		{
 			Log.e(TAG, "Error parsing rendering preferences: " + e.getMessage());
-			mToast.makeText(this, String.format("Error parsing rendering preferences: "+e.getMessage()), mToast.LENGTH_LONG).show();
+			mToast.makeText(this, String.format(getString(R.string.ui_error_parsing_rendering_preferences)+e.getMessage()), mToast.LENGTH_LONG).show();
 		}
 
 		updateState(mState);
@@ -1650,29 +1656,61 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		return mi.availMem / 0x100000L; // MB
 	}
 
+	// The OpenGL text atlas only covers Latin characters and numeric symbols.
+	private void displayStatusTexts(String[] lines)
+	{
+		if(!mUseUnicodeStatusOverlay)
+		{
+			mRenderer.updateTexts(lines);
+			return;
+		}
+
+		if(lines == null)
+		{
+			mStatusOverlay.setVisibility(View.GONE);
+			mStatusOverlay.setText(null);
+			return;
+		}
+
+		StringBuilder text = new StringBuilder();
+		for(int i = 0; i < lines.length; ++i)
+		{
+			if(i > 0)
+			{
+				text.append('\n');
+			}
+			if(lines[i] != null)
+			{
+				text.append(lines[i]);
+			}
+		}
+		mStatusOverlay.setText(text.toString());
+		mStatusOverlay.setVisibility(View.VISIBLE);
+	}
+
 	private void updateStatusTexts()
 	{
 		if(mItemStatusVisibility != null && mItemDebugVisibility != null)
 		{
 			if(mState == State.STATE_WELCOME)
 			{
-				mRenderer.updateTexts(null);
+				displayStatusTexts(null);
 			}
 			else if((mItemStatusVisibility.isChecked() || mState == State.STATE_VISUALIZING_WHILE_LOADING) && mItemDebugVisibility.isChecked())
 			{
-				mRenderer.updateTexts(mStatusTexts);
+				displayStatusTexts(mStatusTexts);
 			}
 			else if((mItemStatusVisibility.isChecked() || mState == State.STATE_VISUALIZING_WHILE_LOADING))
 			{
-				mRenderer.updateTexts(Arrays.copyOfRange(mStatusTexts, 0, STATUS_TEXTS_POSE_INDEX-1));
+				displayStatusTexts(Arrays.copyOfRange(mStatusTexts, 0, STATUS_TEXTS_POSE_INDEX-1));
 			}
 			else if(mItemDebugVisibility.isChecked())
 			{
-				mRenderer.updateTexts(Arrays.copyOfRange(mStatusTexts, STATUS_TEXTS_POSE_INDEX-1, mStatusTexts.length));
+				displayStatusTexts(Arrays.copyOfRange(mStatusTexts, STATUS_TEXTS_POSE_INDEX-1, mStatusTexts.length));
 			}
 			else
 			{
-				mRenderer.updateTexts(null);
+				displayStatusTexts(null);
 			}
 		}
 		if(mGLView.getRenderMode() == GLSurfaceView.RENDERMODE_WHEN_DIRTY)
@@ -1698,8 +1736,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		}
 		if(mState == State.STATE_MAPPING)
 		{
-			String updateValue = mUpdateRate.compareTo("0")==0?"Max":mUpdateRate;
-			mStatusTexts[0] = getString(R.string.status)+(mItemDataRecorderMode!=null&&mItemDataRecorderMode.isChecked()?String.format("Recording (%s Hz)", updateValue):mItemLocalizationMode!=null && mItemLocalizationMode.isChecked()?String.format("Localization (%s Hz)", updateValue):String.format("Mapping (%s Hz)", updateValue));
+			String updateValue = mUpdateRate.compareTo("0")==0?getString(R.string.ui_max):mUpdateRate;
+			mStatusTexts[0] = getString(R.string.status)+(mItemDataRecorderMode!=null&&mItemDataRecorderMode.isChecked()?String.format(getString(R.string.ui_recording_hz), updateValue):mItemLocalizationMode!=null && mItemLocalizationMode.isChecked()?String.format(getString(R.string.ui_localization_hz), updateValue):String.format(getString(R.string.ui_mapping_hz), updateValue));
 		}
 
 		updateStatusTexts();
@@ -1723,18 +1761,15 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 					}
 
 					mMemoryWarningDialog = new AlertDialog.Builder(getActivity())
-							.setTitle("Memory is full!")
+							.setTitle(getString(R.string.ui_memory_is_full))
 							.setCancelable(false)
-							.setMessage(String.format("Scanning has been paused because free memory is too "
-									+ "low (%d MB). You should be able to save the database but some post-processing and exporting options may fail. "
-									+ "\n\nNote that for large environments, you can save multiple databases and "
-									+ "merge them with RTAB-Map Desktop version.", memoryUsed))
-							.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+							.setMessage(String.format(getString(R.string.ui_scanning_has_been_paused_because_free_memory), memoryUsed))
+							.setPositiveButton(getString(R.string.ui_ok), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int which) {
 									mMemoryWarningDialog = null;
 								}
 							})
-							.setNeutralButton("Save", new DialogInterface.OnClickListener() {
+							.setNeutralButton(getString(R.string.pref_title_save_button), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int which) {
 									saveOnDevice();
 									mMemoryWarningDialog = null;
@@ -1747,19 +1782,15 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				else if(mMemoryWarningDialog == null && memoryUsed*3 > memoryFree && (mItemDataRecorderMode == null || !mItemDataRecorderMode.isChecked()))
 				{
 					mMemoryWarningDialog = new AlertDialog.Builder(getActivity())
-							.setTitle("Warning: Memory is almost full!")
+							.setTitle(getString(R.string.ui_warning_memory_is_almost_full))
 							.setCancelable(false)
-							.setMessage(String.format("Free memory (%d MB) should be at least 3 times the "
-									+ "memory used (%d MB) so that some post-processing and exporting options "
-									+ "have enough memory to work correctly. If you just want to save the database "
-									+ "after scanning, you can continue until the next warning.\n\n"
-									+ "Note that showing only point clouds reduces memory needed for rendering.", memoryFree, memoryUsed))
-							.setPositiveButton("Pause", new DialogInterface.OnClickListener() {
+							.setMessage(String.format(getString(R.string.ui_free_memory_mb_should_be_at_least), memoryFree, memoryUsed))
+							.setPositiveButton(getString(R.string.ui_pause), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int which) {
 									stopMapping();
 								}
 							})
-							.setNeutralButton("Continue", new DialogInterface.OnClickListener() {
+							.setNeutralButton(getString(R.string.ui_continue), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int which) {
 								}
 							})
@@ -1777,13 +1808,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			if(loopClosureId > 0)
 			{
 				if (mToast != null) mToast.cancel();
-				mToast.setText(String.format("Loop closure detected! (%d/%d inliers)", inliers, matches));
+				mToast.setText(String.format(getString(R.string.ui_loop_closure_detected_inliers), inliers, matches));
 				mToast.show();
 			}
 			else if(landmarkDetected != 0)
 			{
 				if (mToast != null) mToast.cancel();
-				mToast.setText(String.format("Marker %d detected!", landmarkDetected));
+				mToast.setText(String.format(getString(R.string.ui_marker_detected), landmarkDetected));
 				mToast.show();
 			}
 			else if(rejected > 0)
@@ -1793,16 +1824,16 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				{
 					if(optimizationMaxError > 0.0f)
 					{
-						mToast.setText(String.format("Loop closure rejected, too high graph optimization error (%.3fm: ratio=%.3f < factor=%sx).", optimizationMaxError, optimizationMaxErrorRatio, mMaxOptimizationError));
+						mToast.setText(String.format(getString(R.string.ui_loop_closure_rejected_too_high_graph_optimization), optimizationMaxError, optimizationMaxErrorRatio, mMaxOptimizationError));
 					}
 					else
 					{
-						mToast.setText(String.format("Loop closure rejected, graph optimization failed! You may try a different Graph Optimizer (see Mapping options)."));
+						mToast.setText(String.format(getString(R.string.ui_loop_closure_rejected_graph_optimization_failed_you)));
 					}
 				}
 				else
 				{
-					mToast.setText(String.format("Loop closure rejected, not enough inliers (%d/%d < %s).", inliers, matches, mMinInliers));
+					mToast.setText(String.format(getString(R.string.ui_loop_closure_rejected_not_enough_inliers), inliers, matches, mMinInliers));
 				}
 				mToast.show();
 			}
@@ -1811,7 +1842,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				if(currentTime - mLastFastMovementNotificationStamp > 3)
 				{
 					if (mToast != null) mToast.cancel();
-					mToast.setText("Move slower... blurry images are not added to map (\"Settings->Mapping...->Maximum Motion Speed\" is enabled).");
+					mToast.setText(getString(R.string.ui_move_slower_blurry_images_are_not_added));
 					mToast.show();
 				}
 			}
@@ -1875,7 +1906,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				long millisec = System.currentTimeMillis() - mLastKnownLocation.getTime();
 				if(millisec > 1000)
 				{
-					statusTexts[3] = getString(R.string.gps)+String.format("[too old, %d ms]", millisec); 
+                    statusTexts[3] = getString(R.string.gps)+String.format(getString(R.string.ui_too_old_ms), millisec);
 				}
 				else
 				{
@@ -1890,7 +1921,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			}
 			else
 			{
-				statusTexts[3] = getString(R.string.gps)+String.format("[not yet available, %.0fdeg]", mCompassDeg);
+				statusTexts[3] = getString(R.string.gps)+String.format(getString(R.string.ui_not_yet_available_fdeg), mCompassDeg);
 			}
 		}
 		if(mEnvSensorsSaved)
@@ -1928,20 +1959,20 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		statusTexts[5] = getString(R.string.time)+formattedDate;
 
 		int index = STATUS_TEXTS_POSE_INDEX;
-		statusTexts[index++] = getString(R.string.nodes)+nodes+" (" + nodesDrawn + " shown)";
+		statusTexts[index++] = getString(R.string.nodes)+nodes+" (" + nodesDrawn + getString(R.string.ui_shown);
 		statusTexts[index++] = getString(R.string.words)+words;
 		statusTexts[index++] = getString(R.string.database_size)+databaseMemoryUsed;
 		statusTexts[index++] = getString(R.string.points)+points;
 		statusTexts[index++] = getString(R.string.polygons)+polygons;
-		statusTexts[index++] = getString(R.string.update_time)+(int)(updateTime) + " / " + (mTimeThr.compareTo("0")==0?"No Limit":mTimeThr);
-		statusTexts[index++] = getString(R.string.features)+featuresExtracted +" / " + (mMaxFeatures.compareTo("0")==0?"No Limit":mMaxFeatures.compareTo("-1")==0?"Disabled":mMaxFeatures);
+		statusTexts[index++] = getString(R.string.update_time)+(int)(updateTime) + " / " + (mTimeThr.compareTo("0")==0?getString(R.string.ui_no_limit):mTimeThr);
+		statusTexts[index++] = getString(R.string.features)+featuresExtracted +" / " + (mMaxFeatures.compareTo("0")==0?getString(R.string.ui_no_limit):mMaxFeatures.compareTo("-1")==0?getString(R.string.ui_disabled):mMaxFeatures);
 		statusTexts[index++] = getString(R.string.rehearsal)+(int)(rehearsalValue*100.0f);
 		statusTexts[index++] = getString(R.string.total_loop)+mTotalLoopClosures;
 		statusTexts[index++] = getString(R.string.inliers)+inliers;
 		statusTexts[index++] = getString(R.string.hypothesis)+(int)(hypothesis*100.0f) +" / " + (int)(Float.parseFloat(mLoopThr)*100.0f) + " (" + (loopClosureId>0?loopClosureId:highestHypId)+")";
 		statusTexts[index++] = getString(R.string.fps)+(int)fps+" Hz";
 		statusTexts[index++] = getString(R.string.distance)+(int)distanceTravelled+" m";
-		statusTexts[index++] = String.format("Pose (x,y,z): %.2f %.2f %.2f", x,y,z);
+		statusTexts[index++] = String.format(getString(R.string.ui_pose), x,y,z);
 
 		runOnUiThread(new Runnable() {
 			public void run() {
@@ -1992,19 +2023,59 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			{
 				setCamera(2);
 			}
-			mToast.makeText(getActivity(), String.format("Optimized mesh detected in the database, it is shown while the database is loading..."), mToast.LENGTH_LONG).show();
+			mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimized_mesh_detected_in_the_database_it)), mToast.LENGTH_LONG).show();
 			mProgressDialog.dismiss();
 		}
 
 		if(mButtonStart!=null)
 		{
-			mStatusTexts[0] = getString(R.string.status)+(status == 1 && msg.isEmpty()?mState == State.STATE_CAMERA?"Camera Preview":"Idle":msg);
+			mStatusTexts[0] = getString(R.string.status)+(status == 1 && msg.isEmpty()?mState == State.STATE_CAMERA?getString(R.string.ui_camera_preview):getString(R.string.ui_idle):localizedNativeStatus(msg));
 
 			long freeMemory = getFreeMemory();
 			mStatusTexts[1] = getString(R.string.memory)+String.valueOf(mFreeMemoryOnStart>freeMemory?mFreeMemoryOnStart-freeMemory:0);
 			mStatusTexts[2] = getString(R.string.free_memory)+String.valueOf(freeMemory);
 			updateStatusTexts();
 		}
+	}
+
+	private String localizedNativeStatus(String message)
+	{
+		switch(message)
+		{
+		case "Loading optimized cloud/mesh...":
+			return getString(R.string.ui_loading_optimized_cloud_mesh);
+		case "Loading optimized cloud...done!":
+			return getString(R.string.ui_loading_optimized_cloud_done);
+		case "Loading optimized mesh...done!":
+			return getString(R.string.ui_loading_optimized_mesh_done);
+		case "Loading optimized texture mesh...done!":
+			return getString(R.string.ui_loading_optimized_texture_mesh_done);
+		case "Loading database...":
+			return getString(R.string.ui_loading_database);
+		case "Loading data from database...":
+			return getString(R.string.ui_loading_data_from_database);
+		case "Visual optimization...":
+			return getString(R.string.ui_visual_optimization);
+		case "Updating scene...":
+			return getString(R.string.ui_updating_scene);
+		default:
+			break;
+		}
+
+		String cloudPrefix = "Created clouds ";
+		if(message.startsWith(cloudPrefix))
+		{
+			return getString(R.string.ui_created_clouds, message.substring(cloudPrefix.length()));
+		}
+
+		String databasePrefix = "Connecting to database ";
+		String databaseSuffix = ", path is invalid!";
+		if(message.startsWith(databasePrefix) && message.endsWith(databaseSuffix))
+		{
+			String path = message.substring(databasePrefix.length(), message.length() - databaseSuffix.length());
+			return getString(R.string.ui_connecting_to_database_path_is_invalid, path);
+		}
+		return message;
 	}
 
 	//called from jni
@@ -2065,12 +2136,12 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		if(key.equals("UpstreamRelocationFiltered"))
 		{
 			if(mItemDebugVisibility != null && mItemDebugVisibility.isChecked()) {
-				str = String.format("%s re-localization filtered because an acceleration of %s has been detected, which is over current threshold set in the settings.",
+				str = String.format(getString(R.string.ui_re_localization_filtered_because_an_acceleration_of),
 					mCameraDriver == 2?"AREngine":"ARCore", value);
 			}
 		}
 		else if(key.equals("TangoServiceException"))
-			str = String.format("Tango service exception: %s", value);
+			str = String.format(getString(R.string.ui_tango_service_exception), value);
 		else if(key.equals("FisheyeOverExposed"))
 			;//str = String.format("The fisheye image is over exposed with average pixel value %s px.", value);
 		else if(key.equals("FisheyeUnderExposed"))
@@ -2085,23 +2156,23 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		{
 			if(!value.equals("0"))
 			{
-				str = String.format("Too few features (%s) were tracked in the fisheye image. This may result in poor odometry!", value);
+				str = String.format(getString(R.string.ui_too_few_features_were_tracked_in_the), value);
 			}
 		}
 		else if(key.equals("TooClose"))
 		{
 			if(mState != State.STATE_VISUALIZING_CAMERA)
 			{
-				str = String.format("Too close! Tip: Scan from at least ~1 meter from surfaces.", value);
+				str = String.format(getString(R.string.ui_too_close_tip_scan_from_at_least), value);
 			}
 		}
 		else if(key.equals("TangoPoseEventNotReceived"))
 		{
-			str = String.format("No valid tango pose event received since %s sec.", value);
+			str = String.format(getString(R.string.ui_no_valid_tango_pose_event_received_since), value);
 		}
 		else	
 		{
-			str = String.format("Unknown Camera event detected!? (type=%d, key=%s, value=%s)", type, key, value);
+			str = String.format(getString(R.string.ui_unknown_camera_event_detected_type_key_value), type, key, value);
 		}
 		if(str!=null)
 		{
@@ -2140,8 +2211,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 	private void standardOptimization(final boolean withStandardMeshExport) {
 
-		mExportProgressDialog.setTitle("Post-Processing");
-		mExportProgressDialog.setMessage(String.format("Please wait while optimizing..."));
+		mExportProgressDialog.setTitle(getString(R.string.ui_post_processing));
+		mExportProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_optimizing)));
 		mExportProgressDialog.setProgress(0);
 		mExportProgressDialog.show();
 
@@ -2164,8 +2235,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 								}
 								else
 								{
-									mProgressDialog.setTitle("Post-Processing");
-									mProgressDialog.setMessage(String.format("Optimization done! Increasing visual appeal..."));
+									mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+									mProgressDialog.setMessage(String.format(getString(R.string.ui_optimization_done_increasing_visual_appeal)));
 									mProgressDialog.show();
 									
 									if(mOpenedDatabasePath.isEmpty())
@@ -2176,13 +2247,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							}
 							else if(loopDetected < 0)
 							{
-								mToast.makeText(getActivity(), String.format("Optimization failed!"), mToast.LENGTH_LONG).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_failed)), mToast.LENGTH_LONG).show();
 							}
 						}
 						else
 						{
 							mProgressDialog.dismiss();
-							mToast.makeText(getActivity(), String.format("Optimization canceled"), mToast.LENGTH_LONG).show();
+							mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_canceled)), mToast.LENGTH_LONG).show();
 						}
 					}
 				});
@@ -2246,7 +2317,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	{	
 		if(mState == State.STATE_VISUALIZING && state == State.STATE_IDLE && mMapNodes > 100)
 		{
-			mToast.makeText(getActivity(), String.format("Re-adding %d online clouds, this may take some time...", mMapNodes), mToast.LENGTH_LONG).show();
+			mToast.makeText(getActivity(), String.format(getString(R.string.ui_re_adding_online_clouds_this_may_take), mMapNodes), mToast.LENGTH_LONG).show();
 		}
 		mState = state;
 		if(!DISABLE_LOG) Log.i(TAG, String.format("updateState() state=%s hud=%d", state.toString(), mHudVisible?1:0));
@@ -2398,31 +2469,31 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 		if(mItemDataRecorderMode.isChecked())
 		{
-			mToast.makeText(getActivity(), String.format("Data Recorder Mode: no map is created, only raw data is recorded."), mToast.LENGTH_LONG).show();
+			mToast.makeText(getActivity(), String.format(getString(R.string.ui_data_recorder_mode_no_map_is_created)), mToast.LENGTH_LONG).show();
 		}
 		else if(mMapNodes>0)
 		{
 			if(mItemLocalizationMode!=null && mItemLocalizationMode.isChecked())
 			{
-				mToast.makeText(getActivity(), String.format("Localization mode"), mToast.LENGTH_LONG).show();
+				mToast.makeText(getActivity(), String.format(getString(R.string.ui_localization_mode_2)), mToast.LENGTH_LONG).show();
 			}
 			else
 			{
-				mToast.makeText(getActivity(), String.format("On resume, a new map is created. Tip: Try relocalizing in the previous area."), mToast.LENGTH_LONG).show();
+				mToast.makeText(getActivity(), String.format(getString(R.string.ui_on_resume_new_map_is_created_tip)), mToast.LENGTH_LONG).show();
 			}
 		}
 		else if(mMapNodes==0 && mItemLocalizationMode!=null && mItemLocalizationMode.isChecked())
 		{
 			mItemLocalizationMode.setChecked(false);
 			RTABMapLib.setLocalizationMode(nativeApplication, false);
-			mToast.makeText(getActivity(), String.format("Disabled localization mode as the map is empty, now mapping..."), mToast.LENGTH_LONG).show();
+			mToast.makeText(getActivity(), String.format(getString(R.string.ui_disabled_localization_mode_as_the_map_is)), mToast.LENGTH_LONG).show();
 		}
 	}
 
 	private void stopCamera() {
 
 		mProgressDialog.setTitle("");
-		mProgressDialog.setMessage("Stopping camera...");
+		mProgressDialog.setMessage(getString(R.string.ui_stopping_camera));
 		mProgressDialog.show();
 
 		if(mState == State.STATE_VISUALIZING_CAMERA)
@@ -2477,7 +2548,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	private void stopMapping() {
 
 		mProgressDialog.setTitle("");
-		mProgressDialog.setMessage("Stopping camera...");
+		mProgressDialog.setMessage(getString(R.string.ui_stopping_camera));
 		mProgressDialog.show();
 
 		updateState(State.STATE_IDLE);
@@ -2525,19 +2596,19 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							// Do standard post processing?
 							AlertDialog d2 = new AlertDialog.Builder(getActivity())
 									.setCancelable(false)
-									.setTitle("Mapping Stopped! Optimize Now?")
-									.setMessage("Do you want to do standard graph and mesh optimizations now? This can be also done later using \"Optimize\" and \"Export\" menus.")
-									.setNeutralButton("Only Graph", new DialogInterface.OnClickListener() {
+									.setTitle(getString(R.string.ui_mapping_stopped_optimize_now))
+									.setMessage(getString(R.string.ui_do_you_want_to_do_standard_graph))
+									.setNeutralButton(getString(R.string.ui_only_graph), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											standardOptimization(false);
 										}
 									})
-									.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+									.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											standardOptimization(true);
 										}
 									})
-									.setNegativeButton("No", new DialogInterface.OnClickListener() {
+									.setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											if(mOpenedDatabasePath.isEmpty())
 											{
@@ -2566,8 +2637,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		}
 		else if (itemId == R.id.detect_more_loop_closures)
 		{
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Please wait while detecting more loop closures..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_detecting_more_loop_closures)));
 			mProgressDialog.show();
 			updateState(State.STATE_PROCESSING);
 			Thread workingThread = new Thread(new Runnable() {
@@ -2579,11 +2650,11 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							if(loopDetected >= 0)
 							{
 								mTotalLoopClosures+=loopDetected;
-								mToast.makeText(getActivity(), String.format("Detection done! %d new loop closure(s) added.", loopDetected), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_detection_done_new_loop_closure_added), loopDetected), mToast.LENGTH_SHORT).show();
 							}
 							else if(loopDetected < 0)
 							{
-								mToast.makeText(getActivity(), String.format("Detection failed!"), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_detection_failed)), mToast.LENGTH_SHORT).show();
 							}
 							updateState(State.STATE_IDLE);
 						}
@@ -2594,8 +2665,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		}
 		else if (itemId == R.id.global_graph_optimization)
 		{
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Global graph optimization..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_global_graph_optimization_2)));
 			mProgressDialog.show();
 			updateState(State.STATE_PROCESSING);
 			Thread workingThread = new Thread(new Runnable() {
@@ -2606,11 +2677,11 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							mProgressDialog.dismiss();
 							if(value >= 0)
 							{
-								mToast.makeText(getActivity(), String.format("Optimization done!"), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_done)), mToast.LENGTH_SHORT).show();
 							}
 							else if(value < 0)
 							{
-								mToast.makeText(getActivity(), String.format("Optimization failed!"), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_failed)), mToast.LENGTH_SHORT).show();
 							}
 							updateState(State.STATE_IDLE);
 						}
@@ -2621,36 +2692,36 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		}
 		else if (itemId == R.id.polygons_filtering)
 		{		
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Noise filtering..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_noise_filtering_2)));
 			mProgressDialog.show();
 			RTABMapLib.postProcessing(nativeApplication, 4);
 		}
 		else if (itemId == R.id.gain_compensation_fast)
 		{		
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Adjusting Colors (Fast)..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_adjusting_colors_fast)));
 			mProgressDialog.show();
 			RTABMapLib.postProcessing(nativeApplication, 5);
 		}
 		else if (itemId == R.id.gain_compensation_full)
 		{		
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Adjusting Colors (Full)..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_adjusting_colors_full)));
 			mProgressDialog.show();
 			RTABMapLib.postProcessing(nativeApplication, 6);
 		}
 		else if (itemId == R.id.bilateral_filtering)
 		{		
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Mesh smoothing..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_mesh_smoothing_2)));
 			mProgressDialog.show();
 			RTABMapLib.postProcessing(nativeApplication, 7);
 		}
 		else if (itemId == R.id.sba)
 		{
-			mProgressDialog.setTitle("Post-Processing");
-			mProgressDialog.setMessage(String.format("Bundle adjustement..."));
+			mProgressDialog.setTitle(getString(R.string.ui_post_processing));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_bundle_adjustement_2)));
 			mProgressDialog.show();
 
 			Thread workingThread = new Thread(new Runnable() {
@@ -2661,11 +2732,11 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							mProgressDialog.dismiss();
 							if(value >= 0)
 							{
-								mToast.makeText(getActivity(), String.format("Optimization done!"), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_done)), mToast.LENGTH_SHORT).show();
 							}
 							else if(value < 0)
 							{
-								mToast.makeText(getActivity(), String.format("Optimization failed!"), mToast.LENGTH_SHORT).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_optimization_failed)), mToast.LENGTH_SHORT).show();
 							}
 						}
 					});
@@ -2759,9 +2830,9 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			final boolean dataRecorderOldState = item.isChecked();
 			AlertDialog d2 = new AlertDialog.Builder(getActivity())
 					.setCancelable(false)
-					.setTitle("Data Recorder Mode")
-					.setMessage("Changing from/to data recorder mode will close the current session. Do you want to continue?")
-					.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+					.setTitle(getString(R.string.ui_data_recorder_mode))
+					.setMessage(getString(R.string.ui_changing_from_to_data_recorder_mode_will))
+					.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog, int which) {           	  
 							// reset
 							mTotalLoopClosures = 0;
@@ -2796,15 +2867,15 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 							if(mItemDataRecorderMode.isChecked())
 							{
-								mToast.makeText(getActivity(), String.format("Data recorder mode activated! Tip: You can increase data update rate in Parameters menu under Mapping options."), mToast.LENGTH_LONG).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_data_recorder_mode_activated_tip_you_can)), mToast.LENGTH_LONG).show();
 							}
 							else
 							{
-								mToast.makeText(getActivity(), String.format("Data recorder mode deactivated!"), mToast.LENGTH_LONG).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_data_recorder_mode_deactivated)), mToast.LENGTH_LONG).show();
 							}
 						}
 					})
-					.setNegativeButton("No", new DialogInterface.OnClickListener() {
+					.setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog, int which) {
 							dialog.dismiss();
 						}
@@ -2836,7 +2907,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				public String format(int i) {
 					if(i==0)
 					{
-						return "No Limit";
+						return getString(R.string.ui_no_limit);
 					}
 					return String.format("%d00 000", i);
 				}
@@ -2867,17 +2938,17 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			linearLayout.addView(aNumberPicker,numPicerParams);
 
 			AlertDialog ad = new AlertDialog.Builder(this)
-					.setTitle("Maximum polygons")
+					.setTitle(getString(R.string.ui_maximum_polygons))
 					.setView(linearLayout)
 					.setCancelable(false)
-					.setPositiveButton("Ok",
+					.setPositiveButton(getString(R.string.ui_ok),
 							new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog,
 								int id) {
 							export(isOBJ, true, false, true, aNumberPicker.getValue()*100000);
 						}
 					})
-					.setNegativeButton("Cancel",
+					.setNegativeButton(getString(R.string.ui_cancel),
 							new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog,
 								int id) {
@@ -2899,7 +2970,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		else if(itemId == R.id.about)
 		{
 			AboutDialog about = new AboutDialog(this);
-			about.setTitle("About RTAB-Map");
+			about.setTitle(getString(R.string.ui_about_rtab_map));
 			about.show();
 		}
 
@@ -2909,8 +2980,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	private void resumeScan()
 	{
 		setCamera(mState==State.STATE_VISUALIZING?0:1);
-		startCamera(String.format("Hold Tight! Initializing Camera Service...\n"
-				+ "Tip: If the camera is still drifting just after the mapping has started, do \"Reset\"."));
+		startCamera(String.format(getString(R.string.ui_hold_tight_initializing_camera_service_tip_if)));
 	}
 
 	private void newScan() {
@@ -2938,7 +3008,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		mStatusTexts[index++] = getString(R.string.hypothesis)+0;
 		mStatusTexts[index++] = getString(R.string.fps)+0;
 		mStatusTexts[index++] = getString(R.string.distance)+0;
-		mStatusTexts[index++] = String.format("Pose (x,y,z): 0 0 0");
+		mStatusTexts[index++] = String.format(getString(R.string.ui_pose_2));
 		updateStatusTexts();
 
 		mOpenedDatabasePath = "";
@@ -2954,26 +3024,26 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		{
 			AlertDialog d2 = new AlertDialog.Builder(getActivity())
 					.setCancelable(false)
-					.setTitle("Recovery")
-					.setMessage(String.format("The previous session (%d MB) was not correctly saved, do you want to recover it?", fileSizeMB))
-					.setNegativeButton("Ignore", new DialogInterface.OnClickListener() {
+					.setTitle(getString(R.string.ui_recovery))
+					.setMessage(String.format(getString(R.string.ui_the_previous_session_mb_was_not_correctly), fileSizeMB))
+					.setNegativeButton(getString(R.string.ui_ignore), new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog, int which) {
 							(new File(tmpDatabase)).delete();
 							newScan();
 						}
 					})
-					.setNeutralButton("Cancel", new DialogInterface.OnClickListener() {
+					.setNeutralButton(getString(R.string.ui_cancel), new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog, int which) {
 							// do nothing
 						}
 					})
-					.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+					.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface dialog, int which) {
 							final String fileName = new SimpleDateFormat("yyMMdd-HHmmss").format(new Date()) + ".db";
 							final String outputDbPath = mWorkingDirectory + fileName;
 							
-							mExportProgressDialog.setTitle("Recovering");
-							mExportProgressDialog.setMessage(String.format("Please wait while recovering data..."));
+							mExportProgressDialog.setTitle(getString(R.string.ui_recovering));
+							mExportProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_recovering_data)));
 							mExportProgressDialog.setProgress(0);
 
 							final State previousState = mState;
@@ -2998,9 +3068,9 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 												{								
 													AlertDialog d2 = new AlertDialog.Builder(getActivity())
 															.setCancelable(false)
-															.setTitle("Database saved!")
-															.setMessage(String.format("Database \"%s\" (%d MB) successfully saved!", fileName, fileSizeMB))
-															.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+															.setTitle(getString(R.string.ui_database_saved))
+															.setMessage(String.format(getString(R.string.ui_database_mb_successfully_saved), fileName, fileSizeMB))
+															.setPositiveButton(getString(R.string.ui_ok_2), new DialogInterface.OnClickListener() {
 																public void onClick(DialogInterface dialog, int which) {
 																	openDatabase(fileName, false);
 																}
@@ -3012,13 +3082,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 												else
 												{
 													updateState(previousState);
-													mToast.makeText(getActivity(), String.format("Recovery failed!"), mToast.LENGTH_LONG).show();
+													mToast.makeText(getActivity(), String.format(getString(R.string.ui_recovery_failed)), mToast.LENGTH_LONG).show();
 												}
 												mExportProgressDialog.dismiss();
 											}
 											else
 											{
-												mToast.makeText(getActivity(), String.format("Recovery canceled"), mToast.LENGTH_LONG).show();
+												mToast.makeText(getActivity(), String.format(getString(R.string.ui_recovery_canceled)), mToast.LENGTH_LONG).show();
 												updateState(previousState);
 											}
 										}
@@ -3041,8 +3111,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 			if(!(mState == State.STATE_CAMERA || mState ==State.STATE_MAPPING))
 			{
 				setCamera(0);
-				startCamera(String.format("Hold Tight! Initializing Camera Service...\n"
-						+ "Tip: If the camera is still drifting just after the mapping has started, do \"Reset\"."));
+				startCamera(String.format(getString(R.string.ui_hold_tight_initializing_camera_service_tip_if)));
 			}
 		}
 	}
@@ -3074,8 +3143,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 			AlertDialog.Builder builder = new AlertDialog.Builder(this);
 			builder.setCancelable(true);
-			builder.setTitle("Choose Your File (*.db)");
-			builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+			builder.setTitle(getString(R.string.ui_choose_your_file_db));
+			builder.setNegativeButton(getString(R.string.ui_cancel), new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface dialog, int whichIn) {
 					// do nothing
 				}
@@ -3087,14 +3156,14 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 					// Adjust color now?
 					AlertDialog d2 = new AlertDialog.Builder(getActivity())
 							.setCancelable(false)
-							.setTitle("Opening database...")
-							.setMessage("Do you want to adjust colors now?\nThis can be done later under Optimize menu.")
-							.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+							.setTitle(getString(R.string.ui_opening_database))
+							.setMessage(getString(R.string.ui_do_you_want_to_adjust_colors_now))
+							.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichIn) {
 									openDatabase(files[which], true);
 								}
 							})
-							.setNeutralButton("No", new DialogInterface.OnClickListener() {
+							.setNeutralButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichIn) {
 									openDatabase(files[which], false);
 								}
@@ -3124,12 +3193,12 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 								AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo)menuInfo;
 								final int position = info.position;
 								menu.setHeaderTitle(files[position]);
-								menu.add(Menu.NONE, 0, 0, "Rename").setOnMenuItemClickListener(new OnMenuItemClickListener() {
+								menu.add(Menu.NONE, 0, 0, getString(R.string.ui_rename)).setOnMenuItemClickListener(new OnMenuItemClickListener() {
 									@Override
 									public boolean onMenuItemClick(MenuItem item) {
 										AlertDialog.Builder builderRename = new AlertDialog.Builder(getActivity());
 										builderRename.setCancelable(false);
-										builderRename.setTitle("RTAB-Map Database Name (*.db):");
+										builderRename.setTitle(getString(R.string.ui_rtab_map_database_name_db));
 										final EditText input = new EditText(getActivity());
 										input.setInputType(InputType.TYPE_CLASS_TEXT); 
 										input.setText("");
@@ -3137,7 +3206,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 										input.setSelectAllOnFocus(true);
 										input.selectAll();
 										builderRename.setView(input);
-										builderRename.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+										builderRename.setPositiveButton(getString(R.string.ui_ok_2), new DialogInterface.OnClickListener() {
 											@Override
 											public void onClick(DialogInterface dialog, int which)
 											{
@@ -3150,8 +3219,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 													{
 														AlertDialog d2 = new AlertDialog.Builder(getActivity())
 																.setCancelable(false)
-																.setTitle("File Already Exists")
-																.setMessage(String.format("Name %s already used, choose another name.", fileName))
+																.setTitle(getString(R.string.ui_file_already_exists))
+																.setMessage(String.format(getString(R.string.ui_name_already_used_choose_another_name), fileName))
 																.create();
 														d2.setCanceledOnTouchOutside(false);
 														d2.show();
@@ -3187,7 +3256,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 										return true;
 									}
 								});
-								menu.add(Menu.NONE, 1, 1, "Delete").setOnMenuItemClickListener(new OnMenuItemClickListener() {
+								menu.add(Menu.NONE, 1, 1, getString(R.string.ui_delete)).setOnMenuItemClickListener(new OnMenuItemClickListener() {
 									@Override
 									public boolean onMenuItemClick(MenuItem item) {
 										DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
@@ -3210,16 +3279,16 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 										};
 										AlertDialog dialog = new AlertDialog.Builder(getActivity())
 												.setCancelable(false)
-												.setTitle(String.format("Delete %s", files[position]))
-												.setMessage("Are you sure?")
-												.setPositiveButton("Yes", dialogClickListener)
-												.setNegativeButton("No", dialogClickListener).create();
+												.setTitle(String.format(getString(R.string.ui_delete_2), files[position]))
+												.setMessage(getString(R.string.ui_are_you_sure))
+												.setPositiveButton(getString(R.string.ui_yes), dialogClickListener)
+												.setNegativeButton(getString(R.string.ui_no), dialogClickListener).create();
 										dialog.setCanceledOnTouchOutside(false);
 										dialog.show();
 										return true;
 									}
 								});
-								menu.add(Menu.NONE, 2, 2, "Share").setOnMenuItemClickListener(new OnMenuItemClickListener() {
+								menu.add(Menu.NONE, 2, 2, getString(R.string.ui_share)).setOnMenuItemClickListener(new OnMenuItemClickListener() {
 									@Override
 									public boolean onMenuItemClick(MenuItem item) {
 										
@@ -3237,7 +3306,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 										Uri fileUri = FileProvider.getUriForFile(getActivity(), getActivity().getApplicationContext().getPackageName() + ".provider", f);
 										shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
 										shareIntent.setType("application/octet-stream");
-										startActivity(Intent.createChooser(shareIntent, String.format("Sharing database \"%s\" (%d MB)...", files[position], fileSizeMB)));
+										startActivity(Intent.createChooser(shareIntent, String.format(getString(R.string.ui_sharing_database_mb), files[position], fileSizeMB)));
 										ad.dismiss();
 										resetNoTouchTimer(true);
 										return true;
@@ -3273,8 +3342,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		final boolean blockRendering = sharedPref.getBoolean(getString(R.string.pref_key_block_render), Boolean.parseBoolean(getString(R.string.pref_default_block_render)));
 
 
-		mExportProgressDialog.setTitle("Exporting");
-		mExportProgressDialog.setMessage(String.format("Please wait while preparing data to export..."));
+		mExportProgressDialog.setTitle(getString(R.string.ui_exporting));
+		mExportProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_preparing_data_to_export)));
 		mExportProgressDialog.setProgress(0);
 
 		final State previousState = mState;
@@ -3313,7 +3382,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							{								
 								if(!meshing && cloudVoxelSize>0.0f)
 								{
-									mToast.makeText(getActivity(), String.format("Cloud assembled and voxelized at %s m.", cloudVoxelSizeStr), mToast.LENGTH_LONG).show();
+									mToast.makeText(getActivity(), String.format(getString(R.string.ui_cloud_assembled_and_voxelized_at), cloudVoxelSizeStr), mToast.LENGTH_LONG).show();
 								}
 
 								final long endTime = System.currentTimeMillis()/1000;
@@ -3326,7 +3395,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 									boolean notifySound = sharedPref.getBoolean(getString(R.string.pref_key_notification_sound), Boolean.parseBoolean(getString(R.string.pref_default_notification_sound)));
 									Notification n  = new Notification.Builder(getActivity())
 											.setContentTitle(getString(R.string.app_name))
-											.setContentText("Data generated and ready to be exported!")
+											.setContentText(getString(R.string.ui_data_generated_and_ready_to_be_exported))
 											.setSmallIcon(R.drawable.ic_launcher)
 											.setDefaults(notifySound?Notification.DEFAULT_SOUND:0)
 											.setAutoCancel(true).build();
@@ -3371,14 +3440,14 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							else
 							{
 								updateState(previousState);
-								mToast.makeText(getActivity(), String.format("Exporting map failed!"), mToast.LENGTH_LONG).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_exporting_map_failed)), mToast.LENGTH_LONG).show();
 							}
 							mExportProgressDialog.dismiss();
 						}
 						else
 						{
 							mProgressDialog.dismiss();
-							mToast.makeText(getActivity(), String.format("Export canceled"), mToast.LENGTH_LONG).show();
+							mToast.makeText(getActivity(), String.format(getString(R.string.ui_export_canceled)), mToast.LENGTH_LONG).show();
 							updateState(previousState);
 						}
 					}
@@ -3392,7 +3461,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	{
 		AlertDialog.Builder builder = new AlertDialog.Builder(this);
 		builder.setCancelable(false);
-		builder.setTitle("RTAB-Map Database Name (*.db):");
+		builder.setTitle(getString(R.string.ui_rtab_map_database_name_db));
 		final EditText input = new EditText(this);
 		input.setInputType(InputType.TYPE_CLASS_TEXT); 
 		if(mOpenedDatabasePath.isEmpty())
@@ -3410,14 +3479,14 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		input.setSelectAllOnFocus(true);
 		input.selectAll();
 		builder.setView(input);
-		builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+		builder.setNegativeButton(getString(R.string.ui_cancel), new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which)
 			{
 				//do nothing
 			}
 		});
-		builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+		builder.setPositiveButton(getString(R.string.ui_ok_2), new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which)
 			{
@@ -3430,14 +3499,14 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 					{
 						AlertDialog d2 = new AlertDialog.Builder(getActivity())
 								.setCancelable(false)
-								.setTitle("File Already Exists")
-								.setMessage("Do you want to overwrite the existing file?")
-								.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+								.setTitle(getString(R.string.ui_file_already_exists))
+								.setMessage(getString(R.string.ui_do_you_want_to_overwrite_the_existing))
+								.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 									public void onClick(DialogInterface dialog, int which) {
 										saveDatabase(fileName);
 									}
 								})
-								.setNegativeButton("No", new DialogInterface.OnClickListener() {
+								.setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 									public void onClick(DialogInterface dialog, int which) {
 										dialog.dismiss();
 										resetNoTouchTimer(true);
@@ -3476,14 +3545,14 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	{
 		final String newDatabasePath = mWorkingDirectory + fileName + ".db";
 		final String newDatabasePathHuman = mWorkingDirectoryHuman + fileName + ".db";
-		mProgressDialog.setTitle("Saving");
+		mProgressDialog.setTitle(getString(R.string.ui_saving));
 		if(mOpenedDatabasePath.equals(newDatabasePath))
 		{
-			mProgressDialog.setMessage(String.format("Please wait while updating \"%s\"...", newDatabasePathHuman));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_updating), newDatabasePathHuman));
 		}
 		else
 		{
-			mProgressDialog.setMessage(String.format("Please wait while saving \"%s\"...", newDatabasePathHuman));
+			mProgressDialog.setMessage(String.format(getString(R.string.ui_please_wait_while_saving), newDatabasePathHuman));
 		}
 		mProgressDialog.show();
 		final State previousState = mState;
@@ -3496,13 +3565,13 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 						String msg;
 						if(mOpenedDatabasePath.equals(newDatabasePath))
 						{
-							msg = String.format("Database \"%s\" updated.", newDatabasePathHuman);	
+                            msg = String.format(getString(R.string.ui_database_updated), newDatabasePathHuman);
 						}
 						else
 						{
 							refreshSystemMediaScanDataBase(getActivity(), newDatabasePath);
 							mSavedStamp = System.currentTimeMillis();
-							msg = String.format("Database saved to \"%s\".", newDatabasePathHuman);	
+                            msg = String.format(getString(R.string.ui_database_saved_to), newDatabasePathHuman);
 						}
 									            
 						// build notification
@@ -3536,9 +3605,9 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 						
 						AlertDialog d2 = new AlertDialog.Builder(getActivity())
 								.setCancelable(false)
-								.setTitle("Database saved!")
-								.setMessage(String.format("Database \"%s\" (%d MB) successfully saved!", newDatabasePathHuman, fileSizeMB))
-								.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+								.setTitle(getString(R.string.ui_database_saved))
+								.setMessage(String.format(getString(R.string.ui_database_mb_successfully_saved), newDatabasePathHuman, fileSizeMB))
+								.setPositiveButton(getString(R.string.ui_ok_2), new DialogInterface.OnClickListener() {
 									public void onClick(DialogInterface dialog, int which) {
 										resetNoTouchTimer(true);
 									}
@@ -3556,7 +3625,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	private void saveOnDevice()
 	{
 		AlertDialog.Builder builder = new AlertDialog.Builder(this);
-		builder.setTitle("Model Name:");
+		builder.setTitle(getString(R.string.ui_model_name_2));
 		final EditText input = new EditText(this);
 		input.setInputType(InputType.TYPE_CLASS_TEXT);        
 		builder.setView(input);
@@ -3575,7 +3644,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		input.setSelectAllOnFocus(true);
 		input.selectAll();
 		builder.setCancelable(false);
-		builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+		builder.setNegativeButton(getString(R.string.ui_cancel), new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which)
 			{
@@ -3583,7 +3652,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 				resetNoTouchTimer(true);
 			}
 		});
-		builder.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+		builder.setPositiveButton(getString(R.string.ui_ok), new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which)
 			{
@@ -3605,8 +3674,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 	{		
 		Log.i(TAG, String.format("Write exported mesh to \"%s\"", fileName));
 
-		mProgressDialog.setTitle("Exporting");
-		mProgressDialog.setMessage(String.format("Compressing the files..."));
+		mProgressDialog.setTitle(getString(R.string.ui_exporting));
+		mProgressDialog.setMessage(String.format(getString(R.string.ui_compressing_the_files)));
 		mProgressDialog.show();
 
 		Thread workingThread = new Thread(new Runnable() {
@@ -3658,7 +3727,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							final String msg = e.getMessage();
 							runOnUiThread(new Runnable() {
 								public void run() {
-									mToast.makeText(getActivity(), String.format("Exporting mesh \"%s\" failed! Error=%s", fileName, msg), mToast.LENGTH_LONG).show();
+									mToast.makeText(getActivity(), String.format(getString(R.string.ui_exporting_mesh_failed_error), fileName, msg), mToast.LENGTH_LONG).show();
 								}
 							});
 						}
@@ -3676,9 +3745,9 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 
 							AlertDialog d = new AlertDialog.Builder(getActivity())
 									.setCancelable(false)
-									.setTitle("Mesh Saved!")
-									.setMessage(String.format("Mesh \"%s\" (%d MB) successfully exported! Share it?", pathHuman, fileSizeMB))
-									.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+									.setTitle(getString(R.string.ui_mesh_saved))
+									.setMessage(String.format(getString(R.string.ui_mesh_mb_successfully_exported_share_it), pathHuman, fileSizeMB))
+									.setPositiveButton(getString(R.string.ui_yes), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											// Send to...
 											Intent shareIntent = new Intent();
@@ -3686,12 +3755,12 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 											shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), getActivity().getApplicationContext().getPackageName() + ".provider", f));
 											shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 											shareIntent.setType("application/zip");
-											startActivity(Intent.createChooser(shareIntent, "Sharing..."));
+											startActivity(Intent.createChooser(shareIntent, getString(R.string.ui_sharing)));
 
 											resetNoTouchTimer(true);
 										}
 									})
-									.setNegativeButton("No", new DialogInterface.OnClickListener() {
+									.setNegativeButton(getString(R.string.ui_no), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											resetNoTouchTimer(true);
 										}
@@ -3706,7 +3775,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 					runOnUiThread(new Runnable() {
 						public void run() {
 							mProgressDialog.dismiss();
-							mToast.makeText(getActivity(), String.format("Exporting mesh \"%s\" failed! No files found in tmp directory!? Last export may have failed or have been canceled.", fileName), mToast.LENGTH_LONG).show();
+							mToast.makeText(getActivity(), String.format(getString(R.string.ui_exporting_mesh_failed_no_files_found_in), fileName), mToast.LENGTH_LONG).show();
 							resetNoTouchTimer(true);
 						}
 					});
@@ -3725,8 +3794,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 		SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences(getActivity());
 		final boolean databaseInMemory = sharedPref.getBoolean(getString(R.string.pref_key_db_in_memory), Boolean.parseBoolean(getString(R.string.pref_default_db_in_memory)));		
 
-		mProgressDialog.setTitle("Loading");
-		mProgressDialog.setMessage(String.format("Opening database \"%s\"...", fileName));
+		mProgressDialog.setTitle(getString(R.string.ui_loading));
+		mProgressDialog.setMessage(String.format(getString(R.string.ui_opening_database_2), fileName));
 		mProgressDialog.show();
 		updateState(State.STATE_PROCESSING);
 
@@ -3743,18 +3812,15 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							mProgressDialog.dismiss();
 							AlertDialog d = new AlertDialog.Builder(getActivity())
 									.setCancelable(false)
-									.setTitle("Error")
-									.setMessage("The map is loaded but optimization of the map's graph has "
-											+ "failed, so the map cannot be shown. Change the Graph Optimizer approach used"
-											+ " or enable/disable if the graph is optimized from graph "
-											+ "end in \"Settings -> Mapping...\" and try opening again.")
-									.setPositiveButton("Open Settings", new DialogInterface.OnClickListener() {
+									.setTitle(getString(R.string.ui_error))
+									.setMessage(getString(R.string.ui_the_map_is_loaded_but_optimization_of))
+									.setPositiveButton(getString(R.string.ui_open_settings), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											Intent intent = new Intent(getActivity(), SettingsActivity.class);
 											startActivity(intent);
 										}
 									})
-									.setNegativeButton("Close", new DialogInterface.OnClickListener() {
+									.setNegativeButton(getString(R.string.ui_close), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 										}
 									}).create();
@@ -3767,16 +3833,15 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 							mProgressDialog.dismiss();
 							AlertDialog d = new AlertDialog.Builder(getActivity())
 									.setCancelable(false)
-									.setTitle("Error")
-									.setMessage("Failed to open database: Out of memory! Try "
-											+ "again after lowering Point Cloud Density in Settings.")
-									.setPositiveButton("Open Settings", new DialogInterface.OnClickListener() {
+									.setTitle(getString(R.string.ui_error))
+									.setMessage(getString(R.string.ui_failed_to_open_database_out_of_memory))
+									.setPositiveButton(getString(R.string.ui_open_settings), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 											Intent intent = new Intent(getActivity(), SettingsActivity.class);
 											startActivity(intent);
 										}
 									})
-									.setNegativeButton("Close", new DialogInterface.OnClickListener() {
+									.setNegativeButton(getString(R.string.ui_close), new DialogInterface.OnClickListener() {
 										public void onClick(DialogInterface dialog, int which) {
 										}
 									}).create();
@@ -3790,7 +3855,7 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 								mProgressDialog.dismiss();
 								resetNoTouchTimer(true);
 								updateState(State.STATE_VISUALIZING);
-								mToast.makeText(getActivity(), String.format("Database loaded!"), mToast.LENGTH_LONG).show();
+								mToast.makeText(getActivity(), String.format(getString(R.string.ui_database_loaded)), mToast.LENGTH_LONG).show();
 							}
 							else if(!mItemTrajectoryMode.isChecked())
 							{
@@ -3800,8 +3865,8 @@ public class RTABMapActivity extends FragmentActivity implements OnClickListener
 								}
 								// creating meshes...
 								updateState(State.STATE_IDLE);
-								mProgressDialog.setTitle("Loading");
-								mProgressDialog.setMessage(String.format("Database \"%s\" loaded. Please wait while rendering point clouds and meshes...", fileName));
+								mProgressDialog.setTitle(getString(R.string.ui_loading));
+								mProgressDialog.setMessage(String.format(getString(R.string.ui_database_loaded_please_wait_while_rendering_point), fileName));
 							}
 
 						}

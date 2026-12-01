@@ -38,7 +38,7 @@ public class AboutDialog extends Dialog{
 		tv.setMovementMethod(LinkMovementMethod.getInstance());
 		tv.setLinkTextColor(Color.WHITE);
 		Linkify.addLinks(tv, Linkify.ALL);
-		tv.append(Html.fromHtml("<b><a href=http://introlab.github.io/rtabmap/index.html#privacy-policy>Privacy Policy</a></b>"));
+		tv.append(Html.fromHtml(getContext().getString(R.string.ui_href_http_introlab_github_io_rtabmap_index)));
 	}
 	
 	public static String readRawTextFile(int id) {

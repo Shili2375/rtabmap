@@ -49,4 +49,8 @@
         <file>images/seer_sense_DS80.png</file>
         <file>images/einstar.png</file>
     </qresource>
+    <qresource prefix="/rtabmap/translations">
+        <file alias="rtabmap_zh_CN.qm">../translations/rtabmap_zh_CN.qm</file>
+        <file alias="rtabmap-zh.ttf">../translations/rtabmap-zh.ttf</file>
+    </qresource>
 </RCC>

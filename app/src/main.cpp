@@ -80,6 +80,7 @@ int main(int argc, char* argv[])
 	/* Create tasks */
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication * app = new QApplication(argc, argv);
+	rtabmap::installGuiTranslations(*app);
 	app->setStyleSheet("QMessageBox { messagebox-text-interaction-flags: 5; }"); // selectable message box
 
 	ParametersMap parameters = Parameters::parseArguments(argc, argv, false);

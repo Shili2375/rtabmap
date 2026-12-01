@@ -27,6 +27,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rtabmap/gui/GraphViewer.h"
 
+#include <QCoreApplication>
 #include <QGraphicsView>
 #include <QVBoxLayout>
 #include <QGraphicsScene>
@@ -205,7 +206,7 @@ public:
 protected:
 	virtual void hoverEnterEvent ( QGraphicsSceneHoverEvent * event )
 	{
-		this->setToolTip(QString("%1 [%2] %3\n"
+		this->setToolTip(QCoreApplication::translate("GraphViewer", "%1 [%2] %3\n"
 				"longitude=%4 latitude=%5 altitude=%6m error=%7m bearing=%8deg")
 				.arg(id()).arg(mapId()).arg(pose().prettyPrint().c_str())
 				.arg(_gps.longitude()).arg(_gps.latitude()).arg(_gps.altitude()).arg(_gps.error()).arg(_gps.bearing()));
@@ -2463,7 +2464,7 @@ void GraphViewer::contextMenuEvent(QContextMenuEvent * event)
 	aShowHideLocalPath->setEnabled(_localPathLinkItems.size());
 	aShowHideOdomCacheOverlay->setEnabled(_odomCacheOverlay->rect().width()>0);
 
-	QMenu * viewPlaneMenu = menu.addMenu("View Plane...");
+	QMenu * viewPlaneMenu = menu.addMenu(QCoreApplication::translate("GraphViewer", "View Plane..."));
 	aViewPlaneXY = viewPlaneMenu->addAction("XY");
 	aViewPlaneXY->setCheckable(true);
 	aViewPlaneXY->setChecked(_viewPlane == XY);

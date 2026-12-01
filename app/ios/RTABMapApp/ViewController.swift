@@ -10,6 +10,10 @@ import ARKit
 import Zip
 import StoreKit
 
+func localized(_ message: String) -> String {
+    return NSLocalizedString(message, comment: "")
+}
+
 extension Array {
     func size() -> Int {
         return MemoryLayout<Element>.stride * self.count
@@ -63,23 +67,23 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     private func getStateString(state: State) -> String {
         switch state {
         case .STATE_WELCOME:
-            return "Welcome"
+            return localized("Welcome")
         case .STATE_CAMERA:
-            return "Camera Preview"
+            return localized("Camera Preview")
         case .STATE_MAPPING:
-            return mDataRecording ? "Data Recording" : "Mapping"
+            return mDataRecording ? localized("Data Recording") : localized("Mapping")
         case .STATE_PROCESSING:
-            return "Processing"
+            return localized("Processing")
         case .STATE_VISUALIZING:
-            return "Visualizing"
+            return localized("Visualizing")
         case .STATE_VISUALIZING_CAMERA:
-            return "Visualizing with Camera"
+            return localized("Visualizing with Camera")
         case .STATE_VISUALIZING_WHILE_LOADING:
-            return "Visualizing while Loading"
+            return localized("Visualizing while Loading")
         case .STATE_VISUALIZING_AND_MEASURING:
-            return "Measuring"
+            return localized("Measuring")
         default: // IDLE
-            return "Idle"
+            return localized("Idle")
         }
     }
     
@@ -291,8 +295,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 let availableMem = self.getAvailableMemory()
                 let usedMem = self.mMaximumMemory - availableMem;
                 self.statusLabel.text =
-                    "Status: \(self.getStateString(state: self.mState))\n" +
-                    "RAM Usage (MB): \(usedMem) / \(self.mMaximumMemory)"
+                    String(format: localized("Status: %1$@\nRAM Usage (MB): %2$@ / %3$@"), String(describing: self.getStateString(state: self.mState)), String(describing: usedMem), String(describing: self.mMaximumMemory))
                 self.progressStatusUpdate()
             }
         }
@@ -303,6 +306,22 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             self.progressView?.setProgress(Float(count)/Float(max), animated: true)
         }
     }
+    private func localizedNativeStatus(_ message: String) -> String {
+        let cloudPrefix = "Created clouds "
+        if message.hasPrefix(cloudPrefix) {
+            let count = String(message.dropFirst(cloudPrefix.count))
+            return String(format: localized("Created clouds %@"), count)
+        }
+
+        let databasePrefix = "Connecting to database "
+        let databaseSuffix = ", path is invalid!"
+        if message.hasPrefix(databasePrefix) && message.hasSuffix(databaseSuffix) {
+            let path = String(message.dropFirst(databasePrefix.count).dropLast(databaseSuffix.count))
+            return String(format: localized("Connecting to database %@, path is invalid!"), path)
+        }
+        return localized(message)
+    }
+
     func initEventReceived(_ rtabmap: RTABMap, status: Int, msg: String) {
         DispatchQueue.main.async {
             var optimizedMeshDetected = 0
@@ -341,14 +360,14 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 self.setGLCamera(type: 2);
                 
                 self.dismiss(animated: true)
-                self.showToast(message: "Optimized mesh detected in the database, it is shown while the database is loading...", seconds: 3)
+                self.showToast(message: localized("Optimized mesh detected in the database, it is shown while the database is loading..."), seconds: 3)
             }
 
             let availableMem = self.getAvailableMemory()
             let usedMem = self.mMaximumMemory - availableMem;
             self.statusLabel.text =
-                "Status: " + (status == 1 && msg.isEmpty ? self.mState == State.STATE_CAMERA ? "Camera Preview" : "Idle" : msg) + "\n" +
-            	"RAM Usage (MB): \(usedMem) / \(self.mMaximumMemory)"
+                localized("Status: ") + (status == 1 && msg.isEmpty ? self.mState == State.STATE_CAMERA ? localized("Camera Preview") : localized("Idle") : self.localizedNativeStatus(msg)) + "\n" +
+                String(format: localized("RAM Usage (MB): %1$@ / %2$@"), String(describing: usedMem), String(describing: self.mMaximumMemory))
         }
     }
         
@@ -404,8 +423,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             if self.statusShown {
                 self.statusLabel.text =
                     self.statusLabel.text! +
-                    "Status: \(self.getStateString(state: self.mState))\n" +
-                	"RAM Usage (MB): \(usedMem) / \(self.mMaximumMemory)"
+                    String(format: localized("Status: %1$@\nRAM Usage (MB): %2$@ / %3$@"), String(describing: self.getStateString(state: self.mState)), String(describing: usedMem), String(describing: self.mMaximumMemory))
             }
             if self.debugShown {
                 self.statusLabel.text =
@@ -421,7 +439,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                             bearing = self.mLastKnownLocation!.course
                             
                         }
-                        gpsString = String(format: "GPS: %.2f %.2f %.2fm %ddeg %.0fm [%d sec old]\n",
+                        gpsString = String(format: localized("GPS: %.2f %.2f %.2fm %ddeg %.0fm [%d sec old]\n"),
                                            self.mLastKnownLocation!.coordinate.longitude,
                                            self.mLastKnownLocation!.coordinate.latitude,
                                            self.mLastKnownLocation!.altitude,
@@ -431,43 +449,32 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     }
                     else
                     {
-                        gpsString = "GPS: [not yet available]\n";
+                        gpsString = localized("GPS: [not yet available]\n");
                     }
                 }
                 var lightString = "\n"
                 if(self.mLastLightEstimate != nil)
                 {
-                    lightString = String("Light (lm): \(Int(self.mLastLightEstimate!))\n")
+                    lightString = String(String(format: localized("Light (lm): %1$@\n"), String(describing: Int(self.mLastLightEstimate!))))
                 }
                 
                 self.statusLabel.text =
                     self.statusLabel.text! +
                     gpsString + //gps
                     lightString + //env sensors
-                    "Time: \(formattedDate)\n" +
-                    "Nodes (WM): \(nodes) (\(nodesDrawn) shown)\n" +
-                    "Words: \(words)\n" +
-                    "Database (MB): \(databaseMemoryUsed)\n" +
-                    "Number of points: \(points)\n" +
-                    "Polygons: \(polygons)\n" +
-                    "Update time (ms): \(Int(updateTime)) / \(self.mTimeThr==0 ? "No Limit" : String(self.mTimeThr))\n" +
-                    "Features: \(featuresExtracted) / \(self.mMaxFeatures==0 ? "No Limit" : (self.mMaxFeatures == -1 ? "Disabled" : String(self.mMaxFeatures)))\n" +
-                    "Rehearsal (%): \(Int(rehearsalValue*100))\n" +
-                    "Loop closures: \(self.mTotalLoopClosures)\n" +
-                    "Inliers: \(inliers)\n" +
-                    "Hypothesis (%): \(Int(hypothesis*100)) / \(Int(self.mLoopThr*100)) (\(loopClosureId>0 ? loopClosureId : highestHypId))\n" +
-                    String(format: "FPS (rendering): %.1f Hz\n", fps) +
-                    String(format: "Travelled distance: %.2f m\n", distanceTravelled) +
-                    String(format: "Pose (x,y,z): %.2f %.2f %.2f", x, y, z)
+                    String(format: localized("Time: %1$@\nNodes (WM): %2$@ (%3$@ shown)\nWords: %4$@\nDatabase (MB): %5$@\nNumber of points: %6$@\nPolygons: %7$@\nUpdate time (ms): %8$@ / %9$@\nFeatures: %10$@ / %11$@\nRehearsal (%%): %12$@\nLoop closures: %13$@\nInliers: %14$@\nHypothesis (%%): %15$@ / %16$@ (%17$@)\n"), String(describing: formattedDate), String(describing: nodes), String(describing: nodesDrawn), String(describing: words), String(describing: databaseMemoryUsed), String(describing: points), String(describing: polygons), String(describing: Int(updateTime)), String(describing: self.mTimeThr==0 ? localized("No Limit") : String(self.mTimeThr)), String(describing: featuresExtracted), String(describing: self.mMaxFeatures==0 ? localized("No Limit") : (self.mMaxFeatures == -1 ? localized("Disabled") : String(self.mMaxFeatures))), String(describing: Int(rehearsalValue*100)), String(describing: self.mTotalLoopClosures), String(describing: inliers), String(describing: Int(hypothesis*100)), String(describing: Int(self.mLoopThr*100)), String(describing: loopClosureId>0 ? loopClosureId : highestHypId)) +
+                    String(format: localized("FPS (rendering): %.1f Hz\n"), fps) +
+                    String(format: localized("Travelled distance: %.2f m\n"), distanceTravelled) +
+                    String(format: localized("Pose (x,y,z): %.2f %.2f %.2f"), x, y, z)
             }
             if(self.mState == .STATE_MAPPING || self.mState == .STATE_VISUALIZING_CAMERA)
             {
                 if(loopClosureId > 0) {
                     if(self.mState == .STATE_VISUALIZING_CAMERA) {
-                        self.showToast(message: "Localized!", seconds: 1);
+                        self.showToast(message: localized("Localized!"), seconds: 1);
                     }
                     else {
-                        self.showToast(message: "Loop closure detected!", seconds: 1);
+                        self.showToast(message: localized("Loop closure detected!"), seconds: 1);
                     }
                 }
                 else if(rejected > 0)
@@ -476,32 +483,29 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     {
                         if(optimizationMaxError > 0.0)
                         {
-                            self.showToast(message: String(format: "Loop closure rejected, too high graph optimization error (%.3fm: ratio=%.3f < factor=%.1fx).", optimizationMaxError, optimizationMaxErrorRatio, UserDefaults.standard.float(forKey: "MaxOptimizationError")), seconds: 1);
+                            self.showToast(message: String(format: localized("Loop closure rejected, too high graph optimization error (%.3fm: ratio=%.3f < factor=%.1fx)."), optimizationMaxError, optimizationMaxErrorRatio, UserDefaults.standard.float(forKey: "MaxOptimizationError")), seconds: 1);
                         }
                         else
                         {
-                            self.showToast(message: String(format: "Loop closure rejected, graph optimization failed! You may try a different Graph Optimizer (see Mapping options)."), seconds: 1);
+                            self.showToast(message: String(format: localized("Loop closure rejected, graph optimization failed! You may try a different Graph Optimizer (see Mapping options).")), seconds: 1);
                         }
                     }
                     else
                     {
-                        self.showToast(message: String(format: "Loop closure rejected, not enough inliers (%d/%d < %d).", inliers, matches, UserDefaults.standard.integer(forKey: "MinInliers")), seconds: 1);
+                        self.showToast(message: String(format: localized("Loop closure rejected, not enough inliers (%d/%d < %d)."), inliers, matches, UserDefaults.standard.integer(forKey: "MinInliers")), seconds: 1);
                     }
                 }
                 else if(landmarkDetected > 0) {
-                    self.showToast(message: "Landmark \(landmarkDetected) detected!", seconds: 1);
+                    self.showToast(message: String(format: localized("Landmark %1$@ detected!"), String(describing: landmarkDetected)), seconds: 1);
                 }
             }
             if(self.mState == .STATE_MAPPING)
             {
                 if(availableMem < 400)
                 {
-                    let msg = "Scanning will be stopped because the free memory is too "
-                    + "low (\(availableMem) MB). You should be able to save the database but some post-processing and exporting options may fail. "
-                    + "\n\nNote that for large environments, you can save multiple databases and "
-                    + "merge them with RTAB-Map Desktop version."
-                    let alert = UIAlertController(title: "Memory is full!", message: msg, preferredStyle: .alert)
-                    let alertActionYes = UIAlertAction(title: "Ok", style: .default) {
+                    let msg = String(format: localized("Scanning will be stopped because the free memory is too low (%1$@ MB). You should be able to save the database but some post-processing and exporting options may fail. \n\nNote that for large environments, you can save multiple databases and merge them with RTAB-Map Desktop version."), String(describing: availableMem))
+                    let alert = UIAlertController(title: localized("Memory is full!"), message: msg, preferredStyle: .alert)
+                    let alertActionYes = UIAlertAction(title: localized("Ok"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.stopMapping(ignoreSaving: false, offerPostProcessing: false);
                     }
@@ -511,18 +515,14 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 else if(!self.lowMemoryWarningShown && usedMem*3 > availableMem && !self.mDataRecording)
                 {
                     self.lowMemoryWarningShown = true
-                    let msg = "Available memory (\(availableMem) MB) should be at least 3 times the "
-                    + "memory used (\(usedMem) MB) so that some post-processing and exporting options "
-                    + "have enough memory to work correctly. If you just want to save the database "
-                    + "after scanning, you can continue until the next warning.\n\n"
-                    + "Note that showing only point clouds and/or decrease density reduce memory needed for rendering."
-                    let alert = UIAlertController(title: "Memory is full!", message: msg, preferredStyle: .alert)
-                    let alertActionYes = UIAlertAction(title: "Stop Now", style: .default) {
+                    let msg = String(format: localized("Available memory (%1$@ MB) should be at least 3 times the memory used (%2$@ MB) so that some post-processing and exporting options have enough memory to work correctly. If you just want to save the database after scanning, you can continue until the next warning.\n\nNote that showing only point clouds and/or decrease density reduce memory needed for rendering."), String(describing: availableMem), String(describing: usedMem))
+                    let alert = UIAlertController(title: localized("Memory is full!"), message: msg, preferredStyle: .alert)
+                    let alertActionYes = UIAlertAction(title: localized("Stop Now"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.stopMapping(ignoreSaving: false);
                     }
                     alert.addAction(alertActionYes)
-                    let alertActionNo = UIAlertAction(title: "Continue", style: .cancel) {
+                    let alertActionNo = UIAlertAction(title: localized("Continue"), style: .cancel) {
                         (UIAlertAction) -> Void in
                     }
                     alert.addAction(alertActionNo)
@@ -537,7 +537,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         {
             DispatchQueue.main.async {
                 self.dismiss(animated: true)
-                self.showToast(message: "ARKit re-localization filtered because an acceleration of \(value) has been detected, which is over current threshold set in the settings.", seconds: 3)
+                self.showToast(message: String(format: localized("ARKit re-localization filtered because an acceleration of %1$@ has been detected, which is over current threshold set in the settings."), String(describing: value)), seconds: 3)
             }
         }
     }
@@ -561,13 +561,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         if(mMapNodes > 0 && self.openedDatabasePath == nil)
         {
-            let msg = "RTAB-Map has been pushed to background while mapping. Do you want to save the map now?"
-            let alert = UIAlertController(title: mDataRecording ? "Data Recording Stopped" : "Mapping Stopped!", message: msg, preferredStyle: .alert)
-            let alertActionNo = UIAlertAction(title: "Ignore", style: .cancel) {
+            let msg = localized("RTAB-Map has been pushed to background while mapping. Do you want to save the map now?")
+            let alert = UIAlertController(title: mDataRecording ? localized("Data Recording Stopped") : localized("Mapping Stopped!"), message: msg, preferredStyle: .alert)
+            let alertActionNo = UIAlertAction(title: localized("Ignore"), style: .cancel) {
                 (UIAlertAction) -> Void in
             }
             alert.addAction(alertActionNo)
-            let alertActionYes = UIAlertAction(title: "Yes", style: .default) {
+            let alertActionYes = UIAlertAction(title: localized("Yes"), style: .default) {
                 (UIAlertAction) -> Void in
                 self.save()
             }
@@ -608,12 +608,12 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             	{
                 	if(!UserDefaults.standard.bool(forKey: "LidarMode"))
                 	{
-       		        	message = "LiDAR is disabled (Settings->Mapping->LiDAR Mode = OFF), only tracked features will be mapped."
+                        message = localized("LiDAR is disabled (Settings->Mapping->LiDAR Mode = OFF), only tracked features will be mapped.")
        		        	self.setMeshRendering(viewMode: 0)
         	    	}
                 	else if !depthSupported
                 	{
-                    	message = "The device does not have a LiDAR, only tracked features will be mapped. A LiDAR is required for accurate 3D reconstruction."
+                        message = localized("The device does not have a LiDAR, only tracked features will be mapped. A LiDAR is required for accurate 3D reconstruction.")
                     	self.setMeshRendering(viewMode: 0)
                 	}
                 	else
@@ -635,8 +635,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 
                 if(!message.isEmpty)
                 {
-                    let alertController = UIAlertController(title: "Start Camera", message: message, preferredStyle: .alert)
-                    let okAction = UIAlertAction(title: "OK", style: .default) { (action) in
+                    let alertController = UIAlertController(title: localized("Start Camera"), message: message, preferredStyle: .alert)
+                    let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
                     }
                     alertController.addAction(okAction)
                     present(alertController, animated: true)
@@ -652,9 +652,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 }
             
         default:
-            let alertController = UIAlertController(title: "Camera Disabled", message: "Camera permission is required to start the camera. You can enable it in Settings.", preferredStyle: .alert)
+            let alertController = UIAlertController(title: localized("Camera Disabled"), message: localized("Camera permission is required to start the camera. You can enable it in Settings."), preferredStyle: .alert)
 
-            let settingsAction = UIAlertAction(title: "Settings", style: .default) { (action) in
+            let settingsAction = UIAlertAction(title: localized("Settings"), style: .default) { (action) in
                 guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
                     return
                 }
@@ -666,7 +666,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             }
             alertController.addAction(settingsAction)
             
-            let okAction = UIAlertAction(title: "Ignore", style: .default) { (action) in
+            let okAction = UIAlertAction(title: localized("Ignore"), style: .default) { (action) in
             }
             alertController.addAction(okAction)
             
@@ -853,7 +853,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         if(!exportOBJPLYButton.isHidden) {
             let format = UserDefaults.standard.string(forKey: "ExportPointCloudFormat")!;
-            var title = "Export "
+            var title = localized("Export ")
             if (self.visualizationType == 2) {
                 title += "OBJ";
             }
@@ -869,154 +869,154 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         
         // PointCloud menu
-        let pointCloudMenu = UIMenu(title: "Point cloud...", children: [
-            UIAction(title: "Current Density", handler: { _ in
+        let pointCloudMenu = UIMenu(title: localized("Point cloud..."), children: [
+            UIAction(title: localized("Current Density"), handler: { _ in
                 self.export(isOBJ: false, meshing: false, regenerateCloud: false, optimized: false, optimizedMaxPolygons: 0, previousState: self.mState)
             }),
-            UIAction(title: "Max Density", handler: { _ in
+            UIAction(title: localized("Max Density"), handler: { _ in
                 self.export(isOBJ: false, meshing: false, regenerateCloud: true, optimized: false, optimizedMaxPolygons: 0, previousState: self.mState)
             })
         ])
         // Optimized Mesh menu
-        let optimizedMeshMenu = UIMenu(title: "Optimized mesh...", children: [
-            UIAction(title: "Colored Mesh", handler: { _ in
+        let optimizedMeshMenu = UIMenu(title: localized("Optimized mesh..."), children: [
+            UIAction(title: localized("Colored Mesh"), handler: { _ in
                 self.exportMesh(isOBJ: false)
             }),
-            UIAction(title: "Textured Mesh", handler: { _ in
+            UIAction(title: localized("Textured Mesh"), handler: { _ in
                 self.exportMesh(isOBJ: true)
             })
         ])
         
         // Export menu
-        let exportMenu = UIMenu(title: "Assemble...", children: [pointCloudMenu, optimizedMeshMenu])
+        let exportMenu = UIMenu(title: localized("Assemble..."), children: [pointCloudMenu, optimizedMeshMenu])
         
         // Optimized Mesh menu
-        let optimizeAdvancedMenu = UIMenu(title: "Advanced...", children: [
-            UIAction(title: "Global Graph Optimization", handler: { _ in
+        let optimizeAdvancedMenu = UIMenu(title: localized("Advanced..."), children: [
+            UIAction(title: localized("Global Graph Optimization"), handler: { _ in
                 self.optimization(approach: 0)
             }),
-            UIAction(title: "Detect More Loop Closures", handler: { _ in
+            UIAction(title: localized("Detect More Loop Closures"), handler: { _ in
                 self.optimization(approach: 2)
             }),
-            UIAction(title: "Adjust Colors (Fast)", handler: { _ in
+            UIAction(title: localized("Adjust Colors (Fast)"), handler: { _ in
                 self.optimization(approach: 5)
             }),
-            UIAction(title: "Adjust Colors (Full)", handler: { _ in
+            UIAction(title: localized("Adjust Colors (Full)"), handler: { _ in
                 self.optimization(approach: 6)
             }),
-            UIAction(title: "Mesh Smoothing", handler: { _ in
+            UIAction(title: localized("Mesh Smoothing"), handler: { _ in
                 self.optimization(approach: 7)
             }),
-            UIAction(title: "Bundle Adjustment", handler: { _ in
+            UIAction(title: localized("Bundle Adjustment"), handler: { _ in
                 self.optimization(approach: 1)
             }),
-            UIAction(title: "Noise Filtering", handler: { _ in
+            UIAction(title: localized("Noise Filtering"), handler: { _ in
                 self.optimization(approach: 4)
             })
         ])
         
         // Optimize menu
-        let optimizeMenu = UIMenu(title: "Optimize...", children: [
-            UIAction(title: "Standard Optimization", handler: { _ in
+        let optimizeMenu = UIMenu(title: localized("Optimize..."), children: [
+            UIAction(title: localized("Standard Optimization"), handler: { _ in
                 self.optimization(approach: -1)
             }),
             optimizeAdvancedMenu])
 
         // Advanced menu
-        let advancedMenu = UIMenu(title: "Advanced...", children: [
-            UIAction(title: "New Data Recording", image: UIImage(systemName: "plus.app"), attributes: actionNewDataRecording ? [] : .disabled, state: .off, handler: { _ in
+        let advancedMenu = UIMenu(title: localized("Advanced..."), children: [
+            UIAction(title: localized("New Data Recording"), image: UIImage(systemName: "plus.app"), attributes: actionNewDataRecording ? [] : .disabled, state: .off, handler: { _ in
             	self.newScan(dataRecordingMode: true)
         	})
         ])
         
         // Measuring menu
-        let measuringMenu = UIMenu(title: "Measuring...", image: UIImage(systemName: "ruler"), children: [
-            UIAction(title: "Plane to Plane Mode", image: measuringMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+        let measuringMenu = UIMenu(title: localized("Measuring..."), image: UIImage(systemName: "ruler"), children: [
+            UIAction(title: localized("Plane to Plane Mode"), image: measuringMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.measuringMode = 0
                 self.rtabmap!.setMeasuringMode(self.measuringMode)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Point to Point Mode", image: measuringMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Point to Point Mode"), image: measuringMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.measuringMode = 2
                 self.rtabmap!.setMeasuringMode(self.measuringMode)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Clear All Measures", image: UIImage(systemName: "trash"), state: .off, handler: { _ in
+            UIAction(title: localized("Clear All Measures"), image: UIImage(systemName: "trash"), state: .off, handler: { _ in
                 self.clearMeasures();
                 self.resetNoTouchTimer(true)
             })
         ])
                 
         var fileMenuChildren: [UIMenuElement] = []
-        fileMenuChildren.append(UIAction(title: "New Mapping Session", image: UIImage(systemName: "plus.app"), attributes: actionNewScanEnabled ? [] : .disabled, state: .off, handler: { _ in
+        fileMenuChildren.append(UIAction(title: localized("New Mapping Session"), image: UIImage(systemName: "plus.app"), attributes: actionNewScanEnabled ? [] : .disabled, state: .off, handler: { _ in
             self.newScan()
         }))
         if(actionOptimizeEnabled) {
             fileMenuChildren.append(optimizeMenu)
         }
         else {
-            fileMenuChildren.append(UIAction(title: "Optimize...", attributes: .disabled, state: .off, handler: { _ in
+            fileMenuChildren.append(UIAction(title: localized("Optimize..."), attributes: .disabled, state: .off, handler: { _ in
             }))
         }
         if(actionExportEnabled) {
             fileMenuChildren.append(exportMenu)
         }
         else {
-            fileMenuChildren.append(UIAction(title: "Assemble...", attributes: .disabled, state: .off, handler: { _ in
+            fileMenuChildren.append(UIAction(title: localized("Assemble..."), attributes: .disabled, state: .off, handler: { _ in
             }))
         }
-        fileMenuChildren.append(UIAction(title: "Save", image: UIImage(systemName: "square.and.arrow.down"), attributes: actionSaveEnabled ? [] : .disabled, state: .off, handler: { _ in
+        fileMenuChildren.append(UIAction(title: localized("Save"), image: UIImage(systemName: "square.and.arrow.down"), attributes: actionSaveEnabled ? [] : .disabled, state: .off, handler: { _ in
             self.save()
         }))
-        fileMenuChildren.append(UIAction(title: "Append Scan", image: UIImage(systemName: "play.fill"), attributes: actionResumeEnabled ? [] : .disabled, state: .off, handler: { _ in
+        fileMenuChildren.append(UIAction(title: localized("Append Scan"), image: UIImage(systemName: "play.fill"), attributes: actionResumeEnabled ? [] : .disabled, state: .off, handler: { _ in
             self.resumeScan()
         }))
         if(actionMeasuringEnabled) {
             fileMenuChildren.append(measuringMenu)
         }
         else {
-            fileMenuChildren.append(UIAction(title: "Measuring...", image: UIImage(systemName: "ruler"), attributes: .disabled, state: .off, handler: { _ in
+            fileMenuChildren.append(UIAction(title: localized("Measuring..."), image: UIImage(systemName: "ruler"), attributes: .disabled, state: .off, handler: { _ in
             }))
         }
         fileMenuChildren.append(advancedMenu)
         
         // File menu
-        let fileMenu = UIMenu(title: "File", options: .displayInline, children: fileMenuChildren)
+        let fileMenu = UIMenu(title: localized("File"), options: .displayInline, children: fileMenuChildren)
         
         // Visibility menu
-        let visibilityMenu = UIMenu(title: "Visibility...", children: [
-            UIAction(title: "Status", image: statusShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_WELCOME) ? [] : .disabled, handler: { _ in
+        let visibilityMenu = UIMenu(title: localized("Visibility..."), children: [
+            UIAction(title: localized("Status"), image: statusShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_WELCOME) ? [] : .disabled, handler: { _ in
                 self.statusShown = !self.statusShown
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Debug", image: debugShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_WELCOME) ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Debug"), image: debugShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_WELCOME) ? [] : .disabled, handler: { _ in
                 self.debugShown = !self.debugShown
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Odom Visible", image: odomShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_MAPPING || self.mState == .STATE_CAMERA || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Odom Visible"), image: odomShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_MAPPING || self.mState == .STATE_CAMERA || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
                 self.odomShown = !self.odomShown
                 self.rtabmap!.setOdomCloudShown(shown: self.odomShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Graph Visibile", image: graphShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_MAPPING || self.mState == .STATE_CAMERA || self.mState == .STATE_IDLE) ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Graph Visibile"), image: graphShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_MAPPING || self.mState == .STATE_CAMERA || self.mState == .STATE_IDLE) ? [] : .disabled, handler: { _ in
                 self.graphShown = !self.graphShown
                 self.rtabmap!.setGraphVisible(visible: self.graphShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Grid Visible", image: gridShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Grid Visible"), image: gridShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.gridShown = !self.gridShown
                 self.rtabmap!.setGridVisible(visible: self.gridShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Optimized Graph", image: optimizedGraphShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_IDLE) ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Optimized Graph"), image: optimizedGraphShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_IDLE) ? [] : .disabled, handler: { _ in
                 self.optimizedGraphShown = !self.optimizedGraphShown
                 self.rtabmap!.setGraphOptimization(enabled: self.optimizedGraphShown)
                 self.resetNoTouchTimer(true)
             })
         ])
         
-        let settingsMenu = UIMenu(title: "Settings", options: .displayInline, children: [visibilityMenu,
-            UIAction(title: "Settings", image: UIImage(systemName: "gearshape.2"), attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
+        let settingsMenu = UIMenu(title: localized("Settings"), options: .displayInline, children: [visibilityMenu,
+            UIAction(title: localized("Settings"), image: UIImage(systemName: "gearshape.2"), attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
                 guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
                     return
                 }
@@ -1027,10 +1027,10 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     })
                 }
             }),
-            UIAction(title: "Restore All Default Settings", attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
+            UIAction(title: localized("Restore All Default Settings"), attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
                 
-                let ac = UIAlertController(title: "Reset All Default Settings", message: "Do you want to reset all settings to default?", preferredStyle: .alert)
-                ac.addAction(UIAlertAction(title: "Yes", style: .default, handler: { _ in
+                let ac = UIAlertController(title: localized("Reset All Default Settings"), message: localized("Do you want to reset all settings to default?"), preferredStyle: .alert)
+                ac.addAction(UIAlertAction(title: localized("Yes"), style: .default, handler: { _ in
                     let notificationCenter = NotificationCenter.default
                     notificationCenter.removeObserver(self, name: UserDefaults.didChangeNotification, object: nil)
                     UserDefaults.standard.reset()
@@ -1038,7 +1038,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     self.updateDisplayFromDefaults();
                     notificationCenter.addObserver(self, selector: #selector(self.defaultsChanged), name: UserDefaults.didChangeNotification, object: nil)
                 }))
-                ac.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+                ac.addAction(UIAlertAction(title: localized("No"), style: .cancel, handler: nil))
                 self.present(ac, animated: true)
              })
         ])
@@ -1047,31 +1047,31 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         menuButton.addTarget(self, action: #selector(ViewController.menuOpened(_:)), for: .menuActionTriggered)
         
         // Camera menu
-        let renderingMenu = UIMenu(title: "Rendering", options: .displayInline, children: [
-            UIAction(title: "Texture/Color Blend", image: self.textureColorSeamsShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: self.mState == .STATE_VISUALIZING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING || self.mState == .STATE_VISUALIZING_WHILE_LOADING ? [] : .disabled, handler: { _ in
+        let renderingMenu = UIMenu(title: localized("Rendering"), options: .displayInline, children: [
+            UIAction(title: localized("Texture/Color Blend"), image: self.textureColorSeamsShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: self.mState == .STATE_VISUALIZING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING || self.mState == .STATE_VISUALIZING_WHILE_LOADING ? [] : .disabled, handler: { _ in
                 self.textureColorSeamsShown = !self.textureColorSeamsShown
                 self.rtabmap!.setTextureColorSeamsHidden(hidden: !self.textureColorSeamsShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Wireframe", image: self.wireframeShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Wireframe"), image: self.wireframeShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.wireframeShown = !self.wireframeShown
                 self.rtabmap!.setWireframe(enabled: self.wireframeShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Lighting", image: self.lightingShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: self.mState == .STATE_VISUALIZING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING || self.mState == .STATE_VISUALIZING_WHILE_LOADING ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Lighting"), image: self.lightingShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: self.mState == .STATE_VISUALIZING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING || self.mState == .STATE_VISUALIZING_WHILE_LOADING ? [] : .disabled, handler: { _ in
                 self.lightingShown = !self.lightingShown
                 self.rtabmap!.setLighting(enabled: self.lightingShown)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Backface", image: self.backfaceShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Backface"), image: self.backfaceShown ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.backfaceShown = !self.backfaceShown
                 self.rtabmap!.setBackfaceCulling(enabled: !self.backfaceShown)
                 self.resetNoTouchTimer(true)
             })
         ])
         
-        let cameraMenu = UIMenu(title: "View", options: .displayInline, children: [
-            UIAction(title: "First-P. View", image: cameraMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_CAMERA || self.mState == .STATE_VISUALIZING || self.mState == .STATE_MAPPING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
+        let cameraMenu = UIMenu(title: localized("View"), options: .displayInline, children: [
+            UIAction(title: localized("First-P. View"), image: cameraMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState == .STATE_CAMERA || self.mState == .STATE_VISUALIZING || self.mState == .STATE_MAPPING || self.mState == .STATE_VISUALIZING_CAMERA || self.mState == .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
                 self.setGLCamera(type: 0)
                 if(self.mState == .STATE_VISUALIZING)
                 {
@@ -1085,31 +1085,31 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     self.resetNoTouchTimer(true)
                 }
             }),
-            UIAction(title: "Third-P. View", image: cameraMode == 1 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Third-P. View"), image: cameraMode == 1 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: (self.mState != .STATE_VISUALIZING_AND_MEASURING) ? [] : .disabled, handler: { _ in
                 self.setGLCamera(type: 1)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Top View", image: cameraMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Top View"), image: cameraMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.setGLCamera(type: 2)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Ortho View", image: cameraMode == 3 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
+            UIAction(title: localized("Ortho View"), image: cameraMode == 3 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), handler: { _ in
                 self.setGLCamera(type: 3)
                 self.resetNoTouchTimer(true)
             })
         ])
         
         let showCloudMeshActions = mState != .STATE_VISUALIZING && mState != .STATE_VISUALIZING_CAMERA && mState != .STATE_VISUALIZING_AND_MEASURING && mState != .STATE_PROCESSING && mState != .STATE_VISUALIZING_WHILE_LOADING
-        let cloudMeshMenu = UIMenu(title: "CloudMesh", options: .displayInline, children: [
-            UIAction(title: "Point Cloud", image: viewMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
+        let cloudMeshMenu = UIMenu(title: localized("CloudMesh"), options: .displayInline, children: [
+            UIAction(title: localized("Point Cloud"), image: viewMode == 0 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
                 self.setMeshRendering(viewMode: 0)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Mesh", image: viewMode == 1 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Mesh"), image: viewMode == 1 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
                 self.setMeshRendering(viewMode: 1)
                 self.resetNoTouchTimer(true)
             }),
-            UIAction(title: "Texture Mesh", image: viewMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
+            UIAction(title: localized("Texture Mesh"), image: viewMode == 2 ? UIImage(systemName: "checkmark.circle") : UIImage(systemName: "circle"), attributes: showCloudMeshActions ? [] : .disabled, handler: { _ in
                 self.setMeshRendering(viewMode: 2)
                 self.resetNoTouchTimer(true)
             })
@@ -1130,14 +1130,14 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     
     func exportMesh(isOBJ: Bool)
     {
-        let ac = UIAlertController(title: "Maximum Polygons", message: "\n\n\n\n\n\n\n\n\n\n", preferredStyle: .alert)
+        let ac = UIAlertController(title: localized("Maximum Polygons"), message: "\n\n\n\n\n\n\n\n\n\n", preferredStyle: .alert)
         ac.view.addSubview(maxPolygonsPickerView)
         maxPolygonsPickerView.selectRow(2, inComponent: 0, animated: false)
-        ac.addAction(UIAlertAction(title: "OK", style: .default, handler: { _ in
+        ac.addAction(UIAlertAction(title: localized("OK"), style: .default, handler: { _ in
             let pickerValue = self.maxPolygonsPickerData[self.maxPolygonsPickerView.selectedRow(inComponent: 0)]
             self.export(isOBJ: isOBJ, meshing: true, regenerateCloud: false, optimized: true, optimizedMaxPolygons: pickerValue*100000, previousState: self.mState);
         }))
-        ac.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+        ac.addAction(UIAlertAction(title: localized("Cancel"), style: .cancel, handler: nil))
         present(ac, animated: true)
     }
     
@@ -1152,7 +1152,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
         if(row == 0)
         {
-            return "No Limit"
+            return localized("No Limit")
         }
         return "\(maxPolygonsPickerData[row])00 000"
     }
@@ -1177,25 +1177,25 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         case .normal:
             accept = true
         case .notAvailable:
-            status = "Tracking not available"
+            status = localized("Tracking not available")
         case .limited(.excessiveMotion):
             accept = true
-            status = "Please Slow Your Movement"
+            status = localized("Please Slow Your Movement")
         case .limited(.insufficientFeatures):
             accept = true
-            status = "Avoid Featureless Surfaces"
+            status = localized("Avoid Featureless Surfaces")
         case .limited(.initializing):
-            status = "Initializing"
+            status = localized("Initializing")
         case .limited(.relocalizing):
-            status = "Relocalizing"
+            status = localized("Relocalizing")
         default:
-            status = "Unknown tracking state"
+            status = localized("Unknown tracking state")
         }
         
         mLastLightEstimate = frame.lightEstimate?.ambientIntensity
         
         if !status.isEmpty && mLastLightEstimate != nil && mLastLightEstimate! < 100 && accept {
-            status = "Camera Is Occluded Or Lighting Is Too Dark"
+            status = localized("Camera Is Occluded Or Lighting Is Too Dark")
         }
 
         if let rotation = UIApplication.shared.windows.first?.windowScene?.interfaceOrientation
@@ -1223,8 +1223,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         let errorMessage = messages.compactMap({ $0 }).joined(separator: "\n")
         DispatchQueue.main.async {
             // Present an alert informing about the error that has occurred.
-            let alertController = UIAlertController(title: "The AR session failed.", message: errorMessage, preferredStyle: .alert)
-            let restartAction = UIAlertAction(title: "Restart Session", style: .default) { _ in
+            let alertController = UIAlertController(title: localized("The AR session failed."), message: errorMessage, preferredStyle: .alert)
+            let restartAction = UIAlertAction(title: localized("Restart Session"), style: .default) { _ in
                 alertController.dismiss(animated: true, completion: nil)
                 if let configuration = self.session.configuration {
                     self.session.run(configuration, options: [.resetSceneReconstruction, .resetTracking, .removeExistingAnchors])
@@ -1255,9 +1255,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         if(status == .denied)
         {
-            let alertController = UIAlertController(title: "GPS Disabled", message: "GPS option is enabled (Settings->Mapping...) but localization is denied for this App. To enable location for this App, go in Settings->Privacy->Location.", preferredStyle: .alert)
+            let alertController = UIAlertController(title: localized("GPS Disabled"), message: localized("GPS option is enabled (Settings->Mapping...) but localization is denied for this App. To enable location for this App, go in Settings->Privacy->Location."), preferredStyle: .alert)
 
-            let settingsAction = UIAlertAction(title: "Settings", style: .default) { (action) in
+            let settingsAction = UIAlertAction(title: localized("Settings"), style: .default) { (action) in
                 self.locationManager = nil
                 self.mLastKnownLocation = nil
                 guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
@@ -1272,7 +1272,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             }
             alertController.addAction(settingsAction)
             
-            let okAction = UIAlertAction(title: "Turn Off GPS", style: .default) { (action) in
+            let okAction = UIAlertAction(title: localized("Turn Off GPS"), style: .default) { (action) in
                 UserDefaults.standard.setValue(false, forKey: "SaveGPS")
                 self.updateDisplayFromDefaults()
             }
@@ -1284,9 +1284,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         {
             if locationManager != nil {
                 if(locationManager!.accuracyAuthorization == .reducedAccuracy) {
-                    let alertController = UIAlertController(title: "GPS Reduced Accuracy", message: "Your location settings for this App is set to reduced accuracy. We recommend to use high accuracy.", preferredStyle: .alert)
+                    let alertController = UIAlertController(title: localized("GPS Reduced Accuracy"), message: localized("Your location settings for this App is set to reduced accuracy. We recommend to use high accuracy."), preferredStyle: .alert)
 
-                    let settingsAction = UIAlertAction(title: "Settings", style: .default) { (action) in
+                    let settingsAction = UIAlertAction(title: localized("Settings"), style: .default) { (action) in
                         guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
                             return
                         }
@@ -1299,7 +1299,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     }
                     alertController.addAction(settingsAction)
                     
-                    let okAction = UIAlertAction(title: "Ignore", style: .default) { (action) in
+                    let okAction = UIAlertAction(title: localized("Ignore"), style: .default) { (action) in
                     }
                     alertController.addAction(okAction)
                     
@@ -1607,9 +1607,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         
         if(!mDataRecording) {
-            let alertController = UIAlertController(title: "Append Mode", message: "The camera preview will not be aligned to map on start, move to a previously scanned area, then push Record. When a loop closure is detected, new scans will be appended to map.", preferredStyle: .alert)
+            let alertController = UIAlertController(title: localized("Append Mode"), message: localized("The camera preview will not be aligned to map on start, move to a previously scanned area, then push Record. When a loop closure is detected, new scans will be appended to map."), preferredStyle: .alert)
             
-            let okAction = UIAlertAction(title: "OK", style: .default) { (action) in
+            let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
             }
             alertController.addAction(okAction)
             
@@ -1642,9 +1642,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
            tmpDatabase.fileSize > 1024*1024) // > 1MB
         {
             dismiss(animated: true, completion: {
-                let msg = "The previous session (\(tmpDatabase.fileSizeString)) was not correctly saved, do you want to recover it?"
-                let alert = UIAlertController(title: "Recovery", message: msg, preferredStyle: .alert)
-                let alertActionNo = UIAlertAction(title: "Ignore", style: .destructive) {
+                let msg = String(format: localized("The previous session (%1$@) was not correctly saved, do you want to recover it?"), String(describing: tmpDatabase.fileSizeString))
+                let alert = UIAlertController(title: localized("Recovery"), message: msg, preferredStyle: .alert)
+                let alertActionNo = UIAlertAction(title: localized("Ignore"), style: .destructive) {
                     (UIAlertAction) -> Void in
                     do {
                         try FileManager.default.removeItem(at: tmpDatabase)
@@ -1655,12 +1655,12 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     self.newScan(dataRecordingMode: dataRecordingMode)
                 }
                 alert.addAction(alertActionNo)
-                let alertActionCancel = UIAlertAction(title: "Cancel", style: .cancel) {
+                let alertActionCancel = UIAlertAction(title: localized("Cancel"), style: .cancel) {
                     (UIAlertAction) -> Void in
                     // do nothing
                 }
                 alert.addAction(alertActionCancel)
-                let alertActionYes = UIAlertAction(title: "Yes", style: .default) {
+                let alertActionYes = UIAlertAction(title: localized("Yes"), style: .default) {
                     (UIAlertAction2) -> Void in
 
                     let fileName = Date().getFormattedDate(format: "yyMMdd-HHmmss") + ".db"
@@ -1668,8 +1668,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     
                     var indicator: UIActivityIndicatorView?
                     
-                    let alertView = UIAlertController(title: "Recovering", message: "Please wait while recovering data...", preferredStyle: .alert)
-                    let alertViewActionCancel = UIAlertAction(title: "Cancel", style: .cancel) {
+                    let alertView = UIAlertController(title: localized("Recovering"), message: localized("Please wait while recovering data..."), preferredStyle: .alert)
+                    let alertViewActionCancel = UIAlertAction(title: localized("Cancel"), style: .cancel) {
                         (UIAlertAction) -> Void in
                         self.dismiss(animated: true, completion: {
                             self.progressView = nil
@@ -1710,8 +1710,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                                 self.dismiss(animated: self.openedDatabasePath == nil, completion: {
                                     if(success)
                                     {
-                                        let alertSaved = UIAlertController(title: "Database saved!", message: String(format: "Database \"%@\" successfully recovered!", fileName), preferredStyle: .alert)
-                                        let yes = UIAlertAction(title: "OK", style: .default) {
+                                        let alertSaved = UIAlertController(title: localized("Database saved!"), message: String(format: localized("Database \"%@\" successfully recovered!"), fileName), preferredStyle: .alert)
+                                        let yes = UIAlertAction(title: localized("OK"), style: .default) {
                                             (UIAlertAction) -> Void in
                                             self.openDatabase(fileUrl: URL(fileURLWithPath: outputDbPath))
                                         }
@@ -1721,13 +1721,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                                     else
                                     {
                                         self.updateState(state: previousState);
-                                        self.showToast(message: "Recovery failed!", seconds: 4)
+                                        self.showToast(message: localized("Recovery failed!"), seconds: 4)
                                     }
                                 })
                             }
                             else
                             {
-                                self.showToast(message: "Recovery canceled", seconds: 2)
+                                self.showToast(message: localized("Recovery canceled"), seconds: 2)
                                 self.updateState(state: previousState);
                             }
                         })
@@ -1748,9 +1748,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             if(!(self.mState == State.STATE_CAMERA || self.mState == State.STATE_MAPPING))
             {
                 if(mDataRecording) {
-                    let alertController = UIAlertController(title: "Data Recording Mode", message: "This mode should be only used if you want to record raw ARKit data as long as possible without any feedback: loop closure detection and map rendering are disabled. The database size in Debug display shows how much data has been recorded so far.", preferredStyle: .alert)
+                    let alertController = UIAlertController(title: localized("Data Recording Mode"), message: localized("This mode should be only used if you want to record raw ARKit data as long as possible without any feedback: loop closure detection and map rendering are disabled. The database size in Debug display shows how much data has been recorded so far."), preferredStyle: .alert)
                     
-                    let okAction = UIAlertAction(title: "OK", style: .default) { (action) in
+                    let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
                     }
                     alertController.addAction(okAction)
                     
@@ -1767,22 +1767,22 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     func save()
     {
         //Step : 1
-        let alert = UIAlertController(title: "Save Scan", message: "RTAB-Map Database Name (*.db):", preferredStyle: .alert )
+        let alert = UIAlertController(title: localized("Save Scan"), message: localized("RTAB-Map Database Name (*.db):"), preferredStyle: .alert )
         //Step : 2
-        let save = UIAlertAction(title: "Save", style: .default) { (alertAction) in
+        let save = UIAlertAction(title: localized("Save"), style: .default) { (alertAction) in
             let textField = alert.textFields![0] as UITextField
             if textField.text != "" {
                 //Read TextFields text data
                 let fileName = textField.text!+".db"
                 let filePath = self.getDocumentDirectory().appendingPathComponent(fileName).path
                 if FileManager.default.fileExists(atPath: filePath) {
-                    let alert = UIAlertController(title: "File Already Exists", message: "Do you want to overwrite the existing file?", preferredStyle: .alert)
-                    let yes = UIAlertAction(title: "Yes", style: .default) {
+                    let alert = UIAlertController(title: localized("File Already Exists"), message: localized("Do you want to overwrite the existing file?"), preferredStyle: .alert)
+                    let yes = UIAlertAction(title: localized("Yes"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.saveDatabase(fileName: fileName);
                     }
                     alert.addAction(yes)
-                    let no = UIAlertAction(title: "No", style: .cancel) {
+                    let no = UIAlertAction(title: localized("No"), style: .cancel) {
                         (UIAlertAction) -> Void in
                         if(self.mDataRecording) {
                             self.save() // We cannot skip saving after data recording
@@ -1824,7 +1824,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         alert.addAction(save)
         //Cancel action
         if(!mDataRecording) {
-            alert.addAction(UIAlertAction(title: "Cancel", style: .default) { (alertAction) in })
+            alert.addAction(UIAlertAction(title: localized("Cancel"), style: .default) { (alertAction) in })
         }
 
         self.present(alert, animated: true) {
@@ -1856,8 +1856,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             
             self.openedDatabasePath = URL(fileURLWithPath: filePath)
             
-            let alert = UIAlertController(title: "Database saved!", message: String(format: "Database \"%@\" successfully saved!", fileName), preferredStyle: .alert)
-            let yes = UIAlertAction(title: "OK", style: .default) {
+            let alert = UIAlertController(title: localized("Database saved!"), message: String(format: localized("Database \"%@\" successfully saved!"), fileName), preferredStyle: .alert)
+            let yes = UIAlertAction(title: localized("OK"), style: .default) {
                 (UIAlertAction) -> Void in
             }
             alert.addAction(yes)
@@ -1913,8 +1913,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         var indicator: UIActivityIndicatorView?
         
-        let alertView = UIAlertController(title: "Assembling", message: "Please wait while assembling data...", preferredStyle: .alert)
-        alertView.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
+        let alertView = UIAlertController(title: localized("Assembling"), message: localized("Please wait while assembling data..."), preferredStyle: .alert)
+        alertView.addAction(UIAlertAction(title: localized("Cancel"), style: .cancel, handler: { _ in
             self.dismiss(animated: true, completion: {
                 self.progressView = nil
                 
@@ -1977,7 +1977,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                         {
                             if(!meshing && cloudVoxelSize>0.0)
                             {
-                                self.showToast(message: "Cloud assembled and voxelized at \(cloudVoxelSize) m.", seconds: 2)
+                                self.showToast(message: String(format: localized("Cloud assembled and voxelized at %1$@ m."), String(describing: cloudVoxelSize)), seconds: 2)
                             }
                             
                             if(!meshing)
@@ -2013,13 +2013,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                         else
                         {
                             self.updateState(state: previousState);
-                            self.showToast(message: "Exporting map failed!", seconds: 4)
+                            self.showToast(message: localized("Exporting map failed!"), seconds: 4)
                         }
                     })
                 }
                 else
                 {
-                    self.showToast(message: "Export canceled", seconds: 2)
+                    self.showToast(message: localized("Export canceled"), seconds: 2)
                     self.updateState(state: previousState);
                 }
             })
@@ -2034,8 +2034,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             rtabmap!.postExportation(visualize: false)
         }
         
-        let alertView = UIAlertController(title: "Post-Processing", message: "Please wait while optimizing...", preferredStyle: .alert)
-        alertView.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
+        let alertView = UIAlertController(title: localized("Post-Processing"), message: localized("Please wait while optimizing..."), preferredStyle: .alert)
+        alertView.addAction(UIAlertAction(title: localized("Cancel"), style: .cancel, handler: { _ in
             self.dismiss(animated: true)
             self.progressView = nil
             self.rtabmap!.cancelProcessing()
@@ -2082,13 +2082,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                         }
                         else if(loopDetected < 0)
                         {
-                            self.showToast(message: "Optimization failed!", seconds: 4.0)
+                            self.showToast(message: localized("Optimization failed!"), seconds: 4.0)
                         }
                     })
                 }
                 else
                 {
-                    self.showToast(message: "Optimization canceled", seconds: 4.0)
+                    self.showToast(message: localized("Optimization canceled"), seconds: 4.0)
                 }
                 self.updateState(state: .STATE_IDLE);
             })
@@ -2122,27 +2122,27 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             else
             {
                 dismiss(animated: true, completion: {
-                    var msg = "Do you want to do standard graph optimization and make a nice assembled mesh now? This can be also done later using \"Optimize\" and \"Assemble\" menus."
+                    var msg = localized("Do you want to do standard graph optimization and make a nice assembled mesh now? This can be also done later using \"Optimize\" and \"Assemble\" menus.")
                     let depthUsed = self.depthSupported && UserDefaults.standard.bool(forKey: "LidarMode")
                     if !depthUsed
                     {
-                        msg = "Do you want to do standard graph optimization now? This can be also done later using \"Optimize\" menu."
+                        msg = localized("Do you want to do standard graph optimization now? This can be also done later using \"Optimize\" menu.")
                     }
-                    let alert = UIAlertController(title: "Mapping Stopped! Optimize Now?", message: msg, preferredStyle: .alert)
+                    let alert = UIAlertController(title: localized("Mapping Stopped! Optimize Now?"), message: msg, preferredStyle: .alert)
                     if depthUsed {
-                        let alertActionOnlyGraph = UIAlertAction(title: "Only Optimize", style: .default)
+                        let alertActionOnlyGraph = UIAlertAction(title: localized("Only Optimize"), style: .default)
                         {
                             (UIAlertAction) -> Void in
                             self.optimization(withStandardMeshExport: false, approach: -1)
                         }
                         alert.addAction(alertActionOnlyGraph)
                     }
-                    let alertActionNo = UIAlertAction(title: "Save First", style: .cancel) {
+                    let alertActionNo = UIAlertAction(title: localized("Save First"), style: .cancel) {
                         (UIAlertAction) -> Void in
                         self.save()
                     }
                     alert.addAction(alertActionNo)
-                    let alertActionYes = UIAlertAction(title: "Yes", style: .default) {
+                    let alertActionYes = UIAlertAction(title: localized("Yes"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.optimization(withStandardMeshExport: depthUsed, approach: -1)
                     }
@@ -2188,7 +2188,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         openedDatabasePath = fileUrl;
         let fileName: String = self.openedDatabasePath!.lastPathComponent
         
-        var progressDialog = UIAlertController(title: "Loading", message: String(format: "Loading \"%@\". Please wait while point clouds and/or meshes are created...", fileName), preferredStyle: .alert)
+        var progressDialog = UIAlertController(title: localized("Loading"), message: String(format: localized("Loading \"%@\". Please wait while point clouds and/or meshes are created..."), fileName), preferredStyle: .alert)
         
         //  Show it to your users
         self.present(progressDialog, animated: true)
@@ -2202,11 +2202,11 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             // main thread
             if(status == -1) {
                 self.dismiss(animated: true)
-                self.showToast(message: "The map is loaded but optimization of the map's graph has failed, so the map cannot be shown. Change the Graph Optimizer approach used or enable/disable if the graph is optimized from graph end in \"Settings -> Mapping...\" and try opening again.", seconds: 4)
+                self.showToast(message: localized("The map is loaded but optimization of the map's graph has failed, so the map cannot be shown. Change the Graph Optimizer approach used or enable/disable if the graph is optimized from graph end in \"Settings -> Mapping...\" and try opening again."), seconds: 4)
             }
             else if(status == -2) {
                 self.dismiss(animated: true)
-                self.showToast(message: "Failed to open database: Out of memory! Try again after lowering Point Cloud Density in Settings.", seconds: 4)
+                self.showToast(message: localized("Failed to open database: Out of memory! Try again after lowering Point Cloud Density in Settings."), seconds: 4)
             }
             else {
                 if(status >= 1 && status<=3) {
@@ -2218,7 +2218,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     self.setGLCamera(type: 2);
                     self.updateState(state: .STATE_IDLE);
                     self.dismiss(animated: true)
-                    self.showToast(message: "Database loaded!", seconds: 2)
+                    self.showToast(message: localized("Database loaded!"), seconds: 2)
                 }
             }
             
@@ -2233,17 +2233,17 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     func rename(fileURL: URL)
     {
         //Step : 1
-        let alert = UIAlertController(title: "Rename Scan", message: "RTAB-Map Database Name (*.db):", preferredStyle: .alert )
+        let alert = UIAlertController(title: localized("Rename Scan"), message: localized("RTAB-Map Database Name (*.db):"), preferredStyle: .alert )
         //Step : 2
-        let rename = UIAlertAction(title: "Rename", style: .default) { (alertAction) in
+        let rename = UIAlertAction(title: localized("Rename"), style: .default) { (alertAction) in
             let textField = alert.textFields![0] as UITextField
             if textField.text != "" {
                 //Read TextFields text data
                 let fileName = textField.text!+".db"
                 let filePath = self.getDocumentDirectory().appendingPathComponent(fileName).path
                 if FileManager.default.fileExists(atPath: filePath) {
-                    let alert = UIAlertController(title: "File Already Exists", message: "Do you want to overwrite the existing file?", preferredStyle: .alert)
-                    let yes = UIAlertAction(title: "Yes", style: .default) {
+                    let alert = UIAlertController(title: localized("File Already Exists"), message: localized("Do you want to overwrite the existing file?"), preferredStyle: .alert)
+                    let yes = UIAlertAction(title: localized("Yes"), style: .default) {
                         (UIAlertAction) -> Void in
                         
                         do {
@@ -2256,7 +2256,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                         self.openLibrary()
                     }
                     alert.addAction(yes)
-                    let no = UIAlertAction(title: "No", style: .cancel) {
+                    let no = UIAlertAction(title: localized("No"), style: .cancel) {
                         (UIAlertAction) -> Void in
                     }
                     alert.addAction(no)
@@ -2289,7 +2289,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         //Step : 4
         alert.addAction(rename)
         //Cancel action
-        alert.addAction(UIAlertAction(title: "Cancel", style: .default) { (alertAction) in })
+        alert.addAction(UIAlertAction(title: localized("Cancel"), style: .default) { (alertAction) in })
 
         self.present(alert, animated: true) {
             alert.textFields?.first?.selectAll(nil)
@@ -2299,23 +2299,23 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     func exportOBJPLY()
     {
         //Step : 1
-        let alert = UIAlertController(title: "Export Scan", message: "Model Name:", preferredStyle: .alert )
+        let alert = UIAlertController(title: localized("Export Scan"), message: localized("Model Name:"), preferredStyle: .alert )
         //Step : 2
-        let save = UIAlertAction(title: "Ok", style: .default) { (alertAction) in
+        let save = UIAlertAction(title: localized("Ok"), style: .default) { (alertAction) in
             let textField = alert.textFields![0] as UITextField
             if textField.text != "" {
                 self.dismiss(animated: true)
                 //Read TextFields text data
-                let fileName = textField.text! + (self.exportOBJPLYButton.title(for: .normal)!.contains("LAZ") ? ".laz" : ".zip")
+                let fileName = textField.text! + (self.exportsLAZ ? ".laz" : ".zip")
                 let filePath = self.getDocumentDirectory().appendingPathComponent(fileName).path
                 if FileManager.default.fileExists(atPath: filePath) {
-                    let alert = UIAlertController(title: "File Already Exists", message: "\(fileName) already exists, do you want to overwrite it?", preferredStyle: .alert)
-                    let yes = UIAlertAction(title: "Yes", style: .default) {
+                    let alert = UIAlertController(title: localized("File Already Exists"), message: String(format: localized("%1$@ already exists, do you want to overwrite it?"), String(describing: fileName)), preferredStyle: .alert)
+                    let yes = UIAlertAction(title: localized("Yes"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.writeExportedFiles(fileName: textField.text!);
                     }
                     alert.addAction(yes)
-                    let no = UIAlertAction(title: "No", style: .cancel) {
+                    let no = UIAlertAction(title: localized("No"), style: .cancel) {
                         (UIAlertAction) -> Void in
                     }
                     alert.addAction(no)
@@ -2347,19 +2347,23 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         //Step : 4
         alert.addAction(save)
         //Cancel action
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { (alertAction) in })
+        alert.addAction(UIAlertAction(title: localized("Cancel"), style: .cancel) { (alertAction) in })
 
         self.present(alert, animated: true) {
             alert.textFields?.first?.selectAll(nil)
         }
     }
 
+    private var exportsLAZ: Bool {
+        return visualizationType == 0 && UserDefaults.standard.string(forKey: "ExportPointCloudFormat") == "laz"
+    }
+
     func writeExportedFiles(fileName: String)
     {
-        let isLAZ = self.visualizationType==0 && self.exportOBJPLYButton.title(for: .normal)!.contains("LAZ")
+        let isLAZ = self.exportsLAZ
         
-        let alertView = UIAlertController(title: "Exporting", message: "Please wait while exporting data to \(fileName+(isLAZ ? ".laz" : ".zip"))...", preferredStyle: .alert)
-        alertView.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
+        let alertView = UIAlertController(title: localized("Exporting"), message: String(format: localized("Please wait while exporting data to %1$@..."), String(describing: fileName+(isLAZ ? ".laz" : ".zip"))), preferredStyle: .alert)
+        alertView.addAction(UIAlertAction(title: localized("Cancel"), style: .cancel, handler: { _ in
             self.dismiss(animated: true)
             self.progressView = nil
             self.rtabmap!.cancelProcessing()
@@ -2444,13 +2448,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 }
                 if(success)
                 {
-                    let alertShare = UIAlertController(title: "Mesh/Cloud Saved!", message: "\(fileName+(isLAZ ? ".laz" : ".zip")) (\(zipFileUrl.fileSizeString) successfully exported in Documents of RTAB-Map! Share it?", preferredStyle: .alert)
-                    let alertActionYes = UIAlertAction(title: "Yes", style: .default) {
+                    let alertShare = UIAlertController(title: localized("Mesh/Cloud Saved!"), message: String(format: localized("%1$@ (%2$@ successfully exported in Documents of RTAB-Map! Share it?"), String(describing: fileName+(isLAZ ? ".laz" : ".zip")), String(describing: zipFileUrl.fileSizeString)), preferredStyle: .alert)
+                    let alertActionYes = UIAlertAction(title: localized("Yes"), style: .default) {
                         (UIAlertAction) -> Void in
                         self.shareFile(zipFileUrl)
                     }
                     alertShare.addAction(alertActionYes)
-                    let alertActionNo = UIAlertAction(title: "No", style: .cancel) {
+                    let alertActionNo = UIAlertAction(title: localized("No"), style: .cancel) {
                         (UIAlertAction) -> Void in
                        
                     }
@@ -2460,7 +2464,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 }
                 else
                 {
-                    self.showToast(message: "Exporting mesh/cloud canceled!", seconds: 2)
+                    self.showToast(message: localized("Exporting mesh/cloud canceled!"), seconds: 2)
                 }
                 self.updateState(state: previousState);
             })
@@ -2502,7 +2506,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             return
         }
         
-        let alertController = LibraryAlertController(title: "Library", message: nil, preferredStyle: .alert)
+        let alertController = LibraryAlertController(title: localized("Library"), message: nil, preferredStyle: .alert)
         
         let customVC = UIViewController()
         let customView = VerticalScrollerView()
@@ -2539,11 +2543,11 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         
 
-        let selectAction = UIAlertAction(title: "Select", style: .default) { (action) in
+        let selectAction = UIAlertAction(title: localized("Select"), style: .default) { (action) in
             self.openDatabase(fileUrl: self.databases[self.currentDatabaseIndex])
         }
         
-        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: localized("Cancel"), style: .cancel, handler: nil)
         alertController.addAction(selectAction)
         alertController.addAction(cancelAction)
         self.present(alertController, animated: true, completion: nil)
@@ -2648,11 +2652,11 @@ extension ViewController: GLKViewControllerDelegate {
             }
             if(value == -1)
             {
-                self.showToast(message: "Out of Memory!", seconds: 2)
+                self.showToast(message: localized("Out of Memory!"), seconds: 2)
             }
             else if(value == -2)
             {
-                self.showToast(message: "Rendering Error!", seconds: 2)
+                self.showToast(message: localized("Rendering Error!"), seconds: 2)
             }
         }
     }
@@ -2734,8 +2738,8 @@ extension ViewController: DatabaseViewDelegate {
         
         if(openedDatabasePath?.lastPathComponent == databaseURL.lastPathComponent)
         {
-            let alertController = UIAlertController(title: "Rename Database", message: "Database \(databaseURL.lastPathComponent) is already opened, cannot rename it.", preferredStyle: .alert)
-            let okAction = UIAlertAction(title: "OK", style: .default) { (action) in
+            let alertController = UIAlertController(title: localized("Rename Database"), message: String(format: localized("Database %1$@ is already opened, cannot rename it."), String(describing: databaseURL.lastPathComponent)), preferredStyle: .alert)
+            let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
             }
             alertController.addAction(okAction)
             present(alertController, animated: true)
@@ -2750,8 +2754,8 @@ extension ViewController: DatabaseViewDelegate {
         
         if(openedDatabasePath?.lastPathComponent == databaseURL.lastPathComponent)
         {
-            let alertController = UIAlertController(title: "Delete Database", message: "Database \(databaseURL.lastPathComponent) is already opened, cannot delete it.", preferredStyle: .alert)
-            let okAction = UIAlertAction(title: "OK", style: .default) { (action) in
+            let alertController = UIAlertController(title: localized("Delete Database"), message: String(format: localized("Database %1$@ is already opened, cannot delete it."), String(describing: databaseURL.lastPathComponent)), preferredStyle: .alert)
+            let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
             }
             alertController.addAction(okAction)
             present(alertController, animated: true)

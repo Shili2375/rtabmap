@@ -108,6 +108,7 @@ int main(int argc, char * argv[])
 
 		rtabmap::useXWaylandOnGnome(); // must be before QApplication
 		QApplication app(argc, argv);
+		rtabmap::installGuiTranslations(app);
 		MapBuilder mapBuilder;
 		mapBuilder.show();
 		QApplication::processEvents();

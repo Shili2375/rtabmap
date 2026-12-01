@@ -958,7 +958,7 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 				ui_->actionOpen_database->setEnabled(true);
 				delete dbDriver_;
 				dbDriver_ = 0;
-				QMessageBox::warning(this, "Database error", tr("Can't open database \"%1\"").arg(path));
+				QMessageBox::warning(this, tr("Database error"), tr("Can't open database \"%1\"").arg(path));
 			}
 			else
 			{
@@ -1035,7 +1035,7 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 				}
 
 				updateIds();
-				this->setWindowTitle("RTAB-Map Database Viewer - " + path + "[*]");
+				this->setWindowTitle(tr("RTAB-Map Database Viewer - %1[*]").arg(path));
 				return true;
 			}
 		}
@@ -1051,14 +1051,14 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 	}
 	else
 	{
-		QMessageBox::warning(this, "Database error", tr("Database \"%1\" does not exist.").arg(path));
+		QMessageBox::warning(this, tr("Database error"), tr("Database \"%1\" does not exist.").arg(path));
 	}
 	return false;
 }
 
 bool DatabaseViewer::closeDatabase()
 {
-	this->setWindowTitle("RTAB-Map Database Viewer[*]");
+	this->setWindowTitle(tr("RTAB-Map Database Viewer[*]"));
 	if(dbDriver_)
 	{
 		if(linksAdded_.size() || linksRefined_.size() || linksRemoved_.size())
@@ -1346,7 +1346,7 @@ void DatabaseViewer::recoverDatabase()
 	{
 		if(path.compare(pathDatabase_+QDir::separator()+databaseFileName_.c_str()) == 0)
 		{
-			QMessageBox::information(this, "Database recovery", tr("The selected database is already opened, close it first."));
+			QMessageBox::information(this, tr("Database recovery"), tr("The selected database is already opened, close it first."));
 			return;
 		}
 		std::string errorMsg;
@@ -1358,11 +1358,11 @@ void DatabaseViewer::recoverDatabase()
 		RecoveryState state(progressDialog);
 		if(databaseRecovery(path.toStdString(), false, &errorMsg, &state))
 		{
-			QMessageBox::information(this, "Database recovery", tr("Database \"%1\" recovered! Try opening it again.").arg(path));
+			QMessageBox::information(this, tr("Database recovery"), tr("Database \"%1\" recovered! Try opening it again.").arg(path));
 		}
 		else
 		{
-			QMessageBox::warning(this, "Database recovery", tr("Database recovery failed: \"%1\".").arg(errorMsg.c_str()));
+			QMessageBox::warning(this, tr("Database recovery"), tr("Database recovery failed: \"%1\".").arg(errorMsg.c_str()));
 		}
 		progressDialog->setValue(progressDialog->maximumSteps());
 	}
@@ -1888,11 +1888,11 @@ void DatabaseViewer::extractImages()
 			QApplication::processEvents();
 			if(progressDialog->isCanceled())
 			{
-				progressDialog->appendText("Cancel!");
+				progressDialog->appendText(tr("Cancel!"));
 				break;
 			}
 		}
-		progressDialog->appendText("Done!");
+		progressDialog->appendText(tr("Done!"));
 		progressDialog->setValue(progressDialog->maximumSteps());
 
 		QMessageBox::information(this, tr("Exporting"), tr("%1 images exported!").arg(imagesExported));
@@ -2017,7 +2017,7 @@ void DatabaseViewer::updateIds()
 
 	progressDialog->appendText(tr("%1 links loaded!").arg(unilinks.size()));
 	progressDialog->incrementStep();
-	progressDialog->appendText("Loading Working Memory state...");
+	progressDialog->appendText(tr("Loading Working Memory state..."));
 	QApplication::processEvents();
 	uSleep(100);
 	QApplication::processEvents();
@@ -2030,9 +2030,9 @@ void DatabaseViewer::updateIds()
 	infoReducedGraph_ = false;
 	std::map<int, std::vector<int> > wmStates = dbDriver_->getAllStatisticsWmStates();
 
-	progressDialog->appendText("Loading Working Memory state... done!");
+	progressDialog->appendText(tr("Loading Working Memory state... done!"));
 	progressDialog->incrementStep();
-	progressDialog->appendText("Loading info for all nodes...");
+	progressDialog->appendText(tr("Loading info for all nodes..."));
 	QApplication::processEvents();
 	uSleep(100);
 	QApplication::processEvents();
@@ -2148,9 +2148,9 @@ void DatabaseViewer::updateIds()
 
 	ui_->checkBox_wmState->setVisible(!wmStates_.empty() || !lastWmIds_.empty());
 
-	progressDialog->appendText("Loading info for all nodes... done!");
+	progressDialog->appendText(tr("Loading info for all nodes... done!"));
 	progressDialog->incrementStep();
-	progressDialog->appendText("Loading optimized poses and maps...");
+	progressDialog->appendText(tr("Loading optimized poses and maps..."));
 	QApplication::processEvents();
 	uSleep(100);
 	QApplication::processEvents();
@@ -2188,7 +2188,7 @@ void DatabaseViewer::updateIds()
 
 	UINFO("Loaded %d ids, %d poses and %d links", (int)ids_.size(), (int)odomPoses_.size(), (int)links_.size());
 
-	progressDialog->appendText("Loading optimized poses and maps... done!");
+	progressDialog->appendText(tr("Loading optimized poses and maps... done!"));
 	progressDialog->incrementStep();
 	QApplication::processEvents();
 	uSleep(100);
@@ -2196,7 +2196,7 @@ void DatabaseViewer::updateIds()
 
 	if(ids_.size() && ui_->toolBox_statistics->isVisible())
 	{
-		progressDialog->appendText("Loading statistics...");
+		progressDialog->appendText(tr("Loading statistics..."));
 		QApplication::processEvents();
 		uSleep(100);
 		QApplication::processEvents();
@@ -2204,7 +2204,7 @@ void DatabaseViewer::updateIds()
 		UINFO("Update statistics...");
 		updateStatistics();
 
-		progressDialog->appendText("Loading statistics... done!");
+		progressDialog->appendText(tr("Loading statistics... done!"));
 		progressDialog->incrementStep();
 		QApplication::processEvents();
 		uSleep(100);
@@ -2215,14 +2215,14 @@ void DatabaseViewer::updateIds()
 	ui_->textEdit_info->clear();
 	if(ui_->textEdit_info->isVisible())
 	{
-		progressDialog->appendText("Update database info...");
+		progressDialog->appendText(tr("Update database info..."));
 		QApplication::processEvents();
 		uSleep(100);
 		QApplication::processEvents();
 
 		updateInfo();
 
-		progressDialog->appendText("Update database info... done!");
+		progressDialog->appendText(tr("Update database info... done!"));
 		progressDialog->incrementStep();
 		QApplication::processEvents();
 		uSleep(100);
@@ -2338,14 +2338,14 @@ void DatabaseViewer::updateIds()
 		updateLoopClosuresSlider();
 		if(ui_->graphViewer->isVisible() || ui_->dockWidget_occupancyGridView->isVisible())
 		{
-			progressDialog->appendText("Updating Graph View...");
+			progressDialog->appendText(tr("Updating Graph View..."));
 			QApplication::processEvents();
 			uSleep(100);
 			QApplication::processEvents();
 
 			updateGraphView();
 
-			progressDialog->appendText("Updating Graph View... done!");
+			progressDialog->appendText(tr("Updating Graph View... done!"));
 			progressDialog->incrementStep();
 			QApplication::processEvents();
 			uSleep(100);
@@ -3162,7 +3162,7 @@ void DatabaseViewer::editSaved2DMap()
 			progressDialog.setMaximumSteps(poses.size()+1);
 			progressDialog.show();
 			progressDialog.setCancelButtonVisible(true);
-			progressDialog.appendText(QString("Cropping empty space... %1 scans to filter").arg(poses.size()));
+			progressDialog.appendText(tr("Cropping empty space... %1 scans to filter").arg(poses.size()));
 			progressDialog.setMinimumWidth(800);
 			QApplication::processEvents();
 
@@ -3227,7 +3227,7 @@ void DatabaseViewer::editSaved2DMap()
 
 					if(oi != gridObstacles.cols)
 					{
-						progressDialog.appendText(QString("Grid %1 filtered %2 pts -> %3 pts").arg(iter->first).arg(gridObstacles.cols).arg(oi));
+						progressDialog.appendText(tr("Grid %1 filtered %2 pts -> %3 pts").arg(iter->first).arg(gridObstacles.cols).arg(oi));
 						UINFO("Grid %d filtered %d -> %d", iter->first, gridObstacles.cols, oi);
 
 						// update
@@ -3291,7 +3291,7 @@ void DatabaseViewer::editSaved2DMap()
 
 					if(oi != scan.size())
 					{
-						progressDialog.appendText(QString("Scan %1 filtered %2 pts -> %3 pts").arg(iter->first).arg(scan.size()).arg(oi));
+						progressDialog.appendText(tr("Scan %1 filtered %2 pts -> %3 pts").arg(iter->first).arg(scan.size()).arg(oi));
 						UINFO("Scan %d filtered %d -> %d", iter->first, scan.size(), oi);
 
 						// update
@@ -3574,14 +3574,14 @@ void DatabaseViewer::viewOptimizedMesh()
 		{
 			pcl::TextureMeshPtr mesh = util3d::assembleTextureMesh(cloudMat, polygons, texCoords, textures, true);
 			util3d::fixTextureMeshForVisualization(*mesh);
-			viewer->setWindowTitle("Optimized Textured Mesh");
+			viewer->setWindowTitle(tr("Optimized Textured Mesh"));
 			viewer->setPolygonPicking(true);
 			viewer->addCloudTextureMesh("mesh", mesh, textures);
 		}
 		else if(polygons.size() == 1)
 		{
 			pcl::PolygonMeshPtr mesh = util3d::assemblePolygonMesh(cloudMat, polygons.at(0));
-			viewer->setWindowTitle("Optimized Mesh");
+			viewer->setWindowTitle(tr("Optimized Mesh"));
 			viewer->setPolygonPicking(true);
 			viewer->addCloudMesh("mesh", mesh);
 		}
@@ -3589,7 +3589,7 @@ void DatabaseViewer::viewOptimizedMesh()
 		{
 			LaserScan scan = LaserScan::backwardCompatibility(cloudMat);
 			pcl::PCLPointCloud2::Ptr cloud = util3d::laserScanToPointCloud2(scan);
-			viewer->setWindowTitle("Optimized Point Cloud");
+			viewer->setWindowTitle(tr("Optimized Point Cloud"));
 			viewer->addCloud("mesh", cloud, Transform::getIdentity(), scan.hasRGB(), scan.hasNormals(), scan.hasIntensity());
 		}
 		viewer->show();
@@ -3968,7 +3968,7 @@ void DatabaseViewer::regenerateLocalMaps()
 
 	UPlot * plot = new UPlot(this);
 	plot->setWindowFlags(Qt::Window);
-	plot->setWindowTitle("Local Occupancy Grid Generation Time (ms)");
+	plot->setWindowTitle(tr("Local Occupancy Grid Generation Time (ms)"));
 	plot->setAttribute(Qt::WA_DeleteOnClose);
 	UPlotCurve * decompressionCurve = plot->addCurve("Decompression");
 	UPlotCurve * gridCreationCurve = plot->addCurve("Grid Creation");
@@ -3976,7 +3976,7 @@ void DatabaseViewer::regenerateLocalMaps()
 
 	UPlot * plotCells = new UPlot(this);
 	plotCells->setWindowFlags(Qt::Window);
-	plotCells->setWindowTitle("Occupancy Cells");
+	plotCells->setWindowTitle(tr("Occupancy Cells"));
 	plotCells->setAttribute(Qt::WA_DeleteOnClose);
 	UPlotCurve * totalCurve = plotCells->addCurve("Total");
 	UPlotCurve * emptyCurve = plotCells->addCurve("Empty");
@@ -4907,7 +4907,7 @@ void DatabaseViewer::updateCovariances(const QList<Link> & links)
 		this->updateGraphView();
 
 		progressDialog->setValue(progressDialog->maximumSteps());
-		progressDialog->appendText("Refining links finished!");
+		progressDialog->appendText(tr("Refining links finished!"));
 	}
 }
 
@@ -5040,7 +5040,7 @@ void DatabaseViewer::refineLinks(const QList<Link> & links)
 		this->updateGraphView();
 
 		progressDialog->setValue(progressDialog->maximumSteps());
-		progressDialog->appendText("Refining links finished!");
+		progressDialog->appendText(tr("Refining links finished!"));
 	}
 }
 
@@ -5364,7 +5364,7 @@ void DatabaseViewer::update(int value,
 				{
 					if(graphes_.back().find(id) == graphes_.back().end())
 					{
-						labelOptPose->setText("<Not in optimized graph>");
+						labelOptPose->setText(tr("<Not in optimized graph>"));
 					}
 					else
 					{
@@ -5388,7 +5388,7 @@ void DatabaseViewer::update(int value,
 				{
 					Eigen::Vector3f v = gravityLink.begin()->second.transform().inverse().toEigen3f() * -Eigen::Vector3f::UnitZ();
 					labelGravity->setText(QString("x=%1 y=%2 z=%3").arg(v[0]).arg(v[1]).arg(v[2]));
-					labelGravity->setToolTip(QString("roll=%1 pitch=%2 yaw=%3").arg(roll).arg(pitch).arg(yaw));
+					labelGravity->setToolTip(tr("roll=%1 pitch=%2 yaw=%3").arg(roll).arg(pitch).arg(yaw));
 				}
 
 				std::multimap<int, rtabmap::Link> links = updateLinksWithModifications(links_);
@@ -5414,7 +5414,7 @@ void DatabaseViewer::update(int value,
 
 				if(gps.stamp()>0.0)
 				{
-					labelGps->setText(QString("stamp=%1 longitude=%2 latitude=%3 altitude=%4m error=%5m bearing=%6deg").arg(QString::number(gps.stamp(), 'f')).arg(gps.longitude()).arg(gps.latitude()).arg(gps.altitude()).arg(gps.error()).arg(gps.bearing()));
+					labelGps->setText(tr("stamp=%1 longitude=%2 latitude=%3 altitude=%4m error=%5m bearing=%6deg").arg(QString::number(gps.stamp(), 'f')).arg(gps.longitude()).arg(gps.latitude()).arg(gps.altitude()).arg(gps.error()).arg(gps.bearing()));
 					labelGps->setToolTip(QDateTime::fromMSecsSinceEpoch(gps.stamp()*1000.0).toString("dd.MM.yyyy hh:mm:ss.zzz"));
 				}
 				if(!g.isNull())
@@ -5559,7 +5559,7 @@ void DatabaseViewer::update(int value,
 				}
 				else
 				{
-					labelCalib->setText("NA");
+					labelCalib->setText(tr("NA"));
 				}
 
 				if(data.laserScanRaw().size())
@@ -6913,7 +6913,7 @@ void DatabaseViewer::updateConstraintView(
 			Transform v2 = topt.rotation()*Transform(1,0,0,0,0,0);
 			float a = pcl::getAngle3D(Eigen::Vector4f(v1.x(), v1.y(), v1.z(), 0), Eigen::Vector4f(v2.x(), v2.y(), v2.z(), 0));
 			a = (a *180.0f) / CV_PI;
-			ui_->label_constraint_opt->setText(QString("%1\n(error=%2% a=%3 deg)").arg(QString(topt.prettyPrint().c_str()).replace(" ", "\n")).arg((t.getNorm()>0?diff/t.getNorm():0)*100.0f).arg(a));
+			ui_->label_constraint_opt->setText(tr("%1\n(error=%2% a=%3 deg)").arg(QString(topt.prettyPrint().c_str()).replace(" ", "\n")).arg((t.getNorm()>0?diff/t.getNorm():0)*100.0f).arg(a));
 
 			if(ui_->checkBox_showOptimized->isChecked())
 			{

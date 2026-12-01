@@ -355,6 +355,7 @@ int main(int argc, char** argv)
 		//GUI
 		rtabmap::useXWaylandOnGnome(); // must be before QApplication
 		QApplication app(argc, argv);
+		rtabmap::installGuiTranslations(app);
 		MainWidget mainWidget(image1, image2, words1, words2, status);
 		mainWidget.show();
 		app.exec();

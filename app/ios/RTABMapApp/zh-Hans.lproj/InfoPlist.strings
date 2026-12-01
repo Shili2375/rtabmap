@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "相机用于扫描。建议配合 LiDAR 使用。";
+"NSLocationWhenInUseUsageDescription" = "在“设置 → 建图”中开启 GPS 后，应用会使用位置信息。";

@@ -69,28 +69,28 @@ CameraViewer::CameraViewer(QWidget * parent, const ParametersMap & parameters) :
 	layout->addWidget(imageView_,1);
 	layout->addWidget(cloudView_,1);
 
-	QLabel * decimationLabel = new QLabel("Decimation", this);
+	QLabel * decimationLabel = new QLabel(tr("Decimation"), this);
 	decimationSpin_ = new QSpinBox(this);
 	decimationSpin_->setMinimum(-16);
 	decimationSpin_->setMaximum(16);
 	decimationSpin_->setValue(2);
 
-	pause_ = new QPushButton("Pause", this);
+	pause_ = new QPushButton(tr("Pause"), this);
 	pause_->setCheckable(true);
-	showCloudCheckbox_ = new QCheckBox("Show RGB-D cloud", this);
+	showCloudCheckbox_ = new QCheckBox(tr("Show RGB-D cloud"), this);
 	showCloudCheckbox_->setEnabled(false);
 	showCloudCheckbox_->setChecked(true);
-	showScanCheckbox_ = new QCheckBox("Show scan", this);
+	showScanCheckbox_ = new QCheckBox(tr("Show scan"), this);
 	showScanCheckbox_->setEnabled(false);
 	showScanCheckbox_->setChecked(true);
 
-	markerCheckbox_ = new QCheckBox("Detect markers", this);
+	markerCheckbox_ = new QCheckBox(tr("Detect markers"), this);
 #if ((CV_MAJOR_VERSION > 4 || (CV_MAJOR_VERSION==4 && CV_MINOR_VERSION >=7)) && defined(HAVE_OPENCV_OBJDETECT)) || defined(HAVE_OPENCV_ARUCO) || defined(RTABMAP_APRILTAG)
 	markerCheckbox_->setEnabled(true);
 	markerDetector_ = new MarkerDetector(parameters);
 #else
 	markerCheckbox_->setEnabled(false);
-	markerCheckbox_->setToolTip("Disabled: RTAB-Map is not built with OpenCV's aruco module.");
+	markerCheckbox_->setToolTip(tr("Disabled: RTAB-Map is not built with OpenCV's aruco module."));
 #endif
 	markerCheckbox_->setChecked(false);
 

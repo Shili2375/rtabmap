@@ -114,6 +114,7 @@ int main(int argc, char * argv[])
 	// We give it the lidar so the GUI can pause/resume the lidar
 	rtabmap::useXWaylandOnGnome(); // must be before QApplication
 	QApplication app(argc, argv);
+	rtabmap::installGuiTranslations(app);
 	MapBuilder mapBuilder(&lidarThread);
 
 	ParametersMap params;

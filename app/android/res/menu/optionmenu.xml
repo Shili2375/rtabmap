@@ -3,73 +3,73 @@
         
     <group android:id="@+id/group_actions">
        <group android:checkableBehavior="single">
-	      <item android:id="@+id/point_cloud" android:title="Point Cloud" />
-		  <item android:id="@+id/mesh" android:title="Mesh" />
-		  <item android:id="@+id/texture_mesh" android:checked="true" android:title="Texture Mesh" />
+	      <item android:id="@+id/point_cloud" android:title="@string/ui_point_cloud" />
+		  <item android:id="@+id/mesh" android:title="@string/ui_mesh" />
+		  <item android:id="@+id/texture_mesh" android:checked="true" android:title="@string/ui_texture_mesh" />
 	   </group>
 	   
-       <item android:id="@+id/new_scan" android:title="New Scan"/>
-       <item android:id="@+id/open" android:title="Library" android:showAsAction="ifRoom"/>
-	   <item android:id="@+id/save" android:title="Save"/>
+       <item android:id="@+id/new_scan" android:title="@string/new_scan"/>
+       <item android:id="@+id/open" android:title="@string/library" android:showAsAction="ifRoom"/>
+	   <item android:id="@+id/save" android:title="@string/pref_title_save_button"/>
        
-        <item android:id="@+id/post_processing" android:title="Optimize">
+        <item android:id="@+id/post_processing" android:title="@string/ui_optimize">
           <menu>
-             <item android:id="@+id/post_processing_standard" android:title="Standard Optimization" />
-             <item android:id="@+id/post_processing_advanced" android:title="Advanced..." >
+             <item android:id="@+id/post_processing_standard" android:title="@string/ui_standard_optimization" />
+             <item android:id="@+id/post_processing_advanced" android:title="@string/ui_advanced" >
 	            <menu>
-	              <item android:id="@+id/global_graph_optimization" android:title="Global Graph Optimization" />
-	              <item android:id="@+id/detect_more_loop_closures" android:title="Detect More Loop Closures" />
-	              <item android:id="@+id/gain_compensation_fast" android:title="Adjust Colors (Fast)" />
-	              <item android:id="@+id/gain_compensation_full" android:title="Adjust Colors (Full)" />
-	              <item android:id="@+id/bilateral_filtering" android:title="Mesh Smoothing" />
-	              <item android:id="@+id/sba" android:title="Bundle Adjustement" />
-	              <item android:id="@+id/polygons_filtering" android:title="Noise Filtering" />
+	              <item android:id="@+id/global_graph_optimization" android:title="@string/ui_global_graph_optimization" />
+	              <item android:id="@+id/detect_more_loop_closures" android:title="@string/ui_detect_more_loop_closures" />
+	              <item android:id="@+id/gain_compensation_fast" android:title="@string/ui_adjust_colors_fast" />
+	              <item android:id="@+id/gain_compensation_full" android:title="@string/ui_adjust_colors_full" />
+	              <item android:id="@+id/bilateral_filtering" android:title="@string/ui_mesh_smoothing" />
+	              <item android:id="@+id/sba" android:title="@string/ui_bundle_adjustement" />
+	              <item android:id="@+id/polygons_filtering" android:title="@string/ui_noise_filtering" />
 	            </menu>  
 	         </item>
           </menu>
        </item>
        
-       <item android:id="@+id/export" android:title="Assemble">
+       <item android:id="@+id/export" android:title="@string/ui_assemble">
           <menu>
-              <item android:id="@+id/export_point_cloud_menu" android:title="Point Cloud">
+              <item android:id="@+id/export_point_cloud_menu" android:title="@string/ui_point_cloud">
                   <menu>
-                  	<item android:id="@+id/export_point_cloud" android:title="Current Density" />
-                  	<item android:id="@+id/export_point_cloud_highrez" android:title="Max Density" />
+                    <item android:id="@+id/export_point_cloud" android:title="@string/ui_current_density" />
+                    <item android:id="@+id/export_point_cloud_highrez" android:title="@string/ui_max_density" />
                   </menu>
               </item>
-	          <item android:id="@+id/export_optimized_mesh_menu" android:title="Optimized Mesh..." >
+	          <item android:id="@+id/export_optimized_mesh_menu" android:title="@string/ui_optimized_mesh" >
 	              <menu>
-		              <item android:id="@+id/export_optimized_mesh" android:title="Colored Mesh" />
-			          <item android:id="@+id/export_optimized_mesh_texture" android:title="Textured Mesh" />
+		              <item android:id="@+id/export_optimized_mesh" android:title="@string/ui_colored_mesh" />
+			          <item android:id="@+id/export_optimized_mesh_texture" android:title="@string/ui_textured_mesh" />
 		          </menu>
 	          </item>
           </menu>
        </item>
        
-       <item android:id="@+id/menu_rendering_settings" android:title="Visibility...">
+       <item android:id="@+id/menu_rendering_settings" android:title="@string/ui_visibility">
         <menu >
         <group android:id="@+id/group_rendering_visibility" android:checkableBehavior="all">
-            <item android:id="@+id/status" android:checked="true" android:title="Status" />
-            <item android:id="@+id/debug" android:checked="false" android:title="Debug" />
-            <item android:id="@+id/map_shown" android:checked="true" android:title="Map Visible" />
-            <item android:id="@+id/odom_shown" android:checked="true" android:title="Odom Visible" />
-            <item android:id="@+id/graph_visible" android:checked="true" android:title="Graph Visible" />
-            <item android:id="@+id/grid_visible" android:checked="true" android:title="Grid Visible" />
-            <item android:id="@+id/graph_optimization" android:checked="true" android:title="Optimized Graph" />
+            <item android:id="@+id/status" android:checked="true" android:title="@string/ui_status" />
+            <item android:id="@+id/debug" android:checked="false" android:title="@string/ui_debug" />
+            <item android:id="@+id/map_shown" android:checked="true" android:title="@string/ui_map_visible" />
+            <item android:id="@+id/odom_shown" android:checked="true" android:title="@string/ui_odom_visible" />
+            <item android:id="@+id/graph_visible" android:checked="true" android:title="@string/ui_graph_visible" />
+            <item android:id="@+id/grid_visible" android:checked="true" android:title="@string/ui_grid_visible" />
+            <item android:id="@+id/graph_optimization" android:checked="true" android:title="@string/ui_optimized_graph" />
         </group>   
         </menu>
 	    </item>
-	    <item android:id="@+id/modes" android:title="Modes...">
+	    <item android:id="@+id/modes" android:title="@string/ui_modes">
 	       <menu >
 	       <group android:id="@+id/group_mapping_visibility" android:checkableBehavior="all">
-	           <item android:id="@+id/localization_mode" android:checked="false" android:title="Localization Mode" />
-	           <item android:id="@+id/trajectory_mode" android:checked="false" android:title="Trajectory Mode" />
-	           <item android:id="@+id/data_recorder" android:checked="false" android:title="Data Recorder Mode" />
+	           <item android:id="@+id/localization_mode" android:checked="false" android:title="@string/ui_localization_mode" />
+	           <item android:id="@+id/trajectory_mode" android:checked="false" android:title="@string/ui_trajectory_mode" />
+	           <item android:id="@+id/data_recorder" android:checked="false" android:title="@string/ui_data_recorder_mode" />
 	       </group>   
 	       </menu>
 	   </item>
-	   <item android:id="@+id/settings" android:title="Settings"/>
-       <item android:id="@+id/resume" android:title="Resume"/>
-       <item android:id="@+id/about" android:title="About"/>
+	   <item android:id="@+id/settings" android:title="@string/action_settings"/>
+       <item android:id="@+id/resume" android:title="@string/ui_resume"/>
+       <item android:id="@+id/about" android:title="@string/ui_about"/>
     </group>
 </menu>

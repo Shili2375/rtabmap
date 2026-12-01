@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">"设置"</string>
+    <string name="sketchfab">"上传到Sketchfab..."</string>
+    <string name="status">"状态："</string>
+    <string name="words">"视觉词："</string>
+    <string name="camera_button">"第一人称视角"</string>
+    <string name="library">"扫描库"</string>
+    <string name="new_scan">"新建扫描"</string>
+    <string name="pause">"停止"</string>
+    <string name="resume">"开始"</string>
+    <string name="backface_on">"背面"</string>
+    <string name="backface_off">"背面"</string>
+    <string name="light_on">"光照"</string>
+    <string name="light_off">"光照"</string>
+    <string name="wireframe">"线框"</string>
+    <string name="close_visualization">"关闭可视化"</string>
+    <string name="save_to_file">"导出OBJ/PLY..."</string>
+    <string name="share_to_sketchfab">"共享到Sketchfab..."</string>
+    <string name="start">"开始"</string>
+    <string name="nodes">"工作记忆中的节点："</string>
+    <string name="points">"点数："</string>
+    <string name="update_time">"更新时间（ms）："</string>
+    <string name="loop_closure">"回环节点 ID："</string>
+    <string name="free_memory">"可用内存（MB）："</string>
+    <string name="database_size">"数据库（MB）："</string>
+    <string name="total_loop">"回环次数："</string>
+    <string name="inliers">"内点："</string>
+    <string name="features">"特征："</string>
+    <string name="rehearsal">"节点合并相似度（%）："</string>
+    <string name="polygons">"多边形："</string>
+    <string name="memory">"已用内存（MB）："</string>
+    <string name="hypothesis">"回环假设得分（%）："</string>
+    <string name="fps">"渲染帧率："</string>
+    <string name="distance">"累计距离："</string>
+    <string name="gps">"GPS（经度、纬度、海拔、方位、误差）："</string>
+    <string name="env_sensors">"传感器："</string>
+    <string name="time">"时间："</string>
+    <string name="pref_title_rendering">"渲染"</string>
+    <string name="pref_title_density">"点云密度"</string>
+    <string name="pref_summary_density">"降低密度以缩短传输时间和内存。 提示 : 要对当前地图应用不同的密度 : 保存地图, 更改密度并重新打开同一地图 , 以在此密度下重新生成点云 。"</string>
+    <string name="pref_title_angle">"网格角度容差"</string>
+    <string name="pref_summary_angle">"最小多边形角度。 增加到垂直扫描到表面的强度 。"</string>
+    <string name="pref_title_triangle">"网格三角形大小"</string>
+    <string name="pref_summary_triangle">"以深度图像所创建的多边形的像素表示大小 。"</string>
+    <string name="pref_title_rendering_texture_decimation">"纹理分辨率"</string>
+    <string name="pref_summary_rendering_texture_decimation">"在线图像的纹理分辨率。 这不影响组合结果 。"</string>
+    <string name="pref_title_min_depth">"最小深度"</string>
+    <string name="pref_summary_min_depth">"最小深度以下的点数不设定 。"</string>
+    <string name="pref_title_depth">"最大深度"</string>
+    <string name="pref_summary_depth">"最大深度上的点不设定 。"</string>
+    <string name="pref_title_point_size">"点大小"</string>
+    <string name="pref_summary_point_size">"只绘制点云时点的大小 。"</string>
+    <string name="pref_title_blending">"混合"</string>
+    <string name="pref_summary_blending">"混合相近的表面，让重叠区域的颜色过渡更平滑。启用后渲染帧率可能降低。"</string>
+    <string name="pref_title_background_color">"背景颜色"</string>
+    <string name="pref_title_nodes_filtering">"节点过滤"</string>
+    <string name="pref_summary_nodes_filtering">"仅生成回环的最新点云 。"</string>
+    <string-array name="pref_density_keys">
+        <item>"最大值"</item>
+        <item>"高"</item>
+        <item>"低"</item>
+        <item>"很低"</item>
+    </string-array>
+    <string-array name="pref_depth_keys">
+        <item>"无限制"</item>
+        <item>"5 m"</item>
+        <item>"4.5 m"</item>
+        <item>"4 m"</item>
+        <item>"3.5 m"</item>
+        <item>"3 m"</item>
+        <item>"2.5 m"</item>
+        <item>"2 m"</item>
+        <item>"1.5 m"</item>
+        <item>"1 m"</item>
+    </string-array>
+    <string-array name="pref_triangle_keys">
+        <item>"6 像素"</item>
+        <item>"5 像素( 5)"</item>
+        <item>"4 像素"</item>
+        <item>"3 像素数"</item>
+        <item>"2 像素"</item>
+    </string-array>
+    <string-array name="pref_rendering_texture_decimation_keys">
+        <item>"最大值"</item>
+        <item>"高"</item>
+        <item>"低"</item>
+        <item>"很低"</item>
+    </string-array>
+    <string-array name="pref_background_color_keys">
+        <item>"白色"</item>
+        <item>"0.9"</item>
+        <item>"浅灰色"</item>
+        <item>"0.7"</item>
+        <item>"0.6"</item>
+        <item>"灰色"</item>
+        <item>"0.4"</item>
+        <item>"0.3"</item>
+        <item>"暗灰色"</item>
+        <item>"0.1"</item>
+        <item>"黑色"</item>
+    </string-array>
+    <string name="pref_title_mapping_sub">"建图..."</string>
+    <string name="pref_title_mapping">"建图"</string>
+    <string name="pref_summary_mapping">"用于微调的高级映射参数 。"</string>
+    <string name="pref_title_mapping_core">"核心"</string>
+    <string name="pref_title_mapping_database">"数据库"</string>
+    <string name="pref_title_camera_driver">"相机驱动程序"</string>
+    <string name="pref_summary_camera_driver">"用于捕捉 6DoF 配置和图像的 AR sdk。 需要一台TOF 相机来记录 3D 模型 。"</string>
+    <string name="pref_title_depth_from_motion">"由运动估计深度"</string>
+    <string name="pref_summary_depth_from_motion">"使用ARCore的深度 API 来从运动中计算深度图像。 如果手机有 TOF 相机并得到ARCore的支持, 结果应该更好。 目前只使用ARCoreNDK 驱动程序支持 。"</string>
+    <string name="pref_title_arcore_relocalization_acc_thr">"ARCore重新定位加速阈值"</string>
+    <string name="pref_summary_arcore_relocalization_acc_thr">"过滤ARCore的重新定位, 以避免在创建RTAB-Map地图时跳跃, 这会导致难以纠正的大型漂流错误。 设定加速度阈值以检测这些事件 。"</string>
+    <string name="pref_title_append">"追加模式"</string>
+    <string name="pref_summary_append">"恢复映射时, 等待当前映射的重新定位后再开始新映射 。"</string>
+    <string name="pref_title_resolution">"HD 模式"</string>
+    <string name="pref_summary_resolution">"如果您想要非常详细的纹理, 请保存颜色相机的 HD 图像 。 需要更多的内存 。"</string>
+    <string name="pref_title_smoothing">"平滑"</string>
+    <string name="pref_summary_smoothing">"平滑点云。"</string>
+    <string name="pref_title_depth_bleeding_error">"深度流出过滤错误"</string>
+    <string name="pref_summary_depth_bleeding_error">"过滤边缘的噪音深度点。"</string>
+    <string name="pref_title_fisheye">"鱼眼照相机"</string>
+    <string name="pref_summary_fisheye">"使用鱼眼相机代替彩色相机。 可能对某些设备无效 。"</string>
+    <string name="pref_title_update_rate">"更新率"</string>
+    <string name="pref_summary_update_rate">"将新节点添加到映射中的速率 。"</string>
+    <string name="pref_title_max_speed">"最大运动速度"</string>
+    <string name="pref_summary_max_speed">"当相机移动过快时拍摄的图像会被忽略,以避免模糊的纹理。"</string>
+    <string name="pref_title_time_thr">"时间上限"</string>
+    <string name="pref_summary_time_thr">"地图更新允许的最大时间。 如果在此阈值上方添加新节点的时间, 则会暂时忘记地图的某些旧部分, 以缩短下次更新的时间 。"</string>
+    <string name="pref_title_mem_thr">"内存上限"</string>
+    <string name="pref_summary_mem_thr">"工作记忆中保存的最大节点 。"</string>
+    <string name="pref_title_loop_thr">"回环阈值"</string>
+    <string name="pref_summary_loop_thr">"接受回环假设的阈值。 更高的值意味着在拒绝更好的回环的同时,更能防止错误的回环 。"</string>
+    <string name="pref_title_sim_thr">"相似性阈值"</string>
+    <string name="pref_summary_sim_thr">"连续图像被判为相同的相似度阈值。达到阈值时会增加对应节点的权重，背景变为深蓝色。"</string>
+    <string name="pref_title_min_inliers">"最少内点数"</string>
+    <string name="pref_summary_min_inliers">"接受回环的最低视觉内线 。"</string>
+    <string name="pref_title_opt_error">"最大优化错误"</string>
+    <string name="pref_summary_opt_error">"拒绝在地图中导致错误更正高于链接差异系数的环圈关闭 。"</string>
+    <string name="pref_title_features_voc">"已提取最大特性( 词汇表)"</string>
+    <string name="pref_summary_features_voc">"每张图像提取更多特征将产生更好的回环假设,但需要更多的时间处理。"</string>
+    <string name="pref_title_features">"最大特性解压缩( Loop 关闭)"</string>
+    <string name="pref_summary_features">"每幅图像提取更多特征可提高回环变换精度，但会增加处理时间。"</string>
+    <string name="pref_title_features_type">"特征类型"</string>
+    <string name="pref_summary_features_type">"BRIEF特性可快速计算, 但不会像FREAK那样旋转。 警告: 正在变化的特性类型将自动重置映射 !"</string>
+    <string name="pref_title_optimizer">"位姿图优化器"</string>
+    <string name="pref_summary_optimizer">"图表优化方法。"</string>
+    <string name="pref_title_optimize_end">"从图形结束优化"</string>
+    <string name="pref_summary_optimize_end">"地图的图形是从上一个节点优化的。 当回环时, 而不是跳过当前布局返回本地区域时, 地图会被移动 。 "</string>
+    <string name="pref_title_marker_detection">"ArUco标记检测"</string>
+    <string name="pref_summary_marker_detection">"可以检测到ArUco标记,以进行定位和图形优化。"</string>
+    <string name="pref_title_marker_detection_depth_error">"标记深度错误估算"</string>
+    <string name="pref_summary_marker_detection_depth_error">"标记的大小会自动初始化到第一个标记上。 所有标记的大小应该相同。 这个值是进行初始化以获得标记准确大小的最大深度错误。 越低, 相机越是从标记上直线来进行初始化, 但估计的大小会更准确 。"</string>
+    <string name="pref_title_keep_all_db">"在数据库中保存所有框架"</string>
+    <string name="pref_summary_keep_all_db">"不移动时丢弃的框仍然保存在数据库中。 有用于在RTAB-Map Desktop上重新播放扫描 。"</string>
+    <string name="pref_title_raw_scan_saved">"保存原始扫描"</string>
+    <string name="pref_summary_raw_scan_saved">"在数据库中保存原始点云。"</string>
+    <string name="pref_title_gps_saved">"保存GPS"</string>
+    <string name="pref_summary_gps_saved">"将GPS保存到数据库 。"</string>
+    <string name="pref_title_env_sensors_saved">"保存环境感应器"</string>
+    <string name="pref_summary_env_sensors_saved">"将Wifi的强度、温度、空气压力、光强度和相对湿度保存到数据库中。"</string>
+    <string name="pref_title_db_in_memory">"内存数据库"</string>
+    <string name="pref_summary_db_in_memory">"数据库保存在内存中, 以便快速访问。 设置为假以降低存取速度为代价减少内存使用。 此参数用于重置或打开数据库时 。"</string>
+    <string-array name="pref_camera_driver_keys">
+        <item>"自动"</item>
+        <item>"谷歌探戈 NDK"</item>
+        <item>"ARCoreNDK 组合键"</item>
+        <item>"AREngineNDK 组合键"</item>
+        <item>"ARCore爪哇语"</item>
+    </string-array>
+    <string-array name="pref_update_rate_keys">
+        <item>"最大"</item>
+        <item>"5 Hz"</item>
+        <item>"4 Hz"</item>
+        <item>"3 Hz"</item>
+        <item>"2 Hz"</item>
+        <item>"1 Hz"</item>
+        <item>"0.5 Hz"</item>
+    </string-array>
+    <string-array name="pref_arcore_relocalization_acc_thr_keys">
+        <item>"已禁用"</item>
+        <item>"10 g"</item>
+        <item>"9 g"</item>
+        <item>"8 g"</item>
+        <item>"7 g"</item>
+        <item>"6 g"</item>
+        <item>"5 g"</item>
+        <item>"4 g"</item>
+        <item>"3 g"</item>
+        <item>"2 g"</item>
+    </string-array>
+    <string-array name="pref_depth_bleeding_error_keys">
+        <item>"已禁用"</item>
+        <item>"2.5厘米长"</item>
+        <item>"5厘米(以百万计)"</item>
+        <item>"10分钟"</item>
+        <item>"15厘米"</item>
+        <item>"20厘米"</item>
+        <item>"25厘米(单位:千美元)"</item>
+        <item>"30厘米(单位:美元)"</item>
+    </string-array>
+    <string-array name="pref_max_speed_keys">
+        <item>"无限制"</item>
+        <item>"高"</item>
+        <item>"中"</item>
+        <item>"低"</item>
+        <item>"很低"</item>
+    </string-array>
+    <string-array name="pref_time_thr_keys">
+        <item>"无限制"</item>
+        <item>"1500 ms"</item>
+        <item>"1400 ms"</item>
+        <item>"1300 ms"</item>
+        <item>"1200 ms"</item>
+        <item>"1100 ms"</item>
+        <item>"1000 ms"</item>
+        <item>"900 ms"</item>
+        <item>"800 ms"</item>
+        <item>"700 ms"</item>
+        <item>"600 ms"</item>
+        <item>"500 ms"</item>
+        <item>"400 ms"</item>
+    </string-array>
+    <string-array name="pref_mem_thr_keys">
+        <item>"无限制"</item>
+        <item>"500个节点"</item>
+        <item>"400个节点"</item>
+        <item>"300个节点"</item>
+        <item>"200个节点"</item>
+        <item>"100个节点"</item>
+        <item>"50个节点"</item>
+    </string-array>
+    <string-array name="pref_sim_thr_keys">
+        <item>"已禁用"</item>
+        <item>"0.60"</item>
+        <item>"0.50"</item>
+        <item>"0.40"</item>
+        <item>"0.30"</item>
+        <item>"0.20"</item>
+        <item>"0.10"</item>
+    </string-array>
+    <string-array name="pref_opt_error_keys">
+        <item>"4x"</item>
+        <item>"3.5x"</item>
+        <item>"3x"</item>
+        <item>"2.5x"</item>
+        <item>"2x"</item>
+        <item>"1.5x"</item>
+        <item>"1x"</item>
+        <item>"0.5x"</item>
+        <item>"已禁用"</item>
+    </string-array>
+    <string-array name="pref_features_voc_keys">
+        <item>"无限制"</item>
+        <item>"1000"</item>
+        <item>"900"</item>
+        <item>"800"</item>
+        <item>"700"</item>
+        <item>"600"</item>
+        <item>"500"</item>
+        <item>"400"</item>
+        <item>"300"</item>
+        <item>"200"</item>
+        <item>"100"</item>
+        <item>"已禁用"</item>
+    </string-array>
+    <string-array name="pref_features_keys">
+        <item>"无限制"</item>
+        <item>"1000"</item>
+        <item>"900"</item>
+        <item>"800"</item>
+        <item>"700"</item>
+        <item>"600"</item>
+        <item>"500"</item>
+        <item>"400"</item>
+        <item>"300"</item>
+        <item>"200"</item>
+        <item>"100"</item>
+    </string-array>
+    <string-array name="pref_marker_detection_keys">
+        <item>"已禁用"</item>
+        <item>"4X4_50"</item>
+        <item>"4X4_100"</item>
+        <item>"4X4_250"</item>
+        <item>"4X4_1000"</item>
+        <item>"5X5_50"</item>
+        <item>"5X5_100"</item>
+        <item>"5X5_250"</item>
+        <item>"5X5_1000"</item>
+        <item>"6X6_50"</item>
+        <item>"6X6_100"</item>
+        <item>"6X6_250"</item>
+        <item>"6X6_1000"</item>
+        <item>"7X7_50"</item>
+        <item>"7X7_100"</item>
+        <item>"7X7_250"</item>
+        <item>"7X7_1000"</item>
+        <item>"ARUCO_ORIGINAL"</item>
+        <item>"四月一六五号"</item>
+        <item>"4月25日9号"</item>
+        <item>"4月36日h10号"</item>
+        <item>"四十六小时11分"</item>
+    </string-array>
+    <string-array name="pref_marker_detection_depth_error_keys">
+        <item>"1厘米 1个"</item>
+        <item>"2厘米 时间"</item>
+        <item>"3分钟"</item>
+        <item>"4分钟"</item>
+        <item>"5厘米(以百万计)"</item>
+        <item>"6分钟"</item>
+        <item>"7分钟"</item>
+        <item>"8分钟"</item>
+        <item>"9分钟"</item>
+        <item>"10分钟"</item>
+        <item>"15厘米"</item>
+        <item>"20厘米"</item>
+        <item>"30厘米(单位:美元)"</item>
+        <item>"40厘米(公里)"</item>
+        <item>"50厘米(单位:美元)"</item>
+        <item>"100厘米"</item>
+    </string-array>
+    <string name="pref_title_export_sub">"组合中..."</string>
+    <string name="pref_title_export">"正在拼接"</string>
+    <string name="pref_summary_export">"组装地图时使用的高级参数 。"</string>
+    <string name="pref_title_cloud_voxel">"Voxel 大小"</string>
+    <string name="pref_summary_cloud_voxel">"如果您不需要非常精确的点云, 您可以设置它来缩小输出点云的大小。 这也可以用于优化网格 。"</string>
+    <string name="pref_title_texture_size">"纹理大小"</string>
+    <string name="pref_summary_texture_size">"如果地图是大的, 您可能想要增加它, 以最大限度地实现纹理分辨率 。"</string>
+    <string name="pref_title_texture_count">"最大输出纹理"</string>
+    <string name="pref_summary_texture_count">"请注意,所有纹理仍被合并为可视化,但导出为多个文件。"</string>
+    <string name="pref_title_normal_k">"普通 K"</string>
+    <string name="pref_summary_normal_k">"创建网格时用于正常计算的最近的邻居 K 。"</string>
+    <string name="pref_title_max_texture_distance">"最大纹理距离"</string>
+    <string name="pref_summary_max_texture_distance">"多边形由此相机纹理的最大距离 。"</string>
+    <string name="pref_title_min_texture_cluster_size">"最小纹理簇大小"</string>
+    <string name="pref_summary_min_texture_cluster_size">"由相机纹理最小多边形群集大小。 这有助于过滤稀有的纹理多边形 。"</string>
+    <string name="pref_title_block_render">"组装时屏蔽导线"</string>
+    <string name="pref_summary_block_render">"暂停渲染可缩短拼接时间。拼接期间会暂时从内存清除用于渲染的点云和网格，以降低内存不足的风险。"</string>
+    <string-array name="pref_cloud_voxel_keys">
+        <item>"0.2 m"</item>
+        <item>"0.1 m"</item>
+        <item>"0.05 m"</item>
+        <item>"0.02 m"</item>
+        <item>"0.01 m"</item>
+        <item>"0.005 m"</item>
+        <item>"已禁用"</item>
+    </string-array>
+    <string-array name="pref_max_texture_distance_keys">
+        <item>"无限制"</item>
+        <item>"5 m"</item>
+        <item>"4.5 m"</item>
+        <item>"4 m"</item>
+        <item>"3.5 m"</item>
+        <item>"3 m"</item>
+        <item>"2.5 m"</item>
+        <item>"2 m"</item>
+    </string-array>
+    <string-array name="pref_min_texture_cluster_size_keys">
+        <item>"1000"</item>
+        <item>"500"</item>
+        <item>"200"</item>
+        <item>"100"</item>
+        <item>"50"</item>
+        <item>"10"</item>
+        <item>"已禁用"</item>
+    </string-array>
+    <string name="pref_title_optimized">"优化"</string>
+    <string name="pref_title_opt_voxel">"Voxel 大小"</string>
+    <string name="pref_summary_opt_voxel">"增加这种能力可以减少重建时间,而降低几何精确度。"</string>
+    <string name="pref_title_opt_depth">"重建深度"</string>
+    <string name="pref_summary_opt_depth">"减小此值可缩短重建时间，但会降低几何精度。最小多边形尺寸等于地图长度除以 2 的深度次方。选择「自动」时会自动确定深度，使多边形尺寸略小于 3 厘米。"</string>
+    <string name="pref_title_opt_color_radius">"颜色半径"</string>
+    <string name="pref_summary_opt_color_radius">"半径用于将点云的最接近的颜色转换为重建网格。 当用纹理组装时, 如果启用了清洁网格, 这将限制在洞中纹理的多边形数量 。"</string>
+    <string name="pref_title_opt_clean_white">"干净网格"</string>
+    <string name="pref_summary_opt_clean_white">"从无纹理或无色重建的多边形中清除网格。"</string>
+    <string name="pref_summary_opt_min_cluster_size">"贴图前可使用此选项过滤多边形。"</string>
+    <string name="pref_title_opt_min_cluster_size">"多边形过滤"</string>
+    <string-array name="pref_opt_depth_keys">
+        <item>"自动"</item>
+        <item>"12"</item>
+        <item>"11"</item>
+        <item>"10"</item>
+        <item>"9"</item>
+        <item>"8"</item>
+        <item>"7"</item>
+        <item>"6"</item>
+    </string-array>
+    <string-array name="pref_opt_color_radius_keys">
+        <item>"最接近"</item>
+        <item>"2 m"</item>
+        <item>"1 m"</item>
+        <item>"0.5 m"</item>
+        <item>"0.2 m"</item>
+        <item>"0.1 m"</item>
+        <item>"0.05 m"</item>
+        <item>"0.025 m"</item>
+        <item>"0.02 m"</item>
+        <item>"0.015 m"</item>
+        <item>"0.01 m"</item>
+        <item>"已禁用"</item>
+    </string-array>
+    <string-array name="pref_opt_min_cluster_size_keys">
+        <item>"只保留最大的组"</item>
+        <item>"保留全部多边形"</item>
+    </string-array>
+    <string name="pref_title_general">"常规"</string>
+    <string name="pref_title_gain_max_radius">"颜色校正半径"</string>
+    <string name="pref_summary_gain_max_radius">"执行颜色调整优化时，搜索对应像素使用的半径。"</string>
+    <string name="pref_title_cluster_ratio">"噪声过滤率"</string>
+    <string name="pref_summary_cluster_ratio">"大小小于最大组群比例的多边形组群,通过噪音过滤优化方式予以删除。"</string>
+    <string name="pref_title_notification_sound">"通知提示音"</string>
+    <string name="pref_summary_notification_sound">"在保存数据库或准备要导出的数据后,播放通知声音。"</string>
+    <string-array name="pref_cluster_ratio_keys">
+        <item>"仅保留最大"</item>
+        <item>"0.9"</item>
+        <item>"0.8"</item>
+        <item>"0.7"</item>
+        <item>"0.6"</item>
+        <item>"0.5"</item>
+        <item>"0.4"</item>
+        <item>"0.3"</item>
+        <item>"0.2"</item>
+        <item>"0.1"</item>
+        <item>"0.05"</item>
+        <item>"0.01"</item>
+    </string-array>
+    <string name="pref_title_presets">"预设"</string>
+    <string name="pref_title_open_button">"打开"</string>
+    <string name="pref_title_save_button">"保存"</string>
+    <string name="pref_title_remove_button">"移除"</string>
+    <string name="pref_title_reset_button">"恢复全部默认设置"</string>
+    <string name="title_activity_sketchfab">"线性法"</string>
+    <string name="hello_world">"你好,你们好!"</string>
+    <string name="action_settings">"设置"</string>
+</resources>

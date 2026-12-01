@@ -31,8 +31,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <QtGlobal>
 #include <QByteArray>
 #include <cstdio>
+#include "rtabmap/gui/rtabmap_gui_export.h"
+
+class QCoreApplication;
 
 namespace rtabmap {
+
+// Call before creating any widgets. Set RTABMAP_LANGUAGE=en to use the English UI.
+RTABMAP_GUI_EXPORT void installGuiTranslations(QCoreApplication & app);
 
 /**
  * On GNOME Wayland sessions, use XWayland (xcb) instead of the native Wayland

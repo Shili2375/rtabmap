@@ -25,6 +25,8 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <cstdlib>
+#include <string>
 #include "rtabmap/core/CameraRGBD.h"
 #include "rtabmap/core/CameraStereo.h"
 #include "rtabmap/core/util2d.h"
@@ -469,7 +471,10 @@ int main(int argc, char * argv[])
 		}
 		else
 		{
-			viewer = new pcl::visualization::CloudViewer("cloud");
+			const char * language = std::getenv("RTABMAP_LANGUAGE");
+			const bool english = language && (std::string(language) == "en" || std::string(language) == "EN");
+			const char * title = english ? "Point Cloud" : reinterpret_cast<const char *>(u8"\u70B9\u4E91");
+			viewer = new pcl::visualization::CloudViewer(title);
 		}
 
 		// to catch the ctrl-c
@@ -479,6 +484,7 @@ int main(int argc, char * argv[])
 
 		rtabmap::useXWaylandOnGnome(); // must be before QApplication
 		QApplication app(argc, argv);
+		rtabmap::installGuiTranslations(app);
 		EscapeFilter escapeFilter;
 		app.installEventFilter(&escapeFilter);
 		QLabel leftView;
@@ -572,11 +578,12 @@ int main(int argc, char * argv[])
 #endif
 		rtabmap::useXWaylandOnGnome(); // must be before QApplication
 		QApplication app(argc, argv);
+		rtabmap::installGuiTranslations(app);
 
 		rtabmap::CameraViewer cameraViewer;
 		UEventsManager::addHandler(&cameraViewer);
 
-		cameraViewer.setWindowTitle("Camera view");
+		cameraViewer.setWindowTitle(QCoreApplication::translate("CameraRGBD", "Camera view"));
 		cameraViewer.resize(1280, 480);
 
 		rtabmap::SensorCaptureThread cameraThread(camera);
