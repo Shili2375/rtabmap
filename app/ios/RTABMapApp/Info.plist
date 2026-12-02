@@ -4,6 +4,12 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>RTAB-Map 简中版</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIcons</key>
@@ -27,9 +33,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used for scanning (ideally with LiDAR).</string>
+	<string>相机用于扫描。建议配合 LiDAR 使用。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>The GPS is used when GPS option is enabled in Settings-&gt;Mapping...</string>
+	<string>在「设置 → 建图」中开启 GPS 后，应用会使用位置信息。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

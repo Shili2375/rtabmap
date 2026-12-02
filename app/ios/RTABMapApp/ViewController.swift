@@ -10,8 +10,13 @@ import ARKit
 import Zip
 import StoreKit
 
+private let simplifiedChineseBundle: Bundle = {
+    guard let resources = Bundle.main.resourceURL else { return .main }
+    return Bundle(url: resources.appendingPathComponent("zh-Hans.lproj", isDirectory: true)) ?? .main
+}()
+
 func localized(_ message: String) -> String {
-    return NSLocalizedString(message, comment: "")
+    return simplifiedChineseBundle.localizedString(forKey: message, value: message, table: nil)
 }
 
 extension Array {

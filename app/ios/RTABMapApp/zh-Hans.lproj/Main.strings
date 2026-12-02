@@ -1,9 +1,9 @@
 "KlF-4H-k6I.text" = "标签";
-"012-W3-dOS.normalTitle" = "关闭可视化";
-"9oq-op-NGV.normalTitle" = "关闭相机";
+"012-W3-dOS.normalTitle" = "关闭三维预览";
+"9oq-op-NGV.normalTitle" = "停止相机";
 "Jj4-ow-MwD.normalTitle" = "新建建图会话";
-"3Sc-lx-YKH.normalTitle" = "导出OBJ-PLY";
-"JMv-UE-cvK.text" = "烤面包标签";
+"3Sc-lx-YKH.normalTitle" = "导出 OBJ / PLY";
+"JMv-UE-cvK.text" = "提示";
 "wOV-tT-ZlN.normalTitle" = "停止测量";
 "kZt-ct-4KD.text" = "设备不受支持";
-"4Js-Hw-3QU.text" = "此应用需要支持 LiDAR 的设备，例如第二代 11 英寸 iPad Pro 或第四代 12.9 英寸 iPad Pro。";
+"4Js-Hw-3QU.text" = "三维扫描需要配备 LiDAR 的设备，例如支持 LiDAR 的 iPhone Pro 或 iPad Pro。";

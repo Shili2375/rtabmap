@@ -1,11 +1,11 @@
 "If you don't need a very precise point cloud, you can set this to reduce the output point cloud size. This is also used for optimized mesh." = "如果您不需要非常精确的点云, 您可以设置它来缩小输出点云的大小。 这也可以用于优化网格 。";
 "Voxel Size" = "Voxel 大小";
-"20 cm" = "20厘米";
-"10 cm" = "10分钟";
-"5 cm" = "5厘米(以百万计)";
-"2 cm" = "2厘米 时间";
-"1 cm" = "1厘米 1个";
-"0.5 cm" = "0.5厘米";
+"20 cm" = "20 cm";
+"10 cm" = "10 cm";
+"5 cm" = "5 cm";
+"2 cm" = "2 cm";
+"1 cm" = "1 cm";
+"0.5 cm" = "0.5 cm";
 "Disabled" = "已禁用";
 "If the map is large, you may want to increase this to maximize the texture resolution." = "如果地图是大的, 您可能想要增加它, 以最大限度地实现纹理分辨率 。";
 "Texture Size" = "纹理大小";

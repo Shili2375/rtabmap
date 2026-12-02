@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - master
+      - l10n/zh-CN
   pull_request:
     branches:
       - '**'
@@ -125,6 +126,30 @@ jobs:
 
       # The .ipa only feeds the artifact below; neither is needed in the merge
       # queue, where the build itself is the check.
+      - name: Verify Simplified Chinese in built app
+        if: github.ref == 'refs/heads/l10n/zh-CN'
+        run: |
+          set -euo pipefail
+          app="$PWD/build/Build/Products/Release-iphoneos/RTABMapApp.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.introlab.rtabmap.zh"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDevelopmentRegion' "$app/Info.plist")" = "zh-Hans"
+          plutil -lint "$app/zh-Hans.lproj/InfoPlist.strings" "$app/zh-Hans.lproj/Main.strings" "$app/Settings.bundle/zh-Hans.lproj/Root.strings"
+          RTABMAP_APP_PATH="$app" xcrun swift - <<'SWIFT'
+          import Foundation
+          let app = Bundle(path: ProcessInfo.processInfo.environment["RTABMAP_APP_PATH"]!)!
+          let preferred = Bundle.preferredLocalizations(from: app.localizations.filter { $0 != "Base" }, forPreferences: ["en-US"])
+          precondition(preferred.first == "zh-Hans", "English-language device would choose \(preferred)")
+          let resources = app.resourceURL!
+          let chinese = Bundle(url: resources.appendingPathComponent("zh-Hans.lproj", isDirectory: true))!
+          for (key, translation) in [
+              "Welcome": "欢迎", "New Mapping Session": "新建建图会话",
+              "Loop closure detected!": "检测到回环！", "Library": "扫描库",
+              "Textured Mesh": "带纹理网格", "Export Scan": "导出扫描"
+          ] {
+              precondition(chinese.localizedString(forKey: key, value: key, table: nil) == translation, "Missing translation: \(key)")
+          }
+          SWIFT
+
       - name: Package app (unsigned .ipa)
         if: github.event_name != 'merge_group'
         run: |
