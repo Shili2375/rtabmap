@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D84E2F19A1814B7BAF0091E1 /* ScannerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84E2F19A1814B7BAF0091E2 /* ScannerSettingsView.swift */; };
 		AA5747D991001A3C00000101 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA5747D991001A3C00000102 /* Localizable.strings */; };
 		AA5747D991001A3C00000201 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA5747D991001A3C00000202 /* InfoPlist.strings */; };
 		4E0D83832621F52C00C879AC /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 4E0D83822621F52C00C879AC /* Settings.bundle */; };
@@ -130,6 +131,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D84E2F19A1814B7BAF0091E2 /* ScannerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTABMapApp/ScannerSettingsView.swift; sourceTree = "<group>"; };
 		AA5747D991001A3C00000303 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/Main.strings"; sourceTree = "<group>"; };
 		AA5747D991001A3C00000103 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		AA5747D991001A3C00000203 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "RTABMapApp/zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -485,6 +487,7 @@
 				4EE016E1259BE96A008CCE65 /* RTABMapApp-Bridging-Header.h */,
 				4EE016B0259BE441008CCE65 /* SceneDelegate.swift */,
 				4EE016AF259BE441008CCE65 /* ViewController.swift */,
+				D84E2F19A1814B7BAF0091E2 /* ScannerSettingsView.swift */,
 				4EF47AD7308D4FBB00CAA660 /* LibraryAlertController.swift */,
 				4EE016BF259BE464008CCE65 /* Main.storyboard */,
 				AA5747D991001A3C00000102 /* Localizable.strings */,
@@ -866,6 +869,7 @@
 				4EFD0BC0259D50A800575D88 /* scene.cpp in Sources */,
 				4E2C516825A63119005CEDBD /* VerticalScrollerView.swift in Sources */,
 				4EE016B3259BE441008CCE65 /* ViewController.swift in Sources */,
+				D84E2F19A1814B7BAF0091E1 /* ScannerSettingsView.swift in Sources */,
 				4E2C516725A63119005CEDBD /* DatabaseView.swift in Sources */,
 				4EF47AD8308D4FD400CAA660 /* LibraryAlertController.swift in Sources */,
 				4EFD0BAA259D501E00575D88 /* triangle.cpp in Sources */,
@@ -1069,7 +1073,7 @@
 				CODE_SIGN_ENTITLEMENTS = RTABMapApp/RTABMapApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 3RRB6NV8U9;
 				EXCLUDED_ARCHS = "";
@@ -1130,7 +1134,7 @@
 				CODE_SIGN_ENTITLEMENTS = RTABMapApp/RTABMapApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 3RRB6NV8U9;
 				FRAMEWORK_SEARCH_PATHS = (

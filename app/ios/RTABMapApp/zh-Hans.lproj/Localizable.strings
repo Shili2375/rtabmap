@@ -181,3 +181,4 @@
 "Updating scene..." = "正在更新场景…";
 "Created clouds %@" = "已创建点云 %@";
 "Connecting to database %@, path is invalid!" = "无法连接到数据库 %@，路径无效！";
+"Done" = "完成";

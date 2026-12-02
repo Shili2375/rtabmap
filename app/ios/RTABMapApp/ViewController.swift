@@ -9,6 +9,7 @@ import GLKit
 import ARKit
 import Zip
 import StoreKit
+import SwiftUI
 
 private let simplifiedChineseBundle: Bundle = {
     guard let resources = Bundle.main.resourceURL else { return .main }
@@ -1022,15 +1023,14 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         let settingsMenu = UIMenu(title: localized("Settings"), options: .displayInline, children: [visibilityMenu,
             UIAction(title: localized("Settings"), image: UIImage(systemName: "gearshape.2"), attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
-                guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
-                    return
-                }
-
-                if UIApplication.shared.canOpenURL(settingsUrl) {
-                    UIApplication.shared.open(settingsUrl, completionHandler: { (success) in
-                        print("Settings opened: \(success)") // Prints true
-                    })
-                }
+                let settings = ScannerSettingsView(
+                    onClose: { [weak self] in self?.dismiss(animated: true) },
+                    onChange: { [weak self] in
+                        guard let self = self else { return }
+                        self.updateState(state: self.mState)
+                    }
+                )
+                self.present(UIHostingController(rootView: settings), animated: true)
             }),
             UIAction(title: localized("Restore All Default Settings"), attributes: actionSettingsEnabled ? [] : .disabled, state: .off, handler: { _ in
                 

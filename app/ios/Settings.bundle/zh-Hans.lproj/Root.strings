@@ -71,7 +71,7 @@
 "Nodes Filtering" = "节点过滤";
 "General" = "常规";
 "Mapping..." = "建图…";
-"Assembling..." = "组合中…";
+"Assembling..." = "拼接与导出…";
 "Optimization" = "优化";
 "Color CorrectionRadius is used to find pixel correspondences for Adjust Colors optimization. Noise Filtering Ratio is used to remove polygon clusters smaller than this ratio of the largest cluster during Noise Filtering optimization." = "色彩校正Radius 用于查找像素对应物以优化颜色。 噪音过滤率用于删除比噪音过滤优化期间最大组合体比例较小的多边形集群 。";
 "Color Correction Radius" = "颜色校正半径";
@@ -92,8 +92,8 @@
 "0.01" = "0.01";
 "Measuring" = "测量";
 "System of Units" = "单位系统";
-"Metric" = "度数";
-"Imperial" = "帝国";
+"Metric" = "公制";
+"Imperial" = "英制";
 "Text Size" = "文本大小";
 "25 cm" = "25 cm";
 "15 cm" = "15 cm";

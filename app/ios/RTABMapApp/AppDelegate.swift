@@ -8,15 +8,20 @@
 import UIKit
 import ARKit
 
+func scannerSettingsPlist(named name: String) -> [String: Any]? {
+    guard let url = Bundle.main.url(forResource: name, withExtension: "plist", subdirectory: "Settings.bundle") else {
+        return nil
+    }
+    return NSDictionary(contentsOf: url) as? [String: Any]
+}
+
 func setDefaultsFromSettingsBundle() {
     
     let plistFiles = ["Root", "Mapping", "Assembling"]
     
     for plistName in plistFiles {
         //Read PreferenceSpecifiers from Root.plist in Settings.Bundle
-        if let settingsURL = Bundle.main.url(forResource: plistName, withExtension: "plist", subdirectory: "Settings.bundle"),
-            let settingsPlist = NSDictionary(contentsOf: settingsURL),
-            let preferences = settingsPlist["PreferenceSpecifiers"] as? [NSDictionary] {
+        if let preferences = scannerSettingsPlist(named: plistName)?["PreferenceSpecifiers"] as? [[String: Any]] {
 
             for prefSpecification in preferences {
 
