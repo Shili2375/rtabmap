@@ -13,9 +13,14 @@ on:
       - '**'
   merge_group:
   workflow_dispatch:
+    inputs:
+      intel_host:
+        description: Use an Intel Mac when Apple Silicon hosts are busy
+        type: boolean
+        default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ inputs.intel_host && '-intel' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -60,7 +65,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     # macos-26 (Tahoe) ships Xcode 26.x, matching the toolchain used to build the prebuilt libraries.
-    runs-on: macos-26
+    runs-on: ${{ inputs.intel_host && 'macos-26-intel' || 'macos-26' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +79,13 @@ jobs:
         run: |
           xcodebuild -version
           cmake --version || brew install cmake
+
+      - name: Check space geometry and dimension constraints
+        if: github.ref == 'refs/heads/l10n/zh-CN'
+        run: |
+          c++ -std=c++17 -O2 tools/SpaceRebuild/SpacePlanTest.cpp -o "$RUNNER_TEMP/space-test"
+          "$RUNNER_TEMP/space-test"
+          python3 -B tools/SpaceRebuild/test_rebuild.py
 
       - name: Cache prebuilt dependencies archive
         id: deps-cache
