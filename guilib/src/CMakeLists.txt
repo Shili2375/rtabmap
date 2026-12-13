@@ -50,6 +50,8 @@ ENDIF()
 
 SET(SRC_FILES 
 	./MainWindow.cpp
+	./DatabaseTools.h
+	./DatabaseTools.cpp
 	./QtPlatform.cpp
 	./PreferencesDialog.cpp
 	./KeypointItem.cpp

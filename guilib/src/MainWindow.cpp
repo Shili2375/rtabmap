@@ -27,6 +27,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rtabmap/gui/MainWindow.h"
 
+#include "DatabaseTools.h"
 #include "ui_mainWindow.h"
 #include "GuiUtil.h"
 
@@ -366,6 +367,8 @@ MainWindow::MainWindow(PreferencesDialog * prefDialog, QWidget * parent, bool sh
 	connect(_ui->actionSave_GUI_config, SIGNAL(triggered()), this, SLOT(saveConfigGUI()));
 	connect(_ui->actionNew_database, SIGNAL(triggered()), this, SLOT(newDatabase()));
 	connect(_ui->actionOpen_database, SIGNAL(triggered()), this, SLOT(openDatabase()));
+	new RecentDatabases(_ui->menuFile, _ui->actionOpen_database,
+			[this](const QString & path) { this->openDatabase(path); });
 	connect(_ui->actionClose_database, SIGNAL(triggered()), this, SLOT(closeDatabase()));
 	connect(_ui->actionEdit_database, SIGNAL(triggered()), this, SLOT(editDatabase()));
 	connect(_ui->actionStart, SIGNAL(triggered()), this, SLOT(startDetection()));
@@ -440,6 +443,16 @@ MainWindow::MainWindow(PreferencesDialog * prefDialog, QWidget * parent, bool sh
 	connect(_ui->actionOpen_working_directory, SIGNAL(triggered()), SLOT(openWorkingDirectory()));
 #else
 	_ui->menuEdit->removeAction(_ui->actionOpen_working_directory);
+#endif
+
+#ifdef Q_OS_WIN
+	const QString desk = QApplication::applicationDirPath() + "/SurveyDesk/SurveyDesk.exe";
+	if(QFileInfo(desk).isFile())
+	{
+		QAction * survey = _ui->menuTools->addAction(tr("Survey Desk..."));
+		survey->setData(desk);
+		connect(survey, SIGNAL(triggered()), this, SLOT(openSurveyDesk()));
+	}
 #endif
 
 	//Settings menu
@@ -1073,6 +1086,28 @@ void MainWindow::processOdometry(const rtabmap::OdometryEvent & odom, bool dataI
 			"  Green = Inliers\n"
 			"  Yellow = Not matched features from previous frame(s)\n"
 			"  Red = Outliers"));
+	}
+
+	// Survey Desk opts in per launch. The stream contains no image or pose data.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
+	static const QString surveyLog = qEnvironmentVariable("RTABMAP_SURVEY_LOG");
+#else
+	static const QString surveyLog = QString::fromLocal8Bit(qgetenv("RTABMAP_SURVEY_LOG"));
+#endif
+	if(!surveyLog.isEmpty())
+	{
+		static QFile stream(surveyLog);
+		if(stream.isOpen() || stream.open(QIODevice::WriteOnly | QIODevice::Append))
+		{
+			const OdometryInfo & info = odom.info();
+			const float ratio = info.reg.matches > 0 ? float(info.reg.inliers)/info.reg.matches :
+					(info.reg.icpInliersRatio > 0 ? info.reg.icpInliersRatio : -1.0f);
+			const double speed = !info.transform.isNull() && info.interval > 0 ?
+					info.transform.getNorm()/info.interval : -1.0;
+			stream.write(QByteArray::number(odom.pose().isNull() ? 1 : 0) + "," +
+					QByteArray::number(ratio) + "," + QByteArray::number(speed) + "\n");
+			stream.flush();
+		}
 	}
 
 	Transform pose = odom.pose();
@@ -4644,6 +4679,44 @@ void MainWindow::updateGraphView()
 	}
 }
 
+static QString chooseDatabaseFile(QWidget * parent, const QString & title, const QString & suggested)
+{
+	QFileDialog dialog(parent, title, suggested, MainWindow::tr("RTAB-Map database files (*.db)"));
+	dialog.setAcceptMode(QFileDialog::AcceptSave);
+	dialog.setDefaultSuffix("db");
+	if(dialog.exec() != QDialog::Accepted)
+	{
+		return QString();
+	}
+	const QString path = dialog.selectedFiles().value(0);
+	if(QFileInfo(path).fileName().compare("rtabmap.tmp.db", Qt::CaseInsensitive) == 0)
+	{
+		QMessageBox::warning(parent, title, MainWindow::tr("This name is reserved for temporary databases. Choose another name."));
+		return QString();
+	}
+	return path;
+}
+
+static void saveDatabaseFile(QWidget * parent, const QString & source, const QString & target)
+{
+	const DatabaseSaveResult result = saveClosedDatabase(source, target);
+	if(result == SaveFailed)
+	{
+		const QString msg = MainWindow::tr("Could not save to %1. Check available space, permissions and whether the database is in use. Temporary database path: %2").arg(target, source);
+		UERROR("%s", msg.toStdString().c_str());
+		QMessageBox::critical(parent, MainWindow::tr("Database save failed"), msg);
+		return;
+	}
+	RecentDatabases::remember(target);
+	QString msg = MainWindow::tr("Database saved to \"%1\".").arg(target);
+	if(result == SavedWithTemporaryCopy)
+	{
+		msg += "\n" + MainWindow::tr("The temporary copy could not be removed: %1").arg(source);
+	}
+	UINFO("%s", msg.toStdString().c_str());
+	QMessageBox::information(parent, MainWindow::tr("Database saved!"), msg);
+}
+
 void MainWindow::processRtabmapEventInit(int status, const QString & info)
 {
 	if((RtabmapEventInit::Status)status == RtabmapEventInit::kInitializing)
@@ -4659,6 +4732,7 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 
 		if(!_openedDatabasePath.isEmpty())
 		{
+			RecentDatabases::remember(_openedDatabasePath);
 			this->downloadAllClouds();
 		}
 	}
@@ -4681,34 +4755,7 @@ void MainWindow::processRtabmapEventInit(int status, const QString & info)
 			{
 				if(!_newDatabasePathOutput.isEmpty())
 				{
-					bool removed = true;
-					if(QFile::exists(_newDatabasePathOutput))
-					{
-						removed = QFile::remove(_newDatabasePathOutput);
-					}
-					if(removed)
-					{
-						if(QFile::rename(_newDatabasePath, _newDatabasePathOutput))
-						{
-							const QString msg = tr("Database saved to \"%1\".").arg(_newDatabasePathOutput);
-							UINFO("%s", msg.toStdString().c_str());
-							QMessageBox::information(this, tr("Database saved!"), msg);
-						}
-						else
-						{
-							const QString msg = tr("Failed to rename temporary database from \"%1\" to \"%2\".")
-									.arg(_newDatabasePath, _newDatabasePathOutput);
-							UERROR("%s", msg.toStdString().c_str());
-							QMessageBox::critical(this, tr("Closing failed!"), msg);
-						}
-					}
-					else
-					{
-						const QString msg = tr("Failed to overwrite the database \"%1\". The temporary database is still correctly saved at \"%2\".")
-								.arg(_newDatabasePathOutput, _newDatabasePath);
-						UERROR("%s", msg.toStdString().c_str());
-						QMessageBox::critical(this, tr("Closing failed!"), msg);
-					}
+					saveDatabaseFile(this, _newDatabasePath, _newDatabasePathOutput);
 				}
 				else if(QFile::remove(_newDatabasePath))
 				{
@@ -5568,6 +5615,25 @@ void MainWindow::saveConfigGUI()
 	PreferencesDialog::restoreConfigOwnership(_preferencesDialog->getIniFilePath());
 }
 
+void MainWindow::openSurveyDesk()
+{
+	QAction * action = qobject_cast<QAction *>(sender());
+	if(!action)
+	{
+		return;
+	}
+	QStringList args;
+	const QString path = _openedDatabasePath.isEmpty() ? _newDatabasePath : _openedDatabasePath;
+	if(!path.isEmpty())
+	{
+		args << "--monitor" << QFileInfo(path).absoluteFilePath();
+	}
+	if(!QProcess::startDetached(action->data().toString(), args))
+	{
+		QMessageBox::warning(this, tr("Survey Desk..."), tr("Could not start Survey Desk."));
+	}
+}
+
 void MainWindow::newDatabase()
 {
 	if(_state != MainWindow::kIdle)
@@ -5624,20 +5690,12 @@ void MainWindow::newDatabase()
 			{
 				_recovering = false;
 				progressDialog->setValue(progressDialog->maximumSteps());
-				QString newPath = QFileDialog::getSaveFileName(this, tr("Save recovered database"), _preferencesDialog->getWorkingDirectory()+QDir::separator()+QString("recovered.db"), tr("RTAB-Map database files (*.db)"));
-				if(newPath.isEmpty())
+				const QString newPath = chooseDatabaseFile(this, tr("Save recovered database"),
+						_preferencesDialog->getWorkingDirectory()+QDir::separator()+QString("recovered.db"));
+				if(!newPath.isEmpty())
 				{
-					return;
+					saveDatabaseFile(this, QString::fromStdString(databasePath), newPath);
 				}
-				if(QFileInfo(newPath).suffix() == "")
-				{
-					newPath += ".db";
-				}
-				if(QFile::exists(newPath))
-				{
-					QFile::remove(newPath);
-				}
-				QFile::rename(databasePath.c_str(), newPath);
 				return;
 			}
 			else
@@ -5692,7 +5750,8 @@ void MainWindow::openDatabase(const QString & path, const ParametersMap & overri
 		DBDriver * driver = DBDriver::create();
 		if(driver->openConnection(value, false))
 		{
-			ParametersMap parameters = driver->getLastParameters();
+			const ParametersMap stored = driver->getLastParameters();
+			ParametersMap parameters = stored;
 			driver->closeConnection(false);
 			delete driver;
 
@@ -5745,18 +5804,13 @@ void MainWindow::openDatabase(const QString & path, const ParametersMap & overri
 					}
 				}
 
-				if(differentParameters.size())
+				if(!differentParameters.empty())
 				{
-					int r = QMessageBox::question(this,
-							tr("Update parameters..."),
-							tr("The %1 using %2 different parameter(s) than "
-							   "those currently set in Preferences. Do you want "
-							   "to use those parameters?")
-							   .arg(overridedParameters.empty()?tr("database is"):tr("database and input arguments are"))
-							   .arg(differentParameters.size()),
-							QMessageBox::Yes | QMessageBox::No,
-							QMessageBox::Yes);
-					if(r == QMessageBox::Yes)
+					ParameterReview review(this, currentParameters, differentParameters,
+							overridedParameters, stored, Parameters::getDescription);
+					review.exec();
+					differentParameters = review.selection();
+					if(!differentParameters.empty())
 					{
 						_preferencesDialog->updateParameters(differentParameters);
 					}
@@ -5796,15 +5850,10 @@ bool MainWindow::closeDatabase()
 			QString newName = QDateTime::currentDateTime().toString("yyMMdd-hhmmss");
 			QString newPath = _preferencesDialog->getWorkingDirectory()+QDir::separator()+newName+".db";
 
-			newPath = QFileDialog::getSaveFileName(this, tr("Save database"), newPath, tr("RTAB-Map database files (*.db)"));
+			newPath = chooseDatabaseFile(this, tr("Save database"), newPath);
 			if(newPath.isEmpty())
 			{
 				return false;
-			}
-
-			if(QFileInfo(newPath).suffix() == "")
-			{
-				newPath += ".db";
 			}
 
 			_newDatabasePathOutput = newPath;
@@ -8683,28 +8732,14 @@ void MainWindow::changeState(MainWindow::State newState)
 		}
 	}
 	actions = _ui->menuFile->actions();
-	if(actions.size()==16)
+	// Hide the separators next to database actions in monitoring mode.
+	for(int i=1; i<actions.size(); ++i)
 	{
-		if(actions.at(2)->isSeparator())
+		if(actions.at(i)->isSeparator() &&
+				(actions.value(i+1) == _ui->actionSave_GUI_config || actions.value(i+1) == _ui->actionClose_database))
 		{
-			actions.at(2)->setVisible(!monitoring);
+			actions.at(i)->setVisible(!monitoring);
 		}
-		else
-		{
-			UWARN("Menu File separators have not the same order.");
-		}
-		if(actions.at(12)->isSeparator())
-		{
-			actions.at(12)->setVisible(!monitoring);
-		}
-		else
-		{
-			UWARN("Menu File separators have not the same order.");
-		}
-	}
-	else
-	{
-		UWARN("Menu File actions size has changed (%d)", (int)actions.size());
 	}
 	actions = _ui->menuProcess->actions();
 	if(actions.size()>=2)

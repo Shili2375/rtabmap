@@ -150,6 +150,7 @@ protected Q_SLOTS:
 	virtual void deleteMemory();
 
 protected Q_SLOTS:
+	void openSurveyDesk();
 	void beep();
 	void cancelProgress();
 	void configGUIModified();

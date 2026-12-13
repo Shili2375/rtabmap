@@ -646,7 +646,7 @@
         </message>
         <message>
             <source>Inliers:</source>
-            <translation>内线 :</translation>
+            <translation>内点数：</translation>
         </message>
         <message>
             <source>0</source>
@@ -1465,7 +1465,7 @@
         </message>
         <message>
             <source>Floor filtering height. This is done in map frame.</source>
-            <translation>地板过滤高度。 这是在地图框中完成的 。</translation>
+            <translation>地面过滤高度，在 /map 坐标系中计算。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Search radius.</source>
@@ -1481,7 +1481,7 @@
         </message>
         <message>
             <source>Ceiling filtering height. This is done in map frame.</source>
-            <translation>最高过滤高度。 这是在地图框中完成的 。</translation>
+            <translation>天花板过滤高度，在 /map 坐标系中计算。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Off-Axis Filtering</source>
@@ -2069,7 +2069,7 @@ Guidelines: 4 times the voxel size, 0.025 for voxel=0.</source>
         </message>
         <message>
             <source>Flatten radius (0=disabled).</source>
-            <translation>平方圆(0=残疾)。</translation>
+            <translation>展平半径。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Organized Meshing</source>
@@ -4250,7 +4250,7 @@ p, li { 白色空间: 预行;}
         </message>
         <message>
             <source>Show only inliers.</source>
-            <translation>只显示内线 。</translation>
+            <translation>仅显示内点。</translation>
         </message>
         <message>
             <source>Warning theshold:
@@ -4300,15 +4300,15 @@ Show a yellow background when the number of odometry inliers goes under this thr
         </message>
         <message>
             <source>Voxel filtering size (0=disabled).</source>
-            <translation>Voxel 过滤大小( 0 = 残疾) 。</translation>
+            <translation>体素滤波的体素边长。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Floor filtering height (0=Disabled). This is done in /map frame.</source>
-            <translation>地板过滤高度( 0 = 残疾) 。 在 / 映射框中完成 。</translation>
+            <translation>地面过滤高度，在 /map 坐标系中计算。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Ceiling filtering height (0=Disabled). This is done in /map frame.</source>
-            <translation>上限过滤高度( 0 = 残疾) 。 在/ 映射框中完成 。</translation>
+            <translation>天花板过滤高度，在 /map 坐标系中计算。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Normal radius search. If not 0, normals will be computed and added to created cloud for visualization (keys  7, 8 and 9).</source>
@@ -4328,7 +4328,7 @@ Show a yellow background when the number of odometry inliers goes under this thr
         </message>
         <message>
             <source>Noise filtering radius (0=disabled). Done after voxel filtering.</source>
-            <translation>噪音过滤半径 (0 =残疾) 。 在 voxel 过滤后完成 。</translation>
+            <translation>体素滤波后的噪声过滤半径。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Noise filtering min neighbors.</source>
@@ -6030,7 +6030,7 @@ when using the file type, logs are saved in LogRtabmap.txt (located in the worki
         </message>
         <message>
             <source>Search radius for normals computation (0=disabled). Useful if the ICP registration approach is point to plane.</source>
-            <translation>搜索正常计算半径( 0 =残疾) 。 如果ICP注册方法指向平面, 则有用 。</translation>
+            <translation>计算法向量的搜索半径，适用于点到平面的 ICP 配准。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Voxel size for uniform sampling. Note that it is done after downsampling.</source>
@@ -6042,7 +6042,7 @@ when using the file type, logs are saved in LogRtabmap.txt (located in the worki
         </message>
         <message>
             <source>K nearest neighbors for normals computation (0=disabled, 20 can be a good default value). Useful if the ICP registration approach is point to plane.</source>
-            <translation>K 最近的邻居用于正常计算( 0 = 残疾, 20 可以是一个很好的默认值 ) 。 如果ICP注册方法指向平面, 则有用 。</translation>
+            <translation>计算法向量的近邻点数，适用于点到平面的 ICP 配准。建议从 20 开始，设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Force ground normals to be all upward (e.g., 0.8). Useful to make sure Velodyne's scans on ground have all normals upward. 0 means disabled.</source>
@@ -6719,7 +6719,7 @@ see Sqlite3 doc 'PRAGMA temp_store'.</source>
         </message>
         <message>
             <source>Quantize float descriptors (e.g., SIFT, SURF, SuperPoint) on 8 or 16 bits to reduce the database size (0=disabled). Descriptors are quantized right after extraction, so that loop closure detection gives the same results than after reloading the database. Ignored for databases with version &lt; 0.25.</source>
-            <translation>以 8 或 16 位数量化浮标描述符( 如SIFT、SURF、SuperPoint , 以缩小数据库大小( 0 = 残疾 ) 。 提取后对描述符进行量化, 这样循环封闭检测的结果与重新装入数据库的结果相同。 对于版本 &lt; 0.25 的数据库, 忽略了此值 。</translation>
+            <translation>将浮点描述符（如 SIFT、SURF、SuperPoint）量化为 8 位或 16 位以减小数据库体积。设为 0 表示禁用。提取后立即量化，使重新加载数据库前后的回环检测结果一致。版本低于 0.25 的数据库忽略此项。</translation>
         </message>
         <message>
             <source>Prediction probabilities for each loop closure event:</source>
@@ -6795,7 +6795,7 @@ see Sqlite3 doc 'PRAGMA temp_store'.</source>
         </message>
         <message>
             <source>Fundamental Matrix : Distance (pixels) for inliers.</source>
-            <translation>基本矩阵 : 内线的距离( 像素) 。</translation>
+            <translation>基础矩阵的内点距离阈值（像素）。</translation>
         </message>
         <message>
             <source>Fundamental Matrix : Ransac performance.</source>
@@ -6845,7 +6845,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Reject loop closures/localizations if the distance from the map is over this distance (0=disabled).</source>
-            <translation>如果距离地图的距离超过此距离( 0=残疾),则拒绝回环/定位 。</translation>
+            <translation>与地图的距离超过此值时，拒绝回环或定位结果。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Force odometry poses to be 3DoF if Motion Estimation is 3DoF.</source>
@@ -6937,7 +6937,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Maximum local locations retrieved (0=disabled) near the current pose in the local map or on the current planned path (those on the planned path have priority).</source>
-            <translation>在本地地图或当前计划路径(计划路径上的路径为优先位置)中接近当前布局的最大本地位置(0=残疾)已检索到。</translation>
+            <translation>在局部地图或规划路径上，检索当前位姿附近位置的最大数量。优先检索路径上的位置。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Maximum linear speed to update the map (0 means not limit). </source>
@@ -7021,7 +7021,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Reject loop closures if optimization error ratio is greater than this value (0=disabled). Ratio is computed as absolute error over standard deviation of each link. This will help to detect when a wrong loop closure is added to the graph. If used with robust graph optimization, the disabled loop closure links will be removed.</source>
-            <translation>如果优化错误率大于此值( 0 = 残疾), 拒绝回环。 比率是作为每个链接的标准偏差的绝对错误计算的。 这将有助于在图形中添加错误回环时发现。 如果使用强势图形优化, 则将删除禁用的回环链接 。</translation>
+            <translation>优化误差比超过此值时拒绝回环。误差比为每条约束的绝对误差除以其标准差，可用于发现错误回环。启用鲁棒优化时会移除已禁用的回环约束。设为 0 表示禁用此检查。</translation>
         </message>
         <message>
             <source>Graph optimization algorithm. See Optimizer panel.</source>
@@ -7069,15 +7069,15 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Minimum ground height (0=disabled).</source>
-            <translation>最低地面高度(0=残疾)。</translation>
+            <translation>地面的最低高度。设为 0 表示禁用下限。</translation>
         </message>
         <message>
             <source>Projection in map frame. On a 3D terrain and a fixed local camera transform (the cloud is created relative to ground), you may want to disable this to do the projection in robot frame instead.</source>
-            <translation>投影在地图框中。在 3D 地形和固定的本地相机变形( 相对于地面的云被创建) 中, 您可能想要禁用此功能, 而不是在机器人框中投影 。</translation>
+            <translation>在地图坐标系中投影。如果地形起伏且相机相对机器人固定，点云已相对地面生成，可关闭此项以在机器人坐标系中投影。</translation>
         </message>
         <message>
             <source>Maximum ground height (0=disabled). Should be set if Normals Segmentation Approach is checked below.</source>
-            <translation>最大地面高度 (0 = 残疾) 。 如果在下面检查正态分割法, 应该设置 。</translation>
+            <translation>地面的最高高度。设为 0 表示禁用上限。</translation>
         </message>
         <message>
             <source>Maximum range from the sensor (0 means no limit).</source>
@@ -7093,11 +7093,11 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Maximum obstacles height (0=disabled).</source>
-            <translation>最大障碍身高( 0=残疾)。</translation>
+            <translation>障碍物的最大高度。设为 0 表示禁用高度限制。</translation>
         </message>
         <message>
             <source>Footprint filtering width (0=disabled). Footprint length should be set.</source>
-            <translation>脚印过滤宽度 (0 =残疾) 。 脚印长度应该设置 。</translation>
+            <translation>机器人轮廓的过滤宽度。需先设置长度。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Laser scan decimation.</source>
@@ -7117,7 +7117,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Noise filtering radius (0=disabled). Done after segmentation.</source>
-            <translation>噪音过滤半径 (0 = 残疾) 。 在分割后完成 。</translation>
+            <translation>分割后的噪声过滤半径。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Minimum range from the sensor.</source>
@@ -7129,7 +7129,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Footprint filtering height (0=disabled). Footprint length and width should be set.</source>
-            <translation>脚印过滤高度 (0 =残疾) 。 脚印长度和宽度应该设置 。</translation>
+            <translation>机器人轮廓的过滤高度。需先设置长度和宽度。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Input cloud is downsampled by voxel filter (voxel size is cell size) before doing segmentation of obstacles and ground.</source>
@@ -7201,7 +7201,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Altitude delta. Assemble only nodes that have the same altitude of +-delta meters of the current pose (0=disabled). This is used to generate 2D occupancy grid based on the current altitude (e.g., multi-floor building).</source>
-            <translation>高度三角形 。 组合的节点与当前外观( 0 = 残疾) 的高度相同, 用于生成基于当前高度的 2D 占用网格( 如多层楼 ) 。</translation>
+            <translation>仅拼接与当前位姿的高度差不超过此值（米）的节点。可用于多层建筑中生成当前楼层的二维占用栅格。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Occupancy threshold.</source>
@@ -7221,7 +7221,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Erode obstacle cells.</source>
-            <translation>破解障碍细胞</translation>
+            <translation>对障碍物栅格执行形态学腐蚀。</translation>
         </message>
         <message>
             <source>Minimum map size.</source>
@@ -7229,7 +7229,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Maximum nodes assembled in the map starting from the last node (0=unlimited).</source>
-            <translation>地图中的最大节点从最后一个节点( 0 = 无限制) 开始组装 。</translation>
+            <translation>从最新节点开始，参与拼接地图的最大节点数。设为 0 表示不限制。</translation>
         </message>
         <message>
             <source>Probability clamping threshold maximum.</source>
@@ -7237,7 +7237,7 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Flood fill filter (0=disabled), used to remove empty cells outside the map. The flood fill is done at the specified depth (between 1 and 16) of the OctoMap.</source>
-            <translation>填充过滤器( 0=残疾) , 用于移除地图外的空单元格。 填充时在OctoMap的指定深度( 1 至 16) 进行 。</translation>
+            <translation>漫水填充滤波在 OctoMap 中的执行深度（1 到 16），用于移除地图外部的空闲栅格。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Probability of a hit.</source>
@@ -7265,15 +7265,15 @@ If set to false, classic RTAB-Map loop closure detection is done using only imag
         </message>
         <message>
             <source>Mark the current goal node on the path as unreachable if it a new goal is not updated after X iterations (0=disabled). If all upcoming nodes on the path are unreachabled, the plan fails.</source>
-            <translation>如果在 X 迭代 ( 0 = 残疾) 后没有更新新目标, 则将当前路径的目标节点标记为无法到达 。 如果即将到来的道路上的所有节点都无法到达, 计划将失败 。</translation>
+            <translation>经过指定迭代次数仍未更新目标时，将当前目标节点标为不可达。如果后续节点均不可达，路径规划失败。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Linear velocity used to compute path weights based on time instead of distance (0=disabled).</source>
-            <translation>用于根据时间而不是距离计算路径重量的线性速度( 0=残疾)。</translation>
+            <translation>用于按行驶时间计算路径权重的线速度。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Angular velocity used to compute path weights based on time instead of distance. Paths with poses in the same direction of the robot will have lower costs (0=disabled).</source>
-            <translation>用于根据时间而不是距离计算路径重量的角速度。 向机器人同一方向配置的路径将降低成本( 0=残疾 ) 。</translation>
+            <translation>用于按行驶时间计算路径权重的角速度。与机器人朝向一致的路径代价更低。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Marker Detection</source>
@@ -7423,7 +7423,7 @@ With &lt;0, the length is estimated once for each unique marker, then re-used fo
         </message>
         <message>
             <source>Minimum detection range (0=disabled).</source>
-            <translation>最低检测范围(0=残疾)。</translation>
+            <translation>最小检测距离。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Maximum detection range (0=unlimited).</source>
@@ -7463,7 +7463,7 @@ With &lt;0, the length is estimated once for each unique marker, then re-used fo
         </message>
         <message>
             <source>In localization mode, reject detections of landmarks of the map if their normal differs from the one in the map by more than this angle (0=disabled). Mouse over for more details.</source>
-            <translation>在定位模式中,如果地图上的标志与地图上的标志的正常差异大于这个角度( 0 = 残疾),则拒绝检测。 鼠标将选择更多细节 。</translation>
+            <translation>定位模式下，如果观测到的地标法向量与地图中对应法向量的夹角超过此值，则拒绝此次检测。设为 0 表示禁用。悬停可查看详情。</translation>
         </message>
         <message>
             <source>Corner refinement method.</source>
@@ -7699,7 +7699,7 @@ With &lt;0, the length is estimated once for each unique marker, then re-used fo
         </message>
         <message>
             <source>[Visual] To create a new keyframe with bundle adjustment, a minimum motion (in pixels) can be required. The motion is computed by the average distance between inliers of the previous keyframe and new frame.</source>
-            <translation>[视觉]要创建带有捆绑调整的新键框架, 需要最小动作( 像素) 。 该动作是用前一个键框架和新框的内线之间的平均距离来计算的 。</translation>
+            <translation>【视觉】使用光束法平差时，可指定创建关键帧所需的最小运动量（像素）。运动量取上一关键帧和当前帧之间匹配内点的平均位移。</translation>
         </message>
         <message>
             <source>[Visual] Maximum map size: If &gt; 0 (example 5000), the odometry will maintain a local map of X maximum features. This will decrease odometry drifting when the camera is not moving.</source>
@@ -8715,7 +8715,7 @@ With &lt;0, the length is estimated once for each unique marker, then re-used fo
         </message>
         <message>
             <source>Maximum distance (m) of the mean distance of inliers from the camera to accept the transformation. 0 means disabled.</source>
-            <translation>摄像头接收变换的最大内线距离( m) 。 0 表示已禁用 。</translation>
+            <translation>接受位姿变换时，内点到相机的平均距离上限（米）。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Refine transformation with bundle adjustment. See Optimizer panel.</source>
@@ -8747,7 +8747,7 @@ With &lt;0, the length is estimated once for each unique marker, then re-used fo
         </message>
         <message>
             <source>Minimum distribution value of the inliers in the image to accept the transformation. The distribution is the second eigen value of the PCA (Principal Component Analysis) on the keypoints of the normalized image [-0.5, 0.5]. 0 means disabled.</source>
-            <translation>图像中接受转换的内线最小分布值。 分布值是正态图像关键点上的 CPA (主要部件分析) 的第二个 eigen 值 [- 0. 5, 0. 5] 。 0 表示禁用 。</translation>
+            <translation>接受位姿变换所需的最小内点分布值。将图像关键点坐标归一化至 [-0.5, 0.5] 后进行主成分分析（PCA），取第二个特征值。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>FLANN KdTree</source>
@@ -9331,7 +9331,7 @@ Lower the ratio -&gt; higher the precision.</source>
         </message>
         <message>
             <source>[OpticalFlow = true] Do optical flow on GPU. RTAB-Map should be built with OpenCV CUDA. Note that the error measure parameter is not used with the GPU implementation.</source>
-            <translation>[光学阵列=真实] GPU.RTAB-Map上的光学流应该用OpenCVCUDA构建。 请注意, GPU 执行时没有使用错误测量参数 。</translation>
+            <translation>使用 GPU 加速光流计算，需要启用 CUDA 的 OpenCV。GPU 实现不使用 Stereo/UseMinEigenVals。</translation>
         </message>
         <message>
             <source>Stereo Dense</source>
@@ -12264,7 +12264,7 @@ Do you want to add it manually?</source>
             <source>Minimum number of nodes to raster the graph
 while zooming (0=disabled):</source>
             <translation>显示图形的最小节点数
-缩放时( 0 = 残疾) :</translation>
+缩放时( 0 = 禁用) :</translation>
         </message>
     </context>
     <context>
@@ -12437,6 +12437,14 @@ while zooming (0=disabled):</source>
     <context>
         <name>rtabmap::MainWindow</name>
         <message>
+            <source>Survey Desk...</source>
+            <translation>测绘工作台...</translation>
+        </message>
+        <message>
+            <source>Could not start Survey Desk.</source>
+            <translation>无法启动测绘工作台。</translation>
+        </message>
+        <message>
             <source>Loading...</source>
             <translation>正在加载…</translation>
         </message>
@@ -12476,13 +12484,13 @@ Feature Color code:
   Green = Inliers
   Yellow = Not matched features from previous frame(s)
   Red = Outliers</source>
-            <translation>背景颜色代码 :
-  暗红 = 误差
-  暗黄 = 低误差
-特性颜色代码 :
-  绿色 = 内线
-  黄色 = 与上一个框架不匹配的特性
-  红色=外层</translation>
+            <translation>背景颜色
+  深红色表示里程计跟踪丢失
+  深黄色表示内点过少
+特征颜色
+  绿色表示内点
+  黄色表示前几帧未匹配的特征
+  红色表示外点</translation>
         </message>
         <message>
             <source>New ID = %1 [%2]</source>
@@ -12503,20 +12511,20 @@ Feature Color code:
   Blue = In Vocabulary and in Previous Signature
   Pink = In Vocabulary and in Loop Closure Signature
   Gray = Not Quantized to Vocabulary</source>
-            <translation>背景颜色代码 :
-  蓝色 = 重量更新合并
-  深蓝 = 重量更新
-  暗黄 = 近距离探测
-  暗青色 = 改进的邻居链接
-  灰色 = 小移动
-  品红 = 快速移动
-特性颜色代码 :
-  绿色=新
-  黄色 = 新建但非独一无二
-  红色 = 词汇表
-  蓝 = 词汇和上一个签名
-  粉色 = 词汇和循环封闭中
-  灰色 = 未量化为词汇表</translation>
+            <translation>背景颜色
+  蓝色表示合并节点并更新权重
+  深蓝色表示更新权重
+  深黄色表示检测到时间邻近关系
+  深青色表示已优化相邻节点约束
+  灰色表示移动幅度小
+  品红色表示移动速度快
+特征颜色
+  绿色表示新特征
+  黄色表示重复的新特征
+  红色表示词典中已有此特征
+  蓝色表示词典和上一帧中均有此特征
+  粉色表示词典和回环匹配帧中均有此特征
+  灰色表示尚未量化到视觉词典</translation>
         </message>
         <message>
             <source>Background Color Code:
@@ -12527,14 +12535,14 @@ Feature Color code:
   Red = In Vocabulary
   Pink = In Vocabulary and in Loop Closure Signature
   Gray = Not Quantized to Vocabulary</source>
-            <translation>背景颜色代码 :
-  Green = 已接受的循环封闭检测
-  红色 = 拒绝循环封闭检测
-  黄色 = 近距离空间探测
-特性颜色代码 :
-  红色 = 词汇表
-  粉色 = 词汇和循环封闭中
-  灰色 = 未量化为词汇表</translation>
+            <translation>背景颜色
+  绿色表示接受回环
+  红色表示拒绝回环
+  黄色表示检测到空间邻近关系
+特征颜色
+  红色表示词典中已有此特征
+  粉色表示词典和回环匹配帧中均有此特征
+  灰色表示尚未量化到视觉词典</translation>
         </message>
         <message>
             <source>Match ID = %1 [%2]</source>
@@ -13309,6 +13317,22 @@ Feature Color code:
         <message>
             <source>[ERROR] Map received with code error %1!</source>
             <translation>[错误] 接收地图时出现错误，代码 %1！</translation>
+        </message>
+        <message>
+            <source>This name is reserved for temporary databases. Choose another name.</source>
+            <translation>该名称用于临时数据库，请换一个文件名。</translation>
+        </message>
+        <message>
+            <source>Could not save to %1. Check available space, permissions and whether the database is in use. Temporary database path: %2</source>
+            <translation>无法保存到 %1。请检查磁盘可用空间、写入权限和数据库是否正在使用。临时数据库路径为 %2。</translation>
+        </message>
+        <message>
+            <source>Database save failed</source>
+            <translation>数据库保存失败</translation>
+        </message>
+        <message>
+            <source>The temporary copy could not be removed: %1</source>
+            <translation>未能删除临时副本：%1</translation>
         </message>
     </context>
     <context>
@@ -14121,6 +14145,96 @@ Clicking "Yes" will set RTAB-Map's detection rate (%1 Hz) and buffer size (%2) t
         <message>
             <source>Clear all figures</source>
             <translation>清除所有图表</translation>
+        </message>
+    </context>
+    <context>
+        <name>rtabmap::RecentDatabases</name>
+        <message>
+            <source>Recent databases</source>
+            <translation>最近使用的数据库</translation>
+        </message>
+        <message>
+            <source>No recent databases</source>
+            <translation>暂无最近使用的数据库</translation>
+        </message>
+        <message>
+            <source>Clear history</source>
+            <translation>清空记录</translation>
+        </message>
+        <message>
+            <source>Database unavailable</source>
+            <translation>数据库不可用</translation>
+        </message>
+        <message>
+            <source>Cannot find %1. Remove it from the history?</source>
+            <translation>找不到 %1。是否从最近使用记录中移除？</translation>
+        </message>
+    </context>
+    <context>
+        <name>rtabmap::ParameterReview</name>
+        <message>
+            <source>Review parameter changes</source>
+            <translation>对比参数差异</translation>
+        </message>
+        <message>
+            <source>Choose which values to use when opening this database. Unchecked parameters keep their current values.</source>
+            <translation>选择打开此数据库时要使用的新值。未勾选的参数将保留当前值。</translation>
+        </message>
+        <message>
+            <source>Search parameters, descriptions or values</source>
+            <translation>搜索参数名、说明或数值</translation>
+        </message>
+        <message>
+            <source>Select visible</source>
+            <translation>选中显示项</translation>
+        </message>
+        <message>
+            <source>Deselect visible</source>
+            <translation>取消选中显示项</translation>
+        </message>
+        <message>
+            <source>Parameter</source>
+            <translation>参数</translation>
+        </message>
+        <message>
+            <source>Current value</source>
+            <translation>当前值</translation>
+        </message>
+        <message>
+            <source>New value</source>
+            <translation>新值</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>来源</translation>
+        </message>
+        <message>
+            <source>Argument</source>
+            <translation>启动参数</translation>
+        </message>
+        <message>
+            <source>Database</source>
+            <translation>数据库</translation>
+        </message>
+        <message>
+            <source>Default</source>
+            <translation>默认值</translation>
+        </message>
+        <message>
+            <source>Apply selected</source>
+            <translation>应用所选项</translation>
+        </message>
+        <message>
+            <source>Keep current values</source>
+            <translation>保留当前值</translation>
+        </message>
+        <message>
+            <source>No matching parameters</source>
+            <translation>没有匹配的参数</translation>
+        </message>
+        <message>
+            <source>%1 shown / %2 total, %3 selected</source>
+            <translation>显示 %1 项，共 %2 项，已选 %3 项</translation>
         </message>
     </context>
 </TS>

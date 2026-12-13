@@ -51,7 +51,7 @@
         <message>
             <source>Rtabmap/DetectionRate</source>
             <extracomment>Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.</extracomment>
-            <translation>检测率 (Hz) 。RTAB-Map将过滤输入图像以满足此速度 。</translation>
+            <translation>检测频率（Hz）。RTAB-Map 会筛选输入帧，使处理频率符合此设置。</translation>
         </message>
         <message>
             <source>Rtabmap/ImageBufferSize</source>
@@ -196,7 +196,7 @@
         <message>
             <source>Mem/IncrementalMemory</source>
             <extracomment>SLAM mode, otherwise it is Localization mode.</extracomment>
-            <translation>SLAM模式, 否则它就是定位模式 。</translation>
+            <translation>启用后进入同步定位与建图（SLAM）模式，关闭后进入定位模式。</translation>
         </message>
         <message>
             <source>Mem/LocalizationReadOnly</source>
@@ -316,7 +316,7 @@
         <message>
             <source>Mem/GlobalDescriptorStrategy</source>
             <extracomment>Extract global descriptor from sensor data. 0=disabled, 1=PyDescriptor, 2=OnnxDescriptor</extracomment>
-            <translation>从传感器数据中提取全球描述符。 0 = 残疾, 1 = Py 描述符, 2 = Onnnx 描述符</translation>
+            <translation>从传感器数据提取全局描述符。0 为禁用，1 为 PyDescriptor，2 为 OnnxDescriptor。</translation>
         </message>
         <message>
             <source>Mem/RotateImagesUpsideUp</source>
@@ -941,7 +941,7 @@
         <message>
             <source>RGBD/OptimizeMaxError</source>
             <extracomment>Reject loop closures if optimization error ratio is greater than this value (0=disabled). Ratio is computed as absolute error over standard deviation of each link. This will help to detect when a wrong loop closure is added to the graph. If used with "Optimizer/Robust", the disabled loop closure links will be removed.</extracomment>
-            <translation>如果优化错误率大于此值( 0 = 残疾), 拒绝回环。 比率是作为每个链接的标准偏差的绝对错误计算的。 这将有助于在图形中添加错误的回环时检测。 如果使用 "Optimizer/Robust" , 禁用的回环链接将被删除 。</translation>
+            <translation>优化误差比超过此值时拒绝回环。误差比为每条约束的绝对误差除以其标准差，可用于发现错误回环。启用鲁棒优化时会移除已禁用的回环约束。设为 0 表示禁用此检查。</translation>
         </message>
         <message>
             <source>RGBD/OptimizeMaxErrorRepairRadius</source>
@@ -951,7 +951,7 @@
         <message>
             <source>RGBD/MaxLoopClosureDistance</source>
             <extracomment>Reject loop closures/localizations if the distance from the map is over this distance (0=disabled).</extracomment>
-            <translation>如果距离地图的距离超过此距离( 0=残疾),则拒绝回环/定位 。</translation>
+            <translation>与地图的距离超过此值时，拒绝回环或定位结果。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>RGBD/ForceOdom3DoF</source>
@@ -971,7 +971,7 @@
         <message>
             <source>RGBD/PlanStuckIterations</source>
             <extracomment>Mark the current goal node on the path as unreachable if it is not updated after X iterations (0=disabled). If all upcoming nodes on the path are unreachabled, the plan fails.</extracomment>
-            <translation>如果在 X 迭代( 0 = 残疾) 后没有更新, 将当前目标节点标记为无法到达 。 如果所有即将到来的节点都无法到达, 计划失败 。</translation>
+            <translation>经过指定迭代次数仍未更新目标时，将当前目标节点标为不可达。如果后续节点均不可达，路径规划失败。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>RGBD/PlanLinearVelocity</source>
@@ -991,7 +991,7 @@
         <message>
             <source>RGBD/MaxLocalRetrieved</source>
             <extracomment>Maximum local locations retrieved (0=disabled) near the current pose in the local map or on the current planned path (those on the planned path have priority).</extracomment>
-            <translation>在本地地图或当前计划路径(计划路径上的路径为优先位置)中接近当前布局的最大本地位置(0=残疾)已检索到。</translation>
+            <translation>在局部地图或规划路径上，检索当前位姿附近位置的最大数量。优先检索路径上的位置。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>RGBD/LocalRadius</source>
@@ -1236,7 +1236,7 @@
         <message>
             <source>Odom/FillInfoData</source>
             <extracomment>Fill info with data (inliers/outliers features).</extracomment>
-            <translation>填充数据信息(内线/外线特征)。</translation>
+            <translation>在里程计信息中包含内点和外点的特征数据。</translation>
         </message>
         <message>
             <source>Odom/ImageBufferSize</source>
@@ -1311,7 +1311,7 @@
         <message>
             <source>Odom/ScanKeyFrameThr</source>
             <extracomment>[Geometry] Create a new keyframe when the number of ICP inliers drops under this ratio of points in last frame's scan. Setting the value to 0 means that a keyframe is created for each processed frame.</extracomment>
-            <translation>[测量] 当ICP内线的数量在上次框架扫描中点数比下下降时, 创建一个新的键框架。 将值设为 0 意味着为每个处理过的框创建了键框架 。</translation>
+            <translation>当 ICP 内点数与上一帧扫描点数的比值低于此阈值时创建关键帧。设为 0 表示每个处理过的帧都作为关键帧。</translation>
         </message>
         <message>
             <source>Odom/ImageDecimation</source>
@@ -1376,7 +1376,7 @@
         <message>
             <source>OdomF2M/BundleAdjustment</source>
             <extracomment>Local bundle adjustment. Value matches the Optimizer/Strategy parameter: 0=disabled (TORO is not BA-capable), 1=g2o, 2=GTSAM, 3=Ceres, 4=cvsba.</extracomment>
-            <translation>本地捆绑调整。 值符合Optimizer/Strategy参数: 0 = 残疾( TORO 不具有BA 能力) , 1 =g2o, 2 =GTSAM, 3 = Ceres, 4 = cvsba。</translation>
+            <translation>局部光束法平差。0 为禁用（TORO 不支持），1 为 g2o，2 为 GTSAM，3 为 Ceres，4 为 cvsba。</translation>
         </message>
         <message>
             <source>OdomF2M/BundleAdjustmentMaxFrames</source>
@@ -2291,17 +2291,17 @@
         <message>
             <source>Vis/MinInliers</source>
             <extracomment>Minimum feature correspondences to compute/accept the transformation.</extracomment>
-            <translation>计算/ 接受转换的最小特性对应 。</translation>
+            <translation>计算并接受位姿变换所需的最少特征匹配内点数。</translation>
         </message>
         <message>
             <source>Vis/MeanInliersDistance</source>
             <extracomment>Maximum distance (m) of the mean distance of inliers from the camera to accept the transformation. 0 means disabled.</extracomment>
-            <translation>摄像头接收变换的最大内线距离( m) 。 0 表示已禁用 。</translation>
+            <translation>接受位姿变换时，内点到相机的平均距离上限（米）。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Vis/MinInliersDistribution</source>
             <extracomment>Minimum distribution value of the inliers in the image to accept the transformation. The distribution is the second eigen value of the PCA (Principal Component Analysis) on the keypoints of the normalized image [-0.5, 0.5]. The value would be between 0 and 0.5. 0 means disabled.</extracomment>
-            <translation>图像中的内线最小分布值以接受变换。 分布值是正态图像关键点上的 CPA (主要部件分析) 的第二个 eigen 值 [-0.5, 0. 5]。 值介于 0 和 0. 5 之间 。 0 表示禁用 。</translation>
+            <translation>接受位姿变换所需的最小内点分布值。将图像关键点坐标归一化至 [-0.5, 0.5] 后进行主成分分析（PCA），取第二个特征值。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Vis/Iterations</source>
@@ -2441,7 +2441,7 @@
         <message>
             <source>Vis/BundleAdjustment</source>
             <extracomment>Optimization with bundle adjustment. Value matches the Optimizer/Strategy parameter: 0=disabled (TORO is not BA-capable), 1=g2o, 2=GTSAM, 3=Ceres, 4=cvsba.</extracomment>
-            <translation>优化后按捆绑调整。 值符合Optimizer/Strategy参数 : 0 = 残疾( TORO 不可用 BA ) , 1 =g2o, 2 =GTSAM, 3 = Ceres, 4 = cvsba 。</translation>
+            <translation>使用光束法平差进行优化。0 为禁用（TORO 不支持），1 为 g2o，2 为 GTSAM，3 为 Ceres，4 为 cvsba。</translation>
         </message>
         <message>
             <source>PyMatcher/Path</source>
@@ -2531,7 +2531,7 @@
         <message>
             <source>Icp/VoxelSize</source>
             <extracomment>Uniform sampling voxel size (0=disabled).</extracomment>
-            <translation>统一取样的Voxel尺寸(0=残疾)。</translation>
+            <translation>均匀降采样的体素边长（米）。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Icp/DownsamplingStep</source>
@@ -2541,12 +2541,12 @@
         <message>
             <source>Icp/RangeMin</source>
             <extracomment>Minimum range filtering (0=disabled).</extracomment>
-            <translation>最小范围过滤( 0=残疾) 。</translation>
+            <translation>过滤距离小于此值的点。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Icp/RangeMax</source>
             <extracomment>Maximum range filtering (0=disabled).</extracomment>
-            <translation>最大范围过滤( 0=残疾) 。</translation>
+            <translation>过滤距离大于此值的点。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Icp/MaxCorrespondenceDistance</source>
@@ -2711,7 +2711,7 @@
         <message>
             <source>Stereo/UseMinEigenVals</source>
             <extracomment>[Stereo/OpticalFlow=true] Use minimum eigen values as an error measure, otherwise L1 distance between patches is used as an error measure.</extracomment>
-            <translation>Stereo/OpticalFlow=ret] 使用最小eigen值作为误差量,否则补丁之间的L1距离用作误差量量。</translation>
+            <translation>启用光流时，使用最小特征值度量误差。关闭后使用图像块之间的 L1 距离。</translation>
         </message>
         <message>
             <source>Stereo/MinEigThreshold</source>
@@ -2726,7 +2726,7 @@
         <message>
             <source>Stereo/Gpu</source>
             <extracomment>[Stereo/OpticalFlow=true] Enable GPU version of the optical flow approach (only available if OpenCV is built with CUDA). Note that Stereo/UseMinEigenVals is not used in the GPU implementation.</extracomment>
-            <translation>Stereo/OpticalFlow=ret] 启用光学流法的 GPU 版本( 只有当OpenCV与CUDA一起构建时才能使用) 。 请注意,Stereo/UseMinEigenVals不用于 GPU 执行 。</translation>
+            <translation>使用 GPU 加速光流计算，需要启用 CUDA 的 OpenCV。GPU 实现不使用 Stereo/UseMinEigenVals。</translation>
         </message>
         <message>
             <source>Stereo/DenseStrategy</source>
@@ -2841,197 +2841,197 @@
         <message>
             <source>Grid/Sensor</source>
             <extracomment>Create occupancy grid from selected sensor: 0=laser scan, 1=depth image(s) or 2=both laser scan and depth image(s).</extracomment>
-            <translation>从选中的传感器创建占用网格: 0=激光扫描, 1=深度图像, 2=激光扫描和深度图像。</translation>
+            <translation>使用所选传感器生成占用栅格。0 为激光扫描，1 为深度图，2 为两者同时使用。</translation>
         </message>
         <message>
             <source>Grid/DepthDecimation</source>
             <extracomment>[Grid/DepthDecimation=true] Decimation of the depth image before creating cloud.</extracomment>
-            <translation>Grid/DepthDecimation= true] 创建云之前的深度图像淡化 。</translation>
+            <translation>生成点云前对深度图进行降采样的倍数。</translation>
         </message>
         <message>
             <source>Grid/RangeMin</source>
             <extracomment>Minimum range from sensor.</extracomment>
-            <translation>传感器的最低范围 。</translation>
+            <translation>传感器的最小有效距离（米）。忽略比此距离更近的点。</translation>
         </message>
         <message>
             <source>Grid/RangeMax</source>
             <extracomment>Maximum range from sensor. 0=inf.</extracomment>
-            <translation>传感器的最大范围。 0=inf。</translation>
+            <translation>传感器的最大有效距离（米）。设为 0 表示不限制。</translation>
         </message>
         <message>
             <source>Grid/DepthRoiRatios</source>
             <extracomment>[Grid/Sensor&gt;=1] Region of interest ratios [left, right, top, bottom].</extracomment>
-            <translation>Grid/Sensor+1] 利率区域[左、右、上、下]。</translation>
+            <translation>当 Grid/Sensor ≥ 1 时，按左、右、上、下的顺序设置深度图感兴趣区域的裁剪比例。</translation>
         </message>
         <message>
             <source>Grid/FootprintLength</source>
             <extracomment>Footprint length used to filter points over the footprint of the robot.</extracomment>
-            <translation>用于过滤机器人足迹上的点的足印长度 。</translation>
+            <translation>机器人轮廓的长度，用于过滤轮廓范围内的点。</translation>
         </message>
         <message>
             <source>Grid/FootprintWidth</source>
             <extracomment>Footprint width used to filter points over the footprint of the robot. Footprint length should be set.</extracomment>
-            <translation>用于过滤机器人足迹上的点的足印宽度。 应设定足印长度 。</translation>
+            <translation>机器人轮廓的宽度，用于过滤轮廓范围内的点。需先设置轮廓长度。</translation>
         </message>
         <message>
             <source>Grid/FootprintHeight</source>
             <extracomment>Footprint height used to filter points over the footprint of the robot. Footprint length and width should be set.</extracomment>
-            <translation>用于过滤机器人足迹上的点的足印高度。 应设定足印长度和宽度 。</translation>
+            <translation>机器人轮廓的高度，用于过滤轮廓范围内的点。需先设置轮廓长度和宽度。</translation>
         </message>
         <message>
             <source>Grid/ScanDecimation</source>
             <extracomment>[Grid/Sensor=0 or 2] Decimation of the laser scan before creating cloud.</extracomment>
-            <translation>Grid/Sensor=0或2] 激光扫描在生成云之前的衰减。</translation>
+            <translation>当 Grid/Sensor 为 0 或 2 时，生成点云前对激光扫描数据进行降采样的倍数。</translation>
         </message>
         <message>
             <source>Grid/CellSize</source>
             <extracomment>Resolution of the occupancy grid.</extracomment>
-            <translation>解决占用网格问题。</translation>
+            <translation>占用栅格的分辨率，单位为米。数值越小，地图越精细，内存占用也越高。</translation>
         </message>
         <message>
             <source>Grid/PreVoxelFiltering</source>
             <extracomment>Input cloud is downsampled by voxel filter (voxel size is "Grid/CellSize") before doing segmentation of obstacles and ground.</extracomment>
-            <translation>输入云在对障碍物和地面进行分块之前先用 voxel 过滤器(voxel 尺寸为 "Grid/CellSize" )进行下游取样。</translation>
+            <translation>分割障碍物和地面前，先对输入点云进行体素降采样。体素边长由 Grid/CellSize 指定。</translation>
         </message>
         <message>
             <source>Grid/MapFrameProjection</source>
             <extracomment>Projection in map frame. On a 3D terrain and a fixed local camera transform (the cloud is created relative to ground), you may want to disable this to do the projection in robot frame instead.</extracomment>
-            <translation>投影在地图框中。在 3D 地形和固定的本地相机变形( 相对于地面的云被创建) 中, 您可能想要禁用此功能, 而不是在机器人框中投影 。</translation>
+            <translation>在地图坐标系中投影。如果地形起伏且相机相对机器人固定，点云已相对地面生成，可关闭此项以在机器人坐标系中投影。</translation>
         </message>
         <message>
             <source>Grid/NormalsSegmentation</source>
             <extracomment>Segment ground from obstacles using point normals, otherwise a fast passthrough is used.</extracomment>
-            <translation>使用点常态障碍物的片段地段,否则使用快速通路。</translation>
+            <translation>根据点的法向量分割地面和障碍物。关闭后使用快速直通滤波。</translation>
         </message>
         <message>
             <source>Grid/MaxObstacleHeight</source>
             <extracomment>Maximum obstacles height (0=disabled).</extracomment>
-            <translation>最大障碍身高( 0=残疾)。</translation>
+            <translation>障碍物的最大高度。设为 0 表示禁用高度限制。</translation>
         </message>
         <message>
             <source>Grid/MinGroundHeight</source>
             <extracomment>Minimum ground height (0=disabled).</extracomment>
-            <translation>最低地面高度(0=残疾)。</translation>
+            <translation>地面的最低高度。设为 0 表示禁用下限。</translation>
         </message>
         <message>
             <source>Grid/MaxGroundHeight</source>
             <extracomment>Maximum ground height (0=disabled). Should be set if "Grid/NormalsSegmentation" is false.</extracomment>
-            <translation>最大地面高度( 0 =残疾) 。 如果 "Grid/NormalsSegmentation" 是假的, 则应该设置 。</translation>
+            <translation>地面的最高高度。设为 0 表示禁用上限。关闭 Grid/NormalsSegmentation 时应设置此值。</translation>
         </message>
         <message>
             <source>Grid/MaxGroundAngle</source>
             <extracomment>[Grid/NormalsSegmentation=true] Maximum angle (degrees) between point's normal to ground's normal to label it as ground. Points with higher angle difference are considered as obstacles.</extracomment>
-            <translation>Grid/NormalsSegmentation=ret] 点的正常度与地面的正常度之间的最大角(度)将其标记为地面。 角度差异较大的点被视为障碍。</translation>
+            <translation>启用法向量分割时，点的法向量与地面法向量之间允许的最大夹角（度）。超过该角度的点视为障碍物。</translation>
         </message>
         <message>
             <source>Grid/NormalK</source>
             <extracomment>[Grid/NormalsSegmentation=true] K neighbors to compute normals.</extracomment>
-            <translation>[Grid/NormalsSegmentationK邻居来计算正常。</translation>
+            <translation>启用法向量分割时，计算法向量所用的近邻点数。</translation>
         </message>
         <message>
             <source>Grid/ClusterRadius</source>
             <extracomment>[Grid/NormalsSegmentation=true] Cluster maximum radius.</extracomment>
-            <translation>Grid/NormalsSegmentation= true] 群集最大半径。</translation>
+            <translation>启用法向量分割时，聚类所用的最大半径。</translation>
         </message>
         <message>
             <source>Grid/MinClusterSize</source>
             <extracomment>[Grid/NormalsSegmentation=true] Minimum cluster size to project the points.</extracomment>
-            <translation>Grid/NormalsSegmentation=ret] 最小集大小以预测点 。</translation>
+            <translation>启用法向量分割时，允许投影的点簇所需的最少点数。</translation>
         </message>
         <message>
             <source>Grid/FlatObstacleDetected</source>
             <extracomment>[Grid/NormalsSegmentation=true] Flat obstacles detected.</extracomment>
-            <translation>Grid/NormalsSegmentation= true] 检测到平坦的屏障。</translation>
+            <translation>启用法向量分割时，检测平坦的障碍物。</translation>
         </message>
         <message>
             <source>Grid/3D</source>
             <extracomment>A 3D occupancy grid is required if you want an OctoMap (3D ray tracing). Set to false if you want only a 2D map, the cloud will be projected on xy plane. A 2D map can be still generated if checked, but it requires more memory and time to generate it. Ignored if laser scan is 2D and "Grid/Sensor" is 0.</extracomment>
-            <translation>如果您想要OctoMap(3D 射线跟踪) , 需要一个 3D 占用网格。 如果您只想要 2D 映射, 则设置为假 。 如果选中的话, 2D 映射仍然可以生成, 但需要更多内存和时间来生成它。 如果激光扫描为 2D , "Grid/Sensor" 是 0 , 则忽略它 。</translation>
+            <translation>生成三维占用栅格。OctoMap 的三维射线追踪需要此选项。仅需二维地图时可关闭，将点云投影到 XY 平面。开启时仍可生成二维地图，但耗时和内存占用会增加。当激光扫描为二维且 Grid/Sensor 为 0 时忽略此项。</translation>
         </message>
         <message>
             <source>Grid/GroundIsObstacle</source>
             <extracomment>[Grid/3D=true] Ground segmentation (Grid/NormalsSegmentation) is ignored, all points are obstacles. Use this only if you want an OctoMap with ground identified as an obstacle (e.g., with an UAV).</extracomment>
-            <translation>[Grid/3D=ret] 地面分割Grid/NormalsSegmentation 被忽略, 所有点都是障碍。 只有当您想要有被确定为障碍的OctoMap(例如, 使用无人驾驶飞行器) 时, 才会使用此点 。</translation>
+            <translation>启用 Grid/3D 时，跳过地面分割，将所有点视为障碍物。适用于需要在 OctoMap 中将地面标为障碍物的场景。</translation>
         </message>
         <message>
             <source>Grid/NoiseFilteringRadius</source>
             <extracomment>Noise filtering radius (0=disabled). Done after segmentation.</extracomment>
-            <translation>噪音过滤半径 (0 = 残疾) 。 在分割后完成 。</translation>
+            <translation>分割后的噪声过滤半径。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Grid/NoiseFilteringMinNeighbors</source>
             <extracomment>Noise filtering minimum neighbors.</extracomment>
-            <translation>噪声过滤最小的邻居。</translation>
+            <translation>噪声过滤时，保留一个点所需的最少近邻点数。</translation>
         </message>
         <message>
             <source>Grid/Scan2dUnknownSpaceFilled</source>
             <extracomment>Unknown space filled. Only used with 2D laser scans. Use Grid/RangeMax to set maximum range if laser scan max range is to set.</extracomment>
-            <translation>未知空间已填充。 仅用于 2D 激光扫描 。 如果要设定最大范围, 请使用Grid/RangeMax来设定最大范围 。</translation>
+            <translation>填充未知空间，仅适用于二维激光扫描。可通过 Grid/RangeMax 指定最大距离。</translation>
         </message>
         <message>
             <source>Grid/RayTracing</source>
             <extracomment>Ray tracing is done for each occupied cell, filling unknown space between the sensor and occupied cells. If Grid/3D=true, RTAB-Map should be built with OctoMap support, otherwise 3D ray tracing is ignored.</extracomment>
-            <translation>对每个被占用的单元格进行 Ray 跟踪, 填充传感器和被占用单元格之间的未知空间。 如果Grid/3D=real,RTAB-Map应该使用OctoMap支持来构建, 否则则忽略 3D 射线跟踪 。</translation>
+            <translation>从传感器向每个占用栅格进行射线追踪，填充沿途的未知空间。启用 Grid/3D 时，需编译时启用 OctoMap 支持，否则会忽略三维射线追踪。</translation>
         </message>
         <message>
             <source>GridGlobal/UpdateError</source>
             <extracomment>Graph changed detection error (m). Update map only if poses in new optimized graph have moved more than this value.</extracomment>
-            <translation>图表更改了探测错误(m)。 更新地图时, 只有在新优化的图形中显示的移动量超过此值时 。</translation>
+            <translation>触发地图更新的位姿变化阈值（米）。仅当优化后位姿的移动距离超过此值时才更新地图。</translation>
         </message>
         <message>
             <source>GridGlobal/FootprintRadius</source>
             <extracomment>Footprint radius (m) used to clear all obstacles under the graph.</extracomment>
-            <translation>用于清除图形下所有障碍的足迹半径(m)。</translation>
+            <translation>沿轨迹清除机器人轮廓内障碍物的半径（米）。</translation>
         </message>
         <message>
             <source>GridGlobal/MinSize</source>
             <extracomment>Minimum map size (m).</extracomment>
-            <translation>最低地图大小(米)。</translation>
+            <translation>地图的最小尺寸（米）。</translation>
         </message>
         <message>
             <source>GridGlobal/Eroded</source>
             <extracomment>Erode obstacle cells.</extracomment>
-            <translation>破解障碍细胞</translation>
+            <translation>对障碍物栅格执行形态学腐蚀。</translation>
         </message>
         <message>
             <source>GridGlobal/MaxNodes</source>
             <extracomment>Maximum nodes assembled in the map starting from the last node (0=unlimited).</extracomment>
-            <translation>地图中的最大节点从最后一个节点( 0 = 无限制) 开始组装 。</translation>
+            <translation>从最新节点开始，参与拼接地图的最大节点数。设为 0 表示不限制。</translation>
         </message>
         <message>
             <source>GridGlobal/AltitudeDelta</source>
             <extracomment>Assemble only nodes that have the same altitude of +-delta meters of the current pose (0=disabled). This is used to generate 2D occupancy grid based on the current altitude (e.g., multi-floor building).</extracomment>
-            <translation>组合的节点只有与当前表面(0=残疾)具有相同高度的+- delta 仪表的节点,用于产生基于当前高度的2D占用网格(如多层楼)。</translation>
+            <translation>仅拼接与当前位姿的高度差不超过此值（米）的节点。可用于多层建筑中生成当前楼层的二维占用栅格。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>GridGlobal/OccupancyThr</source>
             <extracomment>Occupancy threshold (value between 0 and 1).</extracomment>
-            <translation>占用门槛值(值介于0至1之间)。</translation>
+            <translation>判定栅格被占用的概率阈值，取值范围为 0 到 1。</translation>
         </message>
         <message>
             <source>GridGlobal/ProbHit</source>
             <extracomment>Probability of a hit (value between 0.5 and 1).</extracomment>
-            <translation>击中的可能性(值在0.5到1之间)。</translation>
+            <translation>命中时的占用概率，取值范围为 0.5 到 1。</translation>
         </message>
         <message>
             <source>GridGlobal/ProbMiss</source>
             <extracomment>Probability of a miss (value between 0 and 0.5).</extracomment>
-            <translation>误差概率(值在0至0.5之间)。</translation>
+            <translation>未命中时的占用概率，取值范围为 0 到 0.5。</translation>
         </message>
         <message>
             <source>GridGlobal/ProbClampingMin</source>
             <extracomment>Probability clamping minimum (value between 0 and 1).</extracomment>
-            <translation>最小概率夹击(0至1之间的数值)。</translation>
+            <translation>占用概率的下限，取值范围为 0 到 1。</translation>
         </message>
         <message>
             <source>GridGlobal/ProbClampingMax</source>
             <extracomment>Probability clamping maximum (value between 0 and 1).</extracomment>
-            <translation>最大概率夹定( 值介于 0 和 1 之间)</translation>
+            <translation>占用概率的上限，取值范围为 0 到 1。</translation>
         </message>
         <message>
             <source>GridGlobal/FloodFillDepth</source>
             <extracomment>Flood fill filter (0=disabled), used to remove empty cells outside the map. The flood fill is done at the specified depth (between 1 and 16) of the OctoMap.</extracomment>
-            <translation>填充过滤器( 0=残疾) , 用于移除地图外的空单元格。 填充时在OctoMap的指定深度( 1 至 16) 进行 。</translation>
+            <translation>漫水填充滤波在 OctoMap 中的执行深度（1 到 16），用于移除地图外部的空闲栅格。设为 0 表示禁用。</translation>
         </message>
         <message>
             <source>Marker/Strategy</source>
@@ -3340,11 +3340,11 @@
         </message>
         <message>
             <source>Visual_inliers_mean_dist</source>
-            <translation>视觉内线指开关</translation>
+            <translation>视觉内点平均距离</translation>
         </message>
         <message>
             <source>Visual_inliers_distribution</source>
-            <translation>视觉内线分布</translation>
+            <translation>视觉内点分布</translation>
         </message>
         <message>
             <source>Proximity_links_cleared</source>

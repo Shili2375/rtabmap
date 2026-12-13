@@ -27,6 +27,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rtabmap/gui/DatabaseViewer.h"
 #include "rtabmap/gui/CloudViewer.h"
+#include "DatabaseTools.h"
 #include "ui_DatabaseViewer.h"
 #include <QMessageBox>
 #include <QFileDialog>
@@ -293,6 +294,8 @@ DatabaseViewer::DatabaseViewer(const QString & ini, QWidget * parent) :
 	ui_->actionSave_config->setShortcut(QKeySequence::Save);
 	connect(ui_->actionSave_config, SIGNAL(triggered()), this, SLOT(writeSettings()));
 	connect(ui_->actionOpen_database, SIGNAL(triggered()), this, SLOT(openDatabase()));
+	new RecentDatabases(ui_->menuFile, ui_->actionOpen_database,
+			[this](const QString & path) { this->openDatabase(path); });
 	connect(ui_->actionClose_database, SIGNAL(triggered()), this, SLOT(closeDatabase()));
 	connect(ui_->actionDatabase_recovery, SIGNAL(triggered()), this, SLOT(recoverDatabase()));
 	connect(ui_->actionExport, SIGNAL(triggered()), this, SLOT(exportDatabase()));
@@ -974,7 +977,8 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 				ui_->graphViewer->setWorkingDirectory(pathDatabase_);
 
 				// look if there are saved parameters
-				ParametersMap parameters = dbDriver_->getLastParameters();
+				const ParametersMap stored = dbDriver_->getLastParameters();
+				ParametersMap parameters = stored;
 
 				// add overridden parameters
 				uInsert(parameters, overriddenParameters);
@@ -1012,16 +1016,13 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 						}
 					}
 
-					if(differentParameters.size())
+					if(!differentParameters.empty())
 					{
-						int r = QMessageBox::question(this,
-								tr("Update parameters..."),
-								tr("The database is using %1 different parameter(s) than "
-								   "those currently set in Core parameters panel. Do you want "
-								   "to use database's parameters?").arg(differentParameters.size()),
-								QMessageBox::Yes | QMessageBox::No,
-								QMessageBox::Yes);
-						if(r == QMessageBox::Yes)
+						ParameterReview review(this, currentParameters, differentParameters,
+								overriddenParameters, stored, Parameters::getDescription);
+						review.exec();
+						differentParameters = review.selection();
+						if(!differentParameters.empty())
 						{
 							QStringList str;
 							for(rtabmap::ParametersMap::const_iterator iter = differentParameters.begin(); iter!=differentParameters.end(); ++iter)
@@ -1036,6 +1037,7 @@ bool DatabaseViewer::openDatabase(const QString & path, const ParametersMap & ov
 
 				updateIds();
 				this->setWindowTitle(tr("RTAB-Map Database Viewer - %1[*]").arg(path));
+				RecentDatabases::remember(path);
 				return true;
 			}
 		}
