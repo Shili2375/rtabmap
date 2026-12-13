@@ -1938,12 +1938,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 alert.addAction(alertActionNo)
                 let alertActionCancel = UIAlertAction(title: localized("Cancel"), style: .cancel) {
                     (UIAlertAction) -> Void in
-                    // do nothing
+                    if self.spaceCamera { self.leaveSpaceCamera(); self.spaceLibrary() }
                 }
                 alert.addAction(alertActionCancel)
                 let alertActionYes = UIAlertAction(title: localized("Yes"), style: .default) {
                     (UIAlertAction2) -> Void in
 
+                    self.spaceCamera=false
                     let fileName = Date().getFormattedDate(format: "yyMMdd-HHmmss") + ".db"
                     let outputDbPath = self.getDocumentDirectory().appendingPathComponent(fileName).path
                     
@@ -2027,7 +2028,15 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             mDataRecording = dataRecordingMode
             self.rtabmap!.setDataRecorderMode(enabled: dataRecordingMode)
             self.optimizedGraphShown = true // Always reset to true when opening a database
-            self.rtabmap!.openDatabase(databasePath: tmpDatabase.path, databaseInMemory: inMemory, optimize: false, clearDatabase: true)
+            let opened=self.rtabmap!.openDatabase(databasePath: tmpDatabase.path, databaseInMemory: inMemory, optimize: false, clearDatabase: true)
+            if spaceCamera && opened<0 {
+                leaveSpaceCamera()
+                spaceLibrary()
+                let alert=UIAlertController(title:"无法开始扫描",message:"请检查设备剩余空间",preferredStyle:.alert)
+                alert.addAction(UIAlertAction(title:"好",style:.default))
+                present(alert,animated:true)
+                return
+            }
             if let previous=spaceStage {
                 try? FileManager.default.removeItem(at:previous)
                 spaceStage=nil

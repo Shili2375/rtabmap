@@ -7,6 +7,9 @@ struct SpaceResult: View {
     let original: () -> Void
     let append: () -> Void
     let share: ([URL]) -> Void
+    @State private var span=false
+    @State private var first:Int?
+    @State private var second:Int?
     @State private var consent=false
     @State private var copied=false
     @State private var tab=0
@@ -65,16 +68,50 @@ struct SpaceResult: View {
                     }.pickerStyle(.segmented).frame(maxWidth:220)
                     if raw { Text("原始采样点云 · 完整数据请打开原扫描").font(.caption) }
                 } else {
-                    PlanScroll(model:model) { i in
+                    PlanScroll(model:model,span:span,first:first) { i in
+                        if span {
+                            if let a=first {
+                                let p=model.endpoint(a), q=model.endpoint(i)
+                                guard hypot(p.x-q.x,p.y-q.y)>0.01 else { return }
+                                entry=""
+                                invalid=false
+                                second=i
+                            } else { first=i }
+                            return
+                        }
                         entry=model.edges[i].measured.map { String(Int(($0*1000).rounded())) } ?? ""
                         height=model.edges[i].measuredHeight.map { String(Int(($0*1000).rounded())) } ?? ""
                         invalid=false
                         selection=i
-                    }.id(revision)
+                    }.id("\(revision)-\(span)")
                     Text("蓝色 扫描估算   绿色 ✓ 实测校准   虚线 待确认").font(.caption)
-                    Text("现场量好尺寸，轻点墙或门洞输入 · 双指缩放").font(.caption).foregroundColor(.secondary)
+                    if span {
+                        Text(first==nil ? "轻点起点圆标" : "轻点终点圆标，输入实测距离").font(.caption)
+                    } else {
+                        Text("现场量好尺寸，轻点墙或门洞输入 · 双指缩放").font(.caption).foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Button(span ? "取消选点" : "量墙间距或对角线") {
+                            first=nil
+                            second=nil
+                            span.toggle()
+                        }
+                        if let ties=model.ties, !ties.isEmpty {
+                            Menu("跨段尺寸 \(ties.count)") {
+                                ForEach(ties.indices,id:\.self) { i in
+                                    Button("删除 \(i+1) · \(Int((ties[i].length*1000).rounded())) mm",role:.destructive) {
+                                        var copy=ties
+                                        copy.remove(at:i)
+                                        job.setTies(copy)
+                                        revision+=1
+                                    }
+                                }
+                            }
+                        }
+                    }.font(.subheadline)
                 }
                 if tab==0 { Button("输入实测尺寸") { tab=1 } }
+                if model.edges.isEmpty && model.tiles.isEmpty && !raw { Text("结构证据不足，可切换原始点云查看").font(.footnote) }
                 if !model.note.isEmpty { Text(model.note).font(.footnote).padding(.horizontal) }
                 if let message=job.editError { Text(message).foregroundColor(.red) }
                 HStack(spacing:14) {
@@ -112,8 +149,33 @@ struct SpaceResult: View {
             }
             Button("完成",role:.cancel) {}
         } message: { Text("选择 Shili2375/rtabmap 的 l10n/zh-CN 分支，粘贴任务并发送。") }
-        .overlay(alignment:.bottom) {
-            if let i=selection, let edge=job.plan?.edges[i] {
+        .overlay(alignment:.bottom) { measurementPanel }
+    }
+
+    @ViewBuilder private var measurementPanel: some View {
+        Group {
+            if let a=first, let b=second, let model=job.plan {
+                ZStack(alignment:.bottom) {
+                    Color.black.opacity(0.32).ignoresSafeArea().onTapGesture { second=nil }
+                    VStack(spacing:14) {
+                        Text("输入两点间实测距离").font(.headline)
+                        Text("作为云端重建约束，保留手机上的扫描底图").font(.caption)
+                        TextField("毫米",text:$entry).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                        if invalid { Text("请输入有效的毫米数").foregroundColor(.red) }
+                        HStack {
+                            Button("重新选点") { first=nil; second=nil }
+                            Spacer()
+                            Button("保存") {
+                                guard let n=Int(entry), (1...100000).contains(n) else { invalid=true; return }
+                                var items=(model.ties ?? []).filter { !($0.a==a && $0.b==b || $0.a==b && $0.b==a) }
+                                items.append(SpaceTie(a:a,b:b,length:Double(n)/1000))
+                                job.setTies(items)
+                                first=nil; second=nil; span=false; revision+=1
+                            }.buttonStyle(.borderedProminent)
+                        }
+                    }.padding(22).background(Color(uiColor:.systemBackground)).cornerRadius(22)
+                }
+            } else if let i=selection, let edge=job.plan?.edges[i] {
                 ZStack(alignment:.bottom) {
                     Color.black.opacity(0.32).ignoresSafeArea().onTapGesture { selection=nil }
                     VStack(spacing:12) {
@@ -149,9 +211,16 @@ struct SpaceResult: View {
 
 private struct PlanScroll: UIViewRepresentable {
     let model: SpacePlan
+    let span:Bool
+    let first:Int?
     let select:(Int)->Void
     func makeUIView(context:Context) -> ZoomPlan { ZoomPlan(model:model,select:select) }
-    func updateUIView(_ view:ZoomPlan,context:Context) {}
+    func updateUIView(_ view:ZoomPlan,context:Context) {
+        view.drawing.select=select
+        view.drawing.span=span
+        view.drawing.first=first
+        view.drawing.setNeedsDisplay()
+    }
 }
 private final class ZoomPlan: UIScrollView,UIScrollViewDelegate {
     let drawing:PlanDrawing
@@ -182,6 +251,8 @@ private final class ZoomPlan: UIScrollView,UIScrollViewDelegate {
 
 private final class PlanDrawing:UIView {
     let model:SpacePlan
+    var span=false
+    var first:Int?
     var select:((Int)->Void)?
     var centerPoint=CGPoint.zero
     var scale:CGFloat=1
@@ -212,6 +283,13 @@ private final class PlanDrawing:UIView {
         var picked:Int?
         for (i,e) in model.displayed.enumerated() where e.kind != 2 {
             let a=screen(e.ends.0), b=screen(e.ends.1)
+            if span {
+                for (j,v) in [a,b].enumerated() {
+                    let d=hypot(p.x-v.x,p.y-v.y)
+                    if d<best { best=d; picked=2*i+j }
+                }
+                continue
+            }
             let x=b.x-a.x,y=b.y-a.y
             let t=max(0,min(1,((p.x-a.x)*x+(p.y-a.y)*y)/max(1,x*x+y*y)))
             let d=hypot(p.x-a.x-t*x,p.y-a.y-t*y)
@@ -246,6 +324,26 @@ private final class PlanDrawing:UIView {
                     e.label.draw(at:pos,withAttributes:attrs)
                     labels.append(box)
                     break
+                }
+            }
+        }
+        for (k,tie) in (model.ties ?? []).enumerated() {
+            let a=screen(model.endpoint(tie.a)), b=screen(model.endpoint(tie.b))
+            let line=UIBezierPath()
+            line.move(to:a); line.addLine(to:b)
+            UIColor.systemGreen.setStroke()
+            line.lineWidth=3
+            line.stroke()
+            let label="\(k+1) · \(Int((tie.length*1000).rounded())) mm"
+            label.draw(at:CGPoint(x:(a.x+b.x)/2-60,y:(a.y+b.y)/2),withAttributes:[.font:UIFont.boldSystemFont(ofSize:24),.foregroundColor:UIColor.systemGreen,.backgroundColor:UIColor.white])
+        }
+        if span {
+            for (i,e) in model.displayed.enumerated() where e.kind != 2 {
+                for (j,end) in [e.ends.0,e.ends.1].enumerated() {
+                    let p=screen(end)
+                    let dot=UIBezierPath(ovalIn:CGRect(x:p.x-13,y:p.y-13,width:26,height:26))
+                    (first==2*i+j ? UIColor.systemGreen : UIColor.systemOrange).setFill()
+                    dot.fill()
                 }
             }
         }
@@ -301,7 +399,7 @@ private struct SpaceScene:UIViewRepresentable {
         let (c,r)=root.boundingSphere
         let camera=SCNNode()
         camera.camera=SCNCamera()
-        let radius=max(1,r)
+        let radius=max(Float(1),Float(r))
         camera.position=SCNVector3(c.x+radius,c.y+2.1*radius,c.z+1.65*radius)
         camera.camera?.automaticallyAdjustsZRange=true
         camera.look(at:c)

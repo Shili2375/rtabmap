@@ -89,7 +89,17 @@ struct SpaceEdge: Codable {
         return (CGPoint(x:(x+u-dx)/2,y:(y+v-dy)/2),CGPoint(x:(x+u+dx)/2,y:(y+v+dy)/2))
     }
 }
+struct SpaceTie: Codable {
+    let a,b:Int
+    let length:Double
+}
 struct SpacePlan: Codable {
+    var ties:[SpaceTie]?
+    func endpoint(_ ref:Int)->CGPoint {
+        let ends=displayed[ref/2].ends
+        return ref%2==0 ? ends.0 : ends.1
+    }
+
     var frames,missing,noRGB: Int
     var floor: Double
     var tiles: [[Int]]
@@ -205,9 +215,18 @@ final class SpaceJob: ObservableObject {
         return model
     }
     func correct(_ index:Int,_ value:Double?,height:Double? = nil) {
-        guard var model=plan, let dir=folder else { return }
+        guard var model=plan else { return }
         model.edges[index].measured=value
         model.edges[index].measuredHeight=height
+        persist(model)
+    }
+    func setTies(_ ties:[SpaceTie]) {
+        guard var model=plan else { return }
+        model.ties=ties
+        persist(model)
+    }
+    private func persist(_ model:SpacePlan) {
+        guard let dir=folder else { return }
         do {
             try JSONEncoder().encode(model).write(to:dir.appendingPathComponent("plan.json"),options:.atomic)
             plan=model
