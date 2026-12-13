@@ -31,6 +31,206 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     private let session = ARSession()
     private let survey = SurveyMonitor()
 
+
+    private var spacePanel:UIViewController?
+    private var spaceCamera=false
+    private var spacePaused=false
+    private var spaceHUD:SpaceHUD?
+    private var spaceStage:URL?
+    private var spaceSaving=false
+
+    private func hideSpacePanel() {
+        spacePanel?.willMove(toParent:nil)
+        spacePanel?.view.removeFromSuperview()
+        spacePanel?.removeFromParent()
+        spacePanel=nil
+        for tap in view.gestureRecognizers ?? [] where tap is UITapGestureRecognizer { tap.isEnabled=true }
+    }
+
+    private func panel<V:SwiftUI.View>(_ content:V) {
+        hideSpacePanel()
+        let host=UIHostingController(rootView:content)
+        addChild(host)
+        host.view.frame=view.bounds
+        host.view.autoresizingMask=[.flexibleWidth,.flexibleHeight]
+        view.addSubview(host.view)
+        host.didMove(toParent:self)
+        spacePanel=host
+        for tap in view.gestureRecognizers ?? [] where tap is UITapGestureRecognizer { tap.isEnabled=false }
+    }
+
+    private func returnToSpaces() {
+        if mMapNodes>0 && openedDatabasePath == nil {
+            showToast(message:"请先保存当前扫描",seconds:3)
+            return
+        }
+        spaceLibrary()
+    }
+
+    private func spaceLibrary() {
+        updateDatabases()
+        panel(SpaceLibrary(files:databases, choose:{ [weak self] file in
+            self?.spaceProcess(file)
+        },start:{ [weak self] in
+            guard let self=self else { return }
+            self.hideSpacePanel()
+            self.spaceCamera=true
+            self.newScan()
+        },advanced:{ [weak self] in
+            self?.hideSpacePanel()
+            self?.resetNoTouchTimer(true)
+        },desk:{ [weak self] in
+            self?.hideSpacePanel()
+            self?.showSurveyDesk()
+        }))
+    }
+
+    private func spaceProcess(_ file:URL) {
+        let job=SpaceJob(file)
+        panel(SpaceResult(job:job,back:{ [weak self] in self?.spaceLibrary() },
+            original:{ [weak self] in
+                self?.hideSpacePanel()
+                self?.openDatabase(fileUrl:file)
+            },append:{ [weak self] in self?.spaceAppend(file) },
+            share:{ [weak self] urls in
+                guard let self=self else { return }
+                let vc=UIActivityViewController(activityItems:urls,applicationActivities:nil)
+                vc.popoverPresentationController?.sourceView=self.view
+                vc.popoverPresentationController?.sourceRect=CGRect(x:self.view.bounds.midX,y:self.view.bounds.maxY-80,width:1,height:1)
+                self.present(vc,animated:true)
+            }))
+        job.run()
+    }
+
+    private func spaceAppend(_ file:URL) {
+        panel(ProgressView("正在打开副本").frame(maxWidth:.infinity,maxHeight:.infinity))
+        updateState(state:.STATE_PROCESSING)
+        SurveyStore.queue.async {
+            let copy=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".db")
+            do {
+                _ = try SurveyStore.snapshot(file,destination:copy)
+                defer { try? FileManager.default.removeItem(at:copy) }
+                let status=self.rtabmap?.openDatabase(databasePath:copy.path,databaseInMemory:true,optimize:false,clearDatabase:false) ?? -1
+                guard status>=0 else { throw SurveyError("无法载入原扫描") }
+                DispatchQueue.main.async {
+                    self.hideSpacePanel()
+                    if status>0 { self.rtabmap?.postExportation(visualize:false) }
+                    self.openedDatabasePath=file
+                    self.survey.diskSource=nil
+                    self.survey.alerts=UserDefaults.standard.stringArray(forKey:"SurveyAlerts/"+file.lastPathComponent) ?? []
+                    self.updateState(state:.STATE_IDLE)
+                    self.spaceCamera=true
+                    self.setGLCamera(type:0)
+                    self.startCamera()
+                    self.showToast(message:"回到已扫描的位置，再点开始",seconds:4)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.updateState(state:.STATE_IDLE)
+                    self.spaceProcess(file)
+                    let alert=UIAlertController(title:"无法追加扫描",message:error.localizedDescription,preferredStyle:.alert)
+                    alert.addAction(UIAlertAction(title:"好",style:.default))
+                    self.present(alert,animated:true)
+                }
+            }
+        }
+    }
+
+    private func refreshSpaceHUD() {
+        guard spaceCamera, mState == .STATE_CAMERA || mState == .STATE_MAPPING else { return }
+        if spaceHUD == nil {
+            let hud=SpaceHUD(frame:view.bounds)
+            hud.autoresizingMask=[.flexibleWidth,.flexibleHeight]
+            hud.main.addTarget(self,action:#selector(spaceMain),for:.touchUpInside)
+            hud.secondary.addTarget(self,action:#selector(spaceSecondary),for:.touchUpInside)
+            view.addSubview(hud)
+            spaceHUD=hud
+            view.bringSubviewToFront(toastLabel)
+            for tap in view.gestureRecognizers ?? [] where tap is UITapGestureRecognizer { tap.isEnabled=false }
+        }
+        spaceHUD?.show(mState == .STATE_MAPPING,spacePaused)
+        let controls:[UIView?]=[libraryButton,recordButton,stopButton,menuButton,viewButton,stopCameraButton,statusLabel]
+        for button in controls {
+            button?.isHidden=true
+        }
+    }
+
+    private func leaveSpaceCamera() {
+        spaceHUD?.removeFromSuperview()
+        spaceHUD=nil
+        spaceCamera=false
+        spacePaused=false
+        statusLabel.isHidden=false
+        for tap in view.gestureRecognizers ?? [] where tap is UITapGestureRecognizer { tap.isEnabled=true }
+    }
+
+    @objc private func spaceSecondary() {
+        if mState == .STATE_CAMERA {
+            leaveSpaceCamera()
+            stopMapping(ignoreSaving:true)
+            spaceLibrary()
+        } else if mState == .STATE_MAPPING {
+            spacePaused.toggle()
+            survey.resetTracking()
+            refreshSpaceHUD()
+        }
+    }
+
+    @objc private func spaceMain() {
+        if mState == .STATE_CAMERA {
+            recordAction(recordButton)
+        } else if mState == .STATE_MAPPING {
+            guard mMapNodes>0 else {
+                showToast(message:"尚未保存关键帧，请继续缓慢移动",seconds:3)
+                return
+            }
+            leaveSpaceCamera()
+            stopMapping(ignoreSaving:true)
+            saveSpace()
+        }
+    }
+
+    private func saveSpace(_ retry:URL? = nil) {
+        guard !spaceSaving else { return }
+        spaceSaving=true
+        let name=DateFormatter()
+        name.dateFormat="yyyyMMdd-HHmmss"
+        let file=getDocumentDirectory().appendingPathComponent("空间 "+name.string(from:Date())+"-"+String(UUID().uuidString.prefix(4))+".db")
+        let stage=retry ?? getDocumentDirectory().appendingPathComponent("SurveyDesk/Capture-"+UUID().uuidString+".db")
+        panel(ProgressView("正在保存原扫描").frame(maxWidth:.infinity,maxHeight:.infinity))
+        updateState(state:.STATE_PROCESSING)
+        // Serialize with automatic backups. The scanner reopens the file
+        // passed to save(), so publish a separately verified SQLite snapshot.
+        SurveyStore.queue.async {
+            do {
+                try FileManager.default.createDirectory(at:SurveyStore.root,withIntermediateDirectories:true)
+                if retry == nil { self.rtabmap?.save(databasePath:stage.path) }
+                _ = try SurveyStore.snapshot(stage,destination:file)
+                DispatchQueue.main.async {
+                    self.spaceSaving=false
+                    self.spaceStage=stage
+                    self.openedDatabasePath=file
+                    self.survey.diskSource=nil
+                    UserDefaults.standard.set(self.survey.alerts,forKey:"SurveyAlerts/"+file.lastPathComponent)
+                    self.updateState(state:.STATE_IDLE)
+                    self.spaceProcess(file)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.spaceSaving=false
+                    self.hideSpacePanel()
+                    self.updateState(state:.STATE_IDLE)
+                    let alert=UIAlertController(title:"原扫描保存未完成",message:error.localizedDescription,preferredStyle:.alert)
+                    alert.addAction(UIAlertAction(title:"重试保存",style:.default) { _ in
+                        self.saveSpace(FileManager.default.fileExists(atPath:stage.path) ? stage : nil)
+                    })
+                    alert.addAction(UIAlertAction(title:"返回扫描",style:.cancel))
+                    self.present(alert,animated:true)
+                }
+            }
+        }
+    }
+
     private func showSurveyDesk() {
         updateDatabases()
         let hub = SurveyHub(style:.insetGrouped)
@@ -332,6 +532,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         
         orthoDistanceSlider.setValue(80, animated: false)
         orthoGridSlider.setValue(90, animated: false)
+        spaceLibrary()
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             self.updateState(state: self.mState)
@@ -517,7 +718,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     String(format: localized("Travelled distance: %.2f m\n"), distanceTravelled) +
                     String(format: localized("Pose (x,y,z): %.2f %.2f %.2f"), x, y, z)
             }
-            if(self.mState == .STATE_MAPPING || self.mState == .STATE_VISUALIZING_CAMERA)
+            if(!self.spaceCamera && (self.mState == .STATE_MAPPING || self.mState == .STATE_VISUALIZING_CAMERA))
             {
                 if(loopClosureId > 0) {
                     if(self.mState == .STATE_VISUALIZING_CAMERA) {
@@ -598,6 +799,13 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     
     @objc func appMovedToBackground() {
         print("appMovedToBackground()")
+        if spaceCamera && (mState == .STATE_MAPPING || mState == .STATE_CAMERA) {
+            let keep=mState == .STATE_MAPPING && mMapNodes>0
+            leaveSpaceCamera()
+            stopMapping(ignoreSaving:true)
+            if keep { saveSpace() } else { spaceLibrary() }
+            return
+        }
         checkpointIfNeeded(force:true)
         if(mState == .STATE_VISUALIZING_CAMERA || mState == .STATE_VISUALIZING_AND_MEASURING || mState == .STATE_MAPPING || mState == .STATE_CAMERA)
         {
@@ -610,7 +818,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         updateDisplayFromDefaults()
         updateState(state: mState)
         
-        if(mMapNodes > 0 && self.openedDatabasePath == nil)
+        if(!spaceSaving && spacePanel == nil && mMapNodes > 0 && self.openedDatabasePath == nil)
         {
             let msg = localized("RTAB-Map has been pushed to background while mapping. Do you want to save the map now?")
             let alert = UIAlertController(title: mDataRecording ? localized("Data Recording Stopped") : localized("Mapping Stopped!"), message: msg, preferredStyle: .alert)
@@ -657,7 +865,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 var message = ""
             	if(mState != .STATE_VISUALIZING_AND_MEASURING)
             	{
-                	if(!UserDefaults.standard.bool(forKey: "LidarMode"))
+                    if(!spaceCamera && !UserDefaults.standard.bool(forKey: "LidarMode"))
                 	{
                         message = localized("LiDAR is disabled (Settings->Mapping->LiDAR Mode = OFF), only tracked features will be mapped.")
        		        	self.setMeshRendering(viewMode: 0)
@@ -684,7 +892,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                     updateState(state: .STATE_CAMERA)
                 }
                 
-                if(!message.isEmpty)
+                if(spaceCamera && !message.isEmpty) { showToast(message:"此设备无深度，仅保留原扫描，无法估算尺寸",seconds:5) }
+                else if(!message.isEmpty)
                 {
                     let alertController = UIAlertController(title: localized("Start Camera"), message: message, preferredStyle: .alert)
                     let okAction = UIAlertAction(title: localized("OK"), style: .default) { (action) in
@@ -695,14 +904,11 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             
             case .notDetermined: // The user has not yet been asked for camera access.
                 AVCaptureDevice.requestAccess(for: .video) { granted in
-                    if granted {
-                        DispatchQueue.main.async {
-                            self.startCamera()
-                        }
-                    }
+                    DispatchQueue.main.async { self.startCamera() }
                 }
             
         default:
+            if spaceCamera { leaveSpaceCamera(); spaceLibrary() }
             let alertController = UIAlertController(title: localized("Camera Disabled"), message: localized("Camera permission is required to start the camera. You can enable it in Settings."), preferredStyle: .alert)
 
             let settingsAction = UIAlertAction(title: localized("Settings"), style: .default) { (action) in
@@ -1000,9 +1206,14 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
                 
         var fileMenuChildren: [UIMenuElement] = []
         let canManage = mState == .STATE_WELCOME || mState == .STATE_IDLE || mState == .STATE_VISUALIZING
+        fileMenuChildren.append(UIAction(title:"管理旧扫描",image:UIImage(systemName:"folder"),
+            attributes:canManage ? [] : .disabled) { [weak self] _ in self?.openLibrary() })
+        fileMenuChildren.append(UIAction(title:"空间扫描库",image:UIImage(systemName:"square.grid.2x2"),
+            attributes:canManage ? [] : .disabled) { [weak self] _ in self?.returnToSpaces() })
         fileMenuChildren.append(UIAction(title:localized("Survey Desk"), image:UIImage(systemName:"map"),
             attributes:canManage ? [] : .disabled) { [weak self] _ in self?.showSurveyDesk() })
         fileMenuChildren.append(UIAction(title: localized("New Mapping Session"), image: UIImage(systemName: "plus.app"), attributes: actionNewScanEnabled ? [] : .disabled, state: .off, handler: { _ in
+            self.spaceCamera=false
             self.newScan()
         }))
         if(actionOptimizeEnabled) {
@@ -1174,6 +1385,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         viewMenuChildren.append(cloudMeshMenu)
         viewButton.menu = UIMenu(title: "", children: viewMenuChildren)
         viewButton.addTarget(self, action: #selector(ViewController.menuOpened(_:)), for: .menuActionTriggered)
+        refreshSpaceHUD()
     }
     
     @IBAction func menuOpened(_ sender:UIButton)
@@ -1223,6 +1435,10 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     //This is called when a new frame has been updated.
     func session(_ session: ARSession, didUpdate frame: ARFrame)
     {
+        if spacePaused { return }
+        if spaceCamera && mState == .STATE_MAPPING, let orientation=statusBarOrientation {
+            spaceHUD?.update(frame,orientation)
+        }
         var status = ""
         var accept = false
         
@@ -1257,7 +1473,15 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         
         if mState == .STATE_MAPPING {
-            if let alert = survey.update(frame,tracking:status) { status = alert }
+            if spaceCamera {
+                switch frame.camera.trackingState {
+                case .limited(.excessiveMotion): status="慢一点"
+                case .limited(.insufficientFeatures): status="请让墙角或有纹理的位置入镜"
+                case .limited(.relocalizing), .notAvailable: status="回到刚才扫过的位置"
+                default: status=""
+                }
+                status=survey.update(frame,tracking:status) ?? ""
+            } else if let alert = survey.update(frame,tracking:status) { status = alert }
             checkpointIfNeeded()
         }
         if !status.isEmpty {
@@ -1680,7 +1904,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     func newScan(dataRecordingMode: Bool = false)
     {
         print("databases.size() = \(databases.size())")
-        if(databases.count >= 10 && !mReviewRequested && self.depthSupported)
+        if(!spaceCamera && databases.count >= 10 && !mReviewRequested && self.depthSupported)
         {
             SKStoreReviewController.requestReviewInCurrentScene()
             mReviewRequested = true
@@ -1796,7 +2020,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         else
         {
-            let inMemory = UserDefaults.standard.bool(forKey: "DatabaseInMemory") && !dataRecordingMode
+            let inMemory = !spaceCamera && UserDefaults.standard.bool(forKey: "DatabaseInMemory") && !dataRecordingMode
             survey.diskSource = inMemory ? nil : tmpDatabase
             survey.alerts.removeAll()
             survey.lastBackup = 0
@@ -1804,6 +2028,10 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             self.rtabmap!.setDataRecorderMode(enabled: dataRecordingMode)
             self.optimizedGraphShown = true // Always reset to true when opening a database
             self.rtabmap!.openDatabase(databasePath: tmpDatabase.path, databaseInMemory: inMemory, optimize: false, clearDatabase: true)
+            if let previous=spaceStage {
+                try? FileManager.default.removeItem(at:previous)
+                spaceStage=nil
+            }
             
             if(!(self.mState == State.STATE_CAMERA || self.mState == State.STATE_MAPPING))
             {
@@ -2242,6 +2470,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     }
     
     func openDatabase(fileUrl: URL) {
+        leaveSpaceCamera()
+        hideSpacePanel()
         
         if(mState == .STATE_CAMERA) {
             stopMapping(ignoreSaving: true)
@@ -2647,7 +2877,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     }
     
     @IBAction func libraryAction(_ sender: UIButton) {
-        openLibrary();
+        returnToSpaces()
     }
     @IBAction func rotateGridAction(_ sender: UISlider) {
         rtabmap!.setGridRotation((Float(sender.value)-90.0)/2.0)

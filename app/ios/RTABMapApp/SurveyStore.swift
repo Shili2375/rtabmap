@@ -169,6 +169,19 @@ enum SurveyStore {
     static var backups: URL { root.appendingPathComponent("Versions",isDirectory:true) }
     static var enabled: Bool { UserDefaults.standard.object(forKey:"SurveyBackup") as? Bool ?? true }
 
+    static func preview(_ file:URL) throws -> UIImage? {
+        let db=try open(file)
+        defer { sqlite3_close(db) }
+        var image:UIImage?
+        try query(db,"SELECT preview_image FROM Admin LIMIT 1") { row in
+            let n=Int(sqlite3_column_bytes(row,0))
+            if n>0, n<16000000, let p=sqlite3_column_blob(row,0) {
+                image=UIImage(data:Data(bytes:p,count:n))
+            }
+        }
+        return image
+    }
+
     static func versions() -> [URL] {
         let urls = (try? files.contentsOfDirectory(at:backups,includingPropertiesForKeys:[.contentModificationDateKey])) ?? []
         return urls.filter { $0.pathExtension=="db" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
@@ -200,13 +213,13 @@ enum SurveyStore {
     }
 
     // All snapshot tasks are serialized. Only verified files acquire a .db extension.
-    static func snapshot(_ source: URL, auto: Bool = false, restore: Bool = false) throws -> URL {
+    static func snapshot(_ source: URL, auto: Bool = false, restore: Bool = false, destination:URL? = nil) throws -> URL {
         let base = restore ? documents : backups
         try files.createDirectory(at:base,withIntermediateDirectories:true)
         let id = String(Int(Date().timeIntervalSince1970*1000))+"-"+String(UUID().uuidString.prefix(6))
         let tag = restore ? "restored" : (auto ? "auto" : "manual")
         let shortName = String(source.deletingPathExtension().lastPathComponent.prefix(35))
-        let dest = base.appendingPathComponent("\(id)-\(tag)-\(shortName).db")
+        let dest = destination ?? base.appendingPathComponent("\(id)-\(tag)-\(shortName).db")
         let temp = dest.appendingPathExtension("part")
         defer { try? files.removeItem(at:temp) }
         let src = try open(source)

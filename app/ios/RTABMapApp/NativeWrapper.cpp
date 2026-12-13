@@ -829,3 +829,95 @@ int surveyExportNative(const char * database, const char * folder, int limit, in
         return -4;
     }
 }
+
+#include "SpacePlan.hpp"
+
+// One read-only pass. Use saved optimized poses, or optimize a connected
+// component with the same optimizer as Survey Desk, never merge islands.
+int spaceBuild(const char *database,const char *directory,bool visual,
+               void *context,bool (*progress)(void *,int))
+{
+    using namespace rtabmap;
+    try {
+        if(!database || !directory || !progress) return -1;
+        std::unique_ptr<DBDriver> db(DBDriver::create());
+        if(!db || !db->openConnection(database,false,true)) return -1;
+        auto poses=db->loadOptimizedPoses();
+        if(poses.empty()) {
+            std::map<int,Transform> odom;
+            std::multimap<int,Link> links,edges;
+            db->getAllOdomPoses(odom,true,true);
+            db->getAllLinks(links,true,false);
+            if(odom.size()<2) return -2;
+            std::unique_ptr<Optimizer> opt(Optimizer::create(ParametersMap()));
+            if(!opt) return -2;
+            int root=odom.begin()->first;
+            opt->getConnectedGraph(root,odom,links,poses,edges);
+            if(poses.size()<2) return -2;
+            poses=opt->optimize(root,poses,edges);
+        }
+        if(poses.size()<2) return -2;
+        spaceplan::Model model;
+        int missing=0, noRGB=0, index=0;
+        const int stride=int((poses.size()+89)/90);
+        for(auto &entry:poses) {
+            if(entry.first<=0 || entry.second.isNull() || index++%stride) continue;
+            if(!progress(context,0)) return 0;
+            SensorData data;
+            db->getNodeData(entry.first,data,true,false,false,false);
+            data.uncompressData();
+            auto depth=data.depthRaw();
+            if(depth.empty() || (depth.type()!=CV_16UC1 && depth.type()!=CV_32FC1)) {
+                ++missing;
+                continue;
+            }
+            if(data.cameraModels().size()!=1) return -3;
+            auto &k=data.cameraModels().front();
+            if(!k.isValidForProjection() || k.localTransform().isNull()) return -3;
+            const auto pose=entry.second*k.localTransform();
+            auto &rgb=data.imageRaw();
+            auto &conf=data.depthConfidenceRaw();
+            const bool color=!rgb.empty() && rgb.type()==CV_8UC3;
+            if(!color) ++noRGB;
+            int width=k.imageWidth()>0?k.imageWidth():rgb.cols;
+            int height=k.imageHeight()>0?k.imageHeight():rgb.rows;
+            if(width<=0 || height<=0 || std::abs(double(width)*depth.rows/height/depth.cols-1)>.02) return -3;
+            const int step=std::max(1,(std::max(depth.cols,depth.rows)+79)/80);
+            int w=depth.cols/step,h=depth.rows/step;
+            std::vector<spaceplan::Pixel> pixels(w*h);
+            for(int j=0;j<h;++j) for(int i=0;i<w;++i) {
+                int x=i*step,y=j*step;
+                if(conf.size()==depth.size() && conf.type()==CV_8UC1 && conf.at<unsigned char>(y,x)<1) continue;
+                float z=depth.type()==CV_16UC1?depth.at<unsigned short>(y,x)*.001f:depth.at<float>(y,x);
+                if(!(z>.18f && z<6)) continue;
+                cv::Point3f p((float(x)*width/depth.cols-k.cx())*z/k.fx(),
+                              (float(y)*height/depth.rows-k.cy())*z/k.fy(),z);
+                p=util3d::transformPoint(p,pose);
+                if(!(std::abs(p.x)<10000 && std::abs(p.y)<10000 && std::abs(p.z)<10000)) continue;
+                auto &a=pixels[j*w+i];
+                a.valid=true; a.x=p.x; a.y=p.y; a.z=p.z;
+                if(color) {
+                    auto c=rgb.at<cv::Vec3b>(y*rgb.rows/depth.rows,x*rgb.cols/depth.cols);
+                    a.r=c[2]; a.g=c[1]; a.b=c[0];
+                }
+            }
+            model.frame({pose.x(),pose.y(),pose.z()},pixels,w,h,visual && color);
+        }
+        if(model.hits.empty()) return -4;
+        if(!progress(context,1) || !model.fit([&]{return !progress(context,0);})) return 0;
+        if(!progress(context,2)) return 0;
+        std::string base=std::string(directory)+"/";
+        std::ofstream file(base+"plan.json");
+        model.write(file,missing,noRGB);
+        file.close();
+        std::ofstream cloud(base+"points.bin",std::ios::binary);
+        for(auto &p:model.raw) {
+            SurveyPoint v={p.x,p.y,p.z,(unsigned char)p.r,(unsigned char)p.g,(unsigned char)p.b,255};
+            cloud.write(reinterpret_cast<const char*>(&v),sizeof(v));
+        }
+        cloud.close();
+        return file.good() && cloud.good()?1:-5;
+    } catch(...) {
+        return -6;
+    }
+}

@@ -91,6 +91,8 @@
 		4E8B155426273A580037FC53 /* Zip in Frameworks */ = {isa = PBXBuildFile; productRef = 4E8B155326273A580037FC53 /* Zip */; };
 		4EB1A66625A0D90B0043C7BF /* RTABMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB1A66525A0D90B0043C7BF /* RTABMap.swift */; };
 		5180F122AADBB219003923A2 /* SurveyHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180F121AADBB219003923A2 /* SurveyHub.swift */; };
+		5180F122AADBB219003923B1 /* SpaceFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180F121AADBB219003923B1 /* SpaceFlow.swift */; };
+		5180F122AADBB219003923B2 /* SpaceResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180F121AADBB219003923B2 /* SpaceResult.swift */; };
 		5180F122AADBB219003923A1 /* SurveyEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180F121AADBB219003923A1 /* SurveyEditor.swift */; };
 		5180F122AADBB219003923A0 /* SurveyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180F121AADBB219003923A0 /* SurveyStore.swift */; };
 		4EE016B3259BE441008CCE65 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE016AF259BE441008CCE65 /* ViewController.swift */; };
@@ -199,6 +201,8 @@
 		4E401BE825CC92C100240A56 /* ProgressionStatus.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ProgressionStatus.h; path = ../android/jni/ProgressionStatus.h; sourceTree = "<group>"; };
 		4EB1A66525A0D90B0043C7BF /* RTABMap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = RTABMap.swift; path = RTABMapApp/RTABMap.swift; sourceTree = "<group>"; };
 		5180F121AADBB219003923A2 /* SurveyHub.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SurveyHub.swift; path = RTABMapApp/SurveyHub.swift; sourceTree = "<group>"; };
+		5180F121AADBB219003923B1 /* SpaceFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpaceFlow.swift; path = RTABMapApp/SpaceFlow.swift; sourceTree = "<group>"; };
+		5180F121AADBB219003923B2 /* SpaceResult.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SpaceResult.swift; path = RTABMapApp/SpaceResult.swift; sourceTree = "<group>"; };
 		5180F121AADBB219003923A1 /* SurveyEditor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SurveyEditor.swift; path = RTABMapApp/SurveyEditor.swift; sourceTree = "<group>"; };
 		5180F121AADBB219003923A0 /* SurveyStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SurveyStore.swift; path = RTABMapApp/SurveyStore.swift; sourceTree = "<group>"; };
 		4ED73AD02D7FECF3007899C2 /* liblaszip.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = liblaszip.a; path = RTABMapApp/Libraries/lib/liblaszip.a; sourceTree = "<group>"; };
@@ -505,6 +509,8 @@
 				4EE016C6259BE46F008CCE65 /* Assets.xcassets */,
 				4EB1A66525A0D90B0043C7BF /* RTABMap.swift */,
 				5180F121AADBB219003923A2 /* SurveyHub.swift */,
+				5180F121AADBB219003923B1 /* SpaceFlow.swift */,
+				5180F121AADBB219003923B2 /* SpaceResult.swift */,
 				5180F121AADBB219003923A1 /* SurveyEditor.swift */,
 				5180F121AADBB219003923A0 /* SurveyStore.swift */,
 				4E2C516525A63119005CEDBD /* DatabaseView.swift */,
@@ -893,6 +899,8 @@
 				4EFD0B97259D501E00575D88 /* line.cpp in Sources */,
 				4EB1A66625A0D90B0043C7BF /* RTABMap.swift in Sources */,
 				5180F122AADBB219003923A2 /* SurveyHub.swift in Sources */,
+				5180F122AADBB219003923B1 /* SpaceFlow.swift in Sources */,
+				5180F122AADBB219003923B2 /* SpaceResult.swift in Sources */,
 				5180F122AADBB219003923A1 /* SurveyEditor.swift in Sources */,
 				5180F122AADBB219003923A0 /* SurveyStore.swift in Sources */,
 				4EFD0B9A259D501E00575D88 /* bounding_box.cpp in Sources */,
@@ -1087,7 +1095,7 @@
 				CODE_SIGN_ENTITLEMENTS = RTABMapApp/RTABMapApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 3RRB6NV8U9;
 				EXCLUDED_ARCHS = "";
@@ -1148,7 +1156,7 @@
 				CODE_SIGN_ENTITLEMENTS = RTABMapApp/RTABMapApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 3RRB6NV8U9;
 				FRAMEWORK_SEARCH_PATHS = (
