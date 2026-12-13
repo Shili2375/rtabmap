@@ -83,11 +83,41 @@ def adjust(data):
     return [(nodes[a], nodes[b]) for a, b in pairs], notes
 
 
+def write_usdz(path, faces):
+    """Package a single, aligned USDA layer. Y up for the phone viewer."""
+    import struct
+    lines = ['#usda 1.0', '(', '    defaultPrim = "Space"', '    metersPerUnit = 1',
+             '    upAxis = "Y"', ')', 'def Xform "Space"', '{']
+    for group, color in (("Floor", ".76, .83, .86"), ("Walls", ".12, .48, .65"),
+                         ("Measured", ".06, .66, .41")):
+        items = [face for kind, face in faces if kind == group]
+        if not items:
+            continue
+        points = [f"({x:.6f}, {z:.6f}, {-y:.6f})" for face in items for x,y,z in face]
+        counts = ", ".join("4" for _ in items)
+        indices = ", ".join(map(str, range(len(points))))
+        lines.extend([f'    def Mesh "{group}"', '    {',
+                      '        uniform bool doubleSided = true',
+                      '        uniform token subdivisionScheme = "none"',
+                      f'        int[] faceVertexCounts = [{counts}]',
+                      f'        int[] faceVertexIndices = [{indices}]',
+                      '        point3f[] points = [' + ", ".join(points) + ']',
+                      f'        color3f[] primvars:displayColor = [({color})]',
+                      '    }'])
+    lines.append("}")
+    layer = zipfile.ZipInfo("space.usda")
+    n = (-(30 + len(layer.filename) + 4)) % 64
+    layer.extra = struct.pack("<HH", 0x1986, n) + bytes(n)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr(layer, "\n".join(lines)+"\n")
+
+
 def rebuild(data, dest):
     dest = Path(dest)
     dest.mkdir(exist_ok=True, parents=True)
     pairs, notes = adjust(data)
     obj, svg, points = ["# metres, Z up"], [], []
+    faces = []
     vertex = 1
 
     def quad(name, a, b, c, d):
@@ -104,7 +134,9 @@ def rebuild(data, dest):
     for ix, iy in tiles:
         x, y = number(ix)/5, number(iy)/5
         points.extend([(x, y), (x+.2, y+.2)])
-        quad("observed_floor", (x,y,0), (x+.2,y,0), (x+.2,y+.2,0), (x,y+.2,0))
+        corners = [(x,y,0), (x+.2,y,0), (x+.2,y+.2,0), (x,y+.2,0)]
+        faces.append(("Floor", corners))
+        quad("observed_floor", *corners)
         svg.append(f'<rect x="{x}" y="{-y-.2}" width=".2" height=".2" fill="#e2eff3"/>')
     for i, (edge, (a, b)) in enumerate(zip(data["edges"], pairs)):
         kind = edge["kind"]
@@ -116,7 +148,9 @@ def rebuild(data, dest):
             raise ValueError(f"第 {i+1} 段发生翻转，请核对实测数据")
         if kind == 0:
             height = dimension(h if h is not None else edge["height"])
-            quad(f"wall_{i+1}", (*a,0), (*b,0), (*b,height), (*a,height))
+            corners = [(*a,0), (*b,0), (*b,height), (*a,height)]
+            faces.append(("Measured" if measured else "Walls", corners))
+            quad(f"wall_{i+1}", *corners)
         elif kind == 1:
             if h is not None:
                 h = dimension(h)
@@ -143,7 +177,11 @@ def rebuild(data, dest):
                  f"实测约束 {len(data.get('ties', []))+sum(e.get('measured') is not None for e in data['edges'])} 条。"]
     if not tiles:
         notes.append("未确认地面，以相对高度展示墙段，地面标高待验。")
+    if not faces:
+        raise ValueError("没有可重建的墙或地面")
+    write_usdz(dest/"space.usdz", faces)
     with zipfile.ZipFile(dest/"space.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.write(dest/"space.usdz", "space.usdz")
         for name, lines in [("space.obj", obj), ("plan.svg", svg), ("report.txt", notes)]:
             path = dest/name
             path.write_text("\n".join(lines)+"\n", encoding="utf8")
