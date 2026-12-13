@@ -29,6 +29,50 @@ extension Array {
 class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIPickerViewDataSource, UIPickerViewDelegate, CLLocationManagerDelegate {
     
     private let session = ARSession()
+    private let survey = SurveyMonitor()
+
+    private func showSurveyDesk() {
+        updateDatabases()
+        let hub = SurveyHub(style:.insetGrouped)
+        hub.projects = databases
+        hub.applySettings = { [weak self] in self?.updateDisplayFromDefaults() }
+        hub.openFile = { [weak self] file in
+            guard let self = self else { return }
+            self.updateDatabases()
+            if self.mMapNodes>0 && self.openedDatabasePath==nil {
+                let alert = UIAlertController(title:localized("Save Scan"),message:localized("Save the current scan before opening another project."),preferredStyle:.alert)
+                alert.addAction(UIAlertAction(title:localized("Save"),style:.default) { _ in self.save() })
+                alert.addAction(UIAlertAction(title:localized("Cancel"),style:.cancel))
+                self.present(alert,animated:true)
+            } else {
+                self.openDatabase(fileUrl:file)
+            }
+        }
+        present(UINavigationController(rootViewController:hub),animated:true)
+    }
+
+    private func checkpointIfNeeded(force:Bool = false) {
+        guard mState == .STATE_MAPPING, !survey.saving,
+              let source = survey.diskSource, mMapNodes>0 else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard force || now-survey.lastBackup >= 300, SurveyStore.enabled else { return }
+        survey.saving = true
+        survey.lastBackup = now
+        let alerts = survey.alerts
+        SurveyStore.queue.async {
+            do {
+                let version = try SurveyStore.snapshot(source,auto:true)
+                UserDefaults.standard.set(alerts,forKey:"SurveyAlerts/"+version.lastPathComponent)
+                DispatchQueue.main.async { self.survey.saving = false }
+            } catch {
+                DispatchQueue.main.async {
+                    self.survey.saving = false
+                    self.survey.lastBackup = ProcessInfo.processInfo.systemUptime-270
+                    self.showToast(message:error.localizedDescription,seconds:3)
+                }
+            }
+        }
+    }
     private var locationManager: CLLocationManager?
     private var mLastKnownLocation: CLLocation?
     private var mLastLightEstimate: CGFloat?
@@ -554,6 +598,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     
     @objc func appMovedToBackground() {
         print("appMovedToBackground()")
+        checkpointIfNeeded(force:true)
         if(mState == .STATE_VISUALIZING_CAMERA || mState == .STATE_VISUALIZING_AND_MEASURING || mState == .STATE_MAPPING || mState == .STATE_CAMERA)
         {
             stopMapping(ignoreSaving: true)
@@ -954,6 +999,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         ])
                 
         var fileMenuChildren: [UIMenuElement] = []
+        let canManage = mState == .STATE_WELCOME || mState == .STATE_IDLE || mState == .STATE_VISUALIZING
+        fileMenuChildren.append(UIAction(title:localized("Survey Desk"), image:UIImage(systemName:"map"),
+            attributes:canManage ? [] : .disabled) { [weak self] _ in self?.showSurveyDesk() })
         fileMenuChildren.append(UIAction(title: localized("New Mapping Session"), image: UIImage(systemName: "plus.app"), attributes: actionNewScanEnabled ? [] : .disabled, state: .off, handler: { _ in
             self.newScan()
         }))
@@ -1208,6 +1256,10 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             rtabmap?.postOdometryEvent(frame: frame, orientation: rotation, viewport: self.view.frame.size)
         }
         
+        if mState == .STATE_MAPPING {
+            if let alert = survey.update(frame,tracking:status) { status = alert }
+            checkpointIfNeeded()
+        }
         if !status.isEmpty {
             DispatchQueue.main.async {
                 self.showToast(message: status, seconds: 2)
@@ -1745,6 +1797,9 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         else
         {
             let inMemory = UserDefaults.standard.bool(forKey: "DatabaseInMemory") && !dataRecordingMode
+            survey.diskSource = inMemory ? nil : tmpDatabase
+            survey.alerts.removeAll()
+            survey.lastBackup = 0
             mDataRecording = dataRecordingMode
             self.rtabmap!.setDataRecorderMode(enabled: dataRecordingMode)
             self.optimizedGraphShown = true // Always reset to true when opening a database
@@ -1860,6 +1915,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
             indicator.removeFromSuperview()
             
             self.openedDatabasePath = URL(fileURLWithPath: filePath)
+            UserDefaults.standard.set(self.survey.alerts,forKey:"SurveyAlerts/"+fileName)
+            self.survey.diskSource = nil
             
             let alert = UIAlertController(title: localized("Database saved!"), message: String(format: localized("Database \"%@\" successfully saved!"), fileName), preferredStyle: .alert)
             let yes = UIAlertAction(title: localized("OK"), style: .default) {
@@ -2191,6 +2248,8 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
         }
         
         openedDatabasePath = fileUrl;
+        survey.diskSource = nil
+        survey.alerts = UserDefaults.standard.stringArray(forKey:"SurveyAlerts/"+fileUrl.lastPathComponent) ?? []
         let fileName: String = self.openedDatabasePath!.lastPathComponent
         
         var progressDialog = UIAlertController(title: localized("Loading"), message: String(format: localized("Loading \"%@\". Please wait while point clouds and/or meshes are created..."), fileName), preferredStyle: .alert)
@@ -2564,6 +2623,7 @@ class ViewController: GLKViewController, ARSessionDelegate, RTABMapObserver, UIP
     }
 
     @IBAction func recordAction(_ sender: UIButton) {
+        survey.resetTracking()
         rtabmap?.setPausedMapping(paused: false);
         lowMemoryWarningShown = false
         updateState(state: .STATE_MAPPING)

@@ -15,6 +15,14 @@
 extern "C" {
 #endif
     
+typedef struct SurveyPoint {
+    float x, y, z;
+    unsigned char r, g, b, reserved;
+} SurveyPoint;
+
+int surveyExportNative(const char * database, const char * folder, int limit, int decimation, float maxDepth);
+bool surveyWriteNative(const char * path, const SurveyPoint * points, int count);
+
 const void *createNativeApplication();
 void setupCallbacksNative(const void *object, void * classPtr,
                           void(*progressCallback)(void*, int, int),

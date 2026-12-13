@@ -7,6 +7,13 @@
 //
 
 #include "NativeWrapper.hpp"
+#include "SurveyCloud.hpp"
+#include <rtabmap/core/Optimizer.h>
+#include <rtabmap/core/util3d.h>
+#include <rtabmap/core/util3d_transforms.h>
+#include <rtabmap/core/SensorData.h>
+#include <iomanip>
+#include <memory>
 #include "RTABMapApp.h"
 #include <rtabmap/core/DBDriverSqlite3.h>
 
@@ -686,4 +693,139 @@ void clearMeasuresNative(const void *object)
         return native(object)->clearMeasures();
     else
         UERROR("object is null!");
+}
+
+bool surveyWriteNative(const char * path, const SurveyPoint * points, int count)
+{
+    return path && count>0 && rtabmap::survey::writePLY(path, points, count);
+}
+
+// A private, read-only driver keeps batch jobs independent of the active GL scene.
+int surveyExportNative(const char * database, const char * folder, int limit, int decimation, float maxDepth)
+{
+    using namespace rtabmap;
+    if(!database || !folder || limit<0 || limit>500000 || decimation<1)
+    {
+        return -1;
+    }
+    try
+    {
+        std::unique_ptr<DBDriver> driver(DBDriver::create());
+        if(!driver || !driver->openConnection(database, false, true))
+        {
+            return -1;
+        }
+        std::map<int, Transform> poses;
+        std::multimap<int, Link> links;
+        driver->getAllOdomPoses(poses, true);
+        driver->getAllLinks(links, true, false);
+        for(auto it=poses.begin(); it!=poses.end();)
+        {
+            if(it->first<=0 || it->second.isNull())
+            {
+                it = poses.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        if(poses.empty())
+        {
+            return -2;
+        }
+        for(auto it=links.begin(); it!=links.end();)
+        {
+            if(!poses.count(it->second.from()) || !poses.count(it->second.to()))
+            {
+                it = links.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+        std::unique_ptr<Optimizer> optimizer(Optimizer::create(ParametersMap()));
+        if(!optimizer)
+        {
+            return -2;
+        }
+        const std::string base = std::string(folder)+"/";
+        std::ofstream csv(base+"poses.csv");
+        csv << "component,id,x,y,z,roll,pitch,yaw\n" << std::setprecision(9);
+        survey::Sample sample(limit);
+        int group = 0;
+        while(!poses.empty())
+        {
+            const int root = poses.begin()->first;
+            std::map<int, Transform> connected;
+            std::multimap<int, Link> edges;
+            optimizer->getConnectedGraph(root, poses, links, connected, edges);
+            if(!connected.count(root))
+            {
+                return -2;
+            }
+            const auto result = connected.size()==1 ? connected : optimizer->optimize(root, connected, edges);
+            if(result.size()!=connected.size() || !result.count(root))
+            {
+                return -2;
+            }
+            ++group;
+            for(const auto & entry : result)
+            {
+                const auto & pose = entry.second;
+                if(pose.isNull() || !poses.erase(entry.first))
+                {
+                    return -2;
+                }
+                float roll, pitch, yaw;
+                pose.getEulerAngles(roll,pitch,yaw);
+                csv << group << ',' << entry.first << ',' << pose.x() << ',' << pose.y() << ','
+                    << pose.z() << ',' << roll << ',' << pitch << ',' << yaw << '\n';
+                if(!limit)
+                {
+                    continue;
+                }
+                SensorData data;
+                driver->getNodeData(entry.first, data, true, false, false, false);
+                data.uncompressData();
+                if(data.imageRaw().empty() || data.depthOrRightRaw().empty() ||
+                   (data.cameraModels().empty() && data.stereoCameraModels().empty()))
+                {
+                    continue;
+                }
+                std::vector<int> valid;
+                auto cloud = util3d::cloudRGBFromSensorData(data, decimation, maxDepth, 0, &valid);
+                for(int index : valid)
+                {
+                    const auto p = util3d::transformPoint(cloud->at(index), pose);
+                    sample.add({p.x,p.y,p.z,p.r,p.g,p.b,0});
+                }
+            }
+        }
+        csv.close();
+        if(!csv.good())
+        {
+            return -3;
+        }
+        if(!sample.points.empty())
+        {
+            if(!survey::writePLY((base+"cloud.ply").c_str(), sample.points.data(), sample.points.size()))
+            {
+                return -3;
+            }
+            std::ofstream raw(base+"preview.bin", std::ios::binary);
+            raw.write(reinterpret_cast<const char *>(sample.points.data()), sample.points.size()*sizeof(SurveyPoint));
+            raw.close();
+            if(!raw.good())
+            {
+                return -3;
+            }
+        }
+        return int(sample.points.size());
+    }
+    catch(const std::exception &)
+    {
+        return -4;
+    }
 }
